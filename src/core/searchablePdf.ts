@@ -86,10 +86,15 @@ export async function makeSearchablePdf(
           for (const line of lines) {
             const text = Array.from(line.text.normalize('NFC'), (character) =>
               chars.has(character.codePointAt(0) ?? 0) ? character : ' ').join('').trim()
-            if (!text || line.x1 <= line.x0) continue
-            const [x, y] = viewport.convertToPdfPoint(line.x0, line.baseline)
-            const [right, bottom] = viewport.convertToPdfPoint(line.x1, line.baseline)
-            const [topX, topY] = viewport.convertToPdfPoint(line.x0, line.baseline - Math.max(1, line.height))
+            const [startX, startY] = line.start
+            const [endX, endY] = line.end
+            const length = Math.hypot(endX - startX, endY - startY)
+            if (!text || length <= 0) continue
+            // Arah "atas" tegak lurus garis dasar, sehingga teks tak terlihat ikut miring seperti scan.
+            const lift = Math.max(1, line.height) / length
+            const [x, y] = viewport.convertToPdfPoint(startX, startY)
+            const [right, bottom] = viewport.convertToPdfPoint(endX, endY)
+            const [topX, topY] = viewport.convertToPdfPoint(startX + (endY - startY) * lift, startY - (endX - startX) * lift)
             const size = Math.hypot(topX - x, topY - y)
             const textWidth = font.widthOfTextAtSize(text, size)
             if (size <= 0 || textWidth <= 0) continue

@@ -39,6 +39,35 @@ function normalizedRow(row: RecognizedRow) {
   return row.words.map(({ text }) => text).join('').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
 }
 
+/**
+ * Koreksi sempit untuk singkatan formulir Indonesia yang tidak ada di kamus OCR.
+ * Huruf l kecil dan I besar identik pada banyak font sans, sehingga "tgl" sering terbaca "tgi".
+ */
+export function fixOcrText(text: string) {
+  return text.replace(/(^|[\s/])([Tt])g[iI1|!](?=\.?\s*[Ll]ahir\b)/g, '$1$2gl')
+}
+
+/**
+ * Tesseract meluruskan scan miring dengan memutar gambar terhadap titik pusat.
+ * Kotak kata berada di gambar yang sudah lurus, jadi kembalikan ke kanvas asli.
+ */
+export function unrotatePoint(x: number, y: number, radians: number, width: number, height: number): [number, number] {
+  if (!radians) return [x, y]
+  const cx = width / 2
+  const cy = height / 2
+  const cos = Math.cos(-radians)
+  const sin = Math.sin(-radians)
+  return [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos]
+}
+
+/** Baris pendek berkeyakinan rendah tanpa kata nyata biasanya tepi kertas, lubang, atau noda. */
+export function isNoiseRow(words: { text: string; confidence: number }[]) {
+  const text = words.map(({ text }) => text).join(' ')
+  const confidence = words.reduce((sum, word) => sum + word.confidence, 0) / Math.max(1, words.length)
+  if (!/[\p{L}\p{N}]/u.test(text)) return true
+  return confidence < 60 && !/[\p{L}\p{N}]{3}/u.test(text)
+}
+
 export function readOcrRow(line: Line, width: number, x = 0, y = 0): RecognizedRow {
   const words = line.words.filter((word) => word.text.trim()).map((word) => {
     const { x0, x1, y0, y1 } = word.bbox
@@ -162,7 +191,7 @@ export function layoutRows(rows: RecognizedRow[], width: number): PhotoLine[] {
       }
       text += word.text
     }
-    lines.push({ text, bounds, baseline, tabStarts })
+    lines.push({ text: fixOcrText(text), bounds, baseline, tabStarts })
   }
   return lines.sort((first, second) => first.baseline! - second.baseline! || first.bounds!.x0 - second.bounds!.x0)
 }

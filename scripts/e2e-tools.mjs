@@ -560,6 +560,16 @@ try {
   const mixedPage = scan.addPage([600, 400])
   mixedPage.drawImage(await scan.embedPng(Buffer.from(referencePng, 'base64')), { x: 0, y: 55, width: 600, height: 330 })
   mixedPage.drawText('HALAMAN 03', { x: 44, y: 23, size: 14 })
+  // Scan miring 4° seperti dokumen yang diletakkan tidak lurus di pemindai.
+  const skewedPng = await evaluate(`(() => {
+    const canvas = document.createElement('canvas'); canvas.width = 1200; canvas.height = 1600;
+    const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1200, 1600);
+    ctx.translate(600, 800); ctx.rotate(4 * Math.PI / 180); ctx.translate(-600, -800);
+    ctx.fillStyle = '#222'; ctx.font = '34px Arial, sans-serif';
+    ${JSON.stringify(reference)}.forEach((line, index) => ctx.fillText(line, 120, 300 + 80 * index));
+    return canvas.toDataURL('image/png').split(',')[1];
+  })()`)
+  scan.addPage([600, 800]).drawImage(await scan.embedPng(Buffer.from(skewedPng, 'base64')), { width: 600, height: 800 })
   fs.writeFileSync(SCAN, await scan.save())
   await go('/alat/pdf-bisa-dicari/')
   await upload([SCAN])
@@ -571,7 +581,27 @@ try {
     check(extracted.includes('SURAT KETERANGAN') && extracted.includes('NATIVE TEXT PRESENT'),
       'teks halaman scan yang diputar dan halaman teks asli dapat diekstrak')
     const doc = await PDFDocument.load(fs.readFileSync(files[0]))
-    check(doc.getPageCount() === 3 && doc.getPage(0).getRotation().angle === 90, 'jumlah dan orientasi halaman scan tetap')
+    check(doc.getPageCount() === 4 && doc.getPage(0).getRotation().angle === 90, 'jumlah dan orientasi halaman scan tetap')
+    // Mode -raw mengikuti urutan konten; mode tata letak poppler memotong baris miring menjadi kolom.
+    const rawText = (file, page) => spawnSync('pdftotext', ['-f', String(page), '-l', String(page), '-raw', file, '-'], { encoding: 'utf8' }).stdout ?? ''
+    const skewedAccuracy = characterAccuracy(reference.join(' '), rawText(files[0], 4))
+    check(skewedAccuracy >= 0.99, 'OCR scan miring 4° memenuhi target akurasi karakter', `${(skewedAccuracy * 100).toFixed(2)}%`)
+    console.log(`  OCR scan miring 4°: ${(skewedAccuracy * 100).toFixed(2)}% akurasi karakter`)
+    // Teks tak terlihat harus ikut miring agar sorotan pencarian jatuh tepat di atas tulisan scan.
+    const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    const task = pdfjs.getDocument({ data: new Uint8Array(fs.readFileSync(files[0])), verbosity: 0 })
+    const viewer = await task.promise
+    const [title] = (await (await viewer.getPage(4)).getTextContent()).items.filter((item) => item.str?.trim())
+    await task.destroy()
+    const angle = 4 * Math.PI / 180
+    // Awal garis dasar judul di gambar (120, 300) diputar 4° terhadap pusat (600, 800), lalu ÷ 2 ke poin PDF.
+    const expectedX = (600 - 480 * Math.cos(angle) + 500 * Math.sin(angle)) / 2
+    const expectedY = 800 - (800 - 480 * Math.sin(angle) - 500 * Math.cos(angle)) / 2
+    const titleAngle = title ? Math.atan2(title.transform[1], title.transform[0]) * 180 / Math.PI : NaN
+    check(title?.str === reference[0] && Math.abs(titleAngle + 4) < 0.5 &&
+      Math.hypot(title.transform[4] - expectedX, title.transform[5] - expectedY) < 6,
+    'teks OCR menempel di atas tulisan scan yang miring',
+    title ? `"${title.str}" sudut ${titleAngle.toFixed(2)}°, awal (${title.transform[4].toFixed(0)}, ${title.transform[5].toFixed(0)}) vs (${expectedX.toFixed(0)}, ${expectedY.toFixed(0)})` : 'teks tidak ditemukan')
     const mixedText = textIn(files[0], 3)
     check((mixedText.match(/HALAMAN 03/g) ?? []).length === 1, 'nomor halaman asli tidak diduplikasi oleh OCR')
     const accuracy = characterAccuracy(reference.join(' '), mixedText.replace('HALAMAN 03', ''))

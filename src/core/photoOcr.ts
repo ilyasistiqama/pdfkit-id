@@ -3,7 +3,7 @@ import workerUrl from 'tesseract.js/dist/worker.min.js?url'
 
 import { preparePhotoCanvas } from './photoCanvas'
 import { coversPhotoLine, findColorLogos, findPhotoGraphics } from './photoGraphics'
-import { findColorOverlay, identifyRules, identifyUnderlines, layoutRows, readOcrRow, reconcileRows, restoreFieldColons, type PhotoLayout } from './photoLayout'
+import { findColorOverlay, fixOcrText, identifyRules, isNoiseRow, unrotatePoint, identifyUnderlines, layoutRows, readOcrRow, reconcileRows, restoreFieldColons, type PhotoLayout } from './photoLayout'
 
 export type OcrLanguage = 'ind' | 'eng' | 'ind+eng'
 
@@ -89,23 +89,48 @@ async function readPage(worker: Worker, canvas: HTMLCanvasElement, rotateAuto: b
   return data
 }
 
-export async function readScanLines(worker: Worker, canvas: HTMLCanvasElement, skipWord?: (box: Bbox) => boolean) {
-  const data = await readPage(worker, canvas, false)
-  return readRows(data, canvas.width).flatMap((row) => {
+export type ScanLine = {
+  text: string
+  /** Ujung kiri dan kanan garis dasar dalam koordinat kanvas asli. */
+  start: [number, number]
+  end: [number, number]
+  height: number
+}
+
+export async function readScanLines(worker: Worker, canvas: HTMLCanvasElement, skipWord?: (box: Bbox) => boolean): Promise<ScanLine[]> {
+  const data = await readPage(worker, canvas, true)
+  const radians = data.rotateRadians ?? 0
+  const { width, height } = canvas
+  const unrotate = (x: number, y: number) => unrotatePoint(x, y, radians, width, height)
+  const original = ({ x0, y0, x1, y1 }: Bbox): Bbox => {
+    // Kotak kecil satu kata cukup dipetakan lewat titik tengahnya.
+    const [cx, cy] = unrotate((x0 + x1) / 2, (y0 + y1) / 2)
+    const halfWidth = (x1 - x0) / 2
+    const halfHeight = (y1 - y0) / 2
+    return { x0: cx - halfWidth, x1: cx + halfWidth, y0: cy - halfHeight, y1: cy + halfHeight }
+  }
+  return readRows(data, width).flatMap((row) => {
     const groups: (typeof row.words)[] = [[]]
     for (const word of row.words) {
       const current = groups[groups.length - 1]
-      if (skipWord?.(word.bbox)) {
+      if (skipWord?.(original(word.bbox))) {
         if (current.length) groups.push([])
       } else current.push(word)
     }
-    return groups.filter((words) => words.length).map((words) => ({
-      text: words.map(({ text }) => text).join(' '),
-      x0: Math.min(...words.map(({ bbox }) => bbox.x0)),
-      x1: Math.max(...words.map(({ bbox }) => bbox.x1)),
-      baseline: Math.max(...words.map(({ bbox }) => bbox.y1)),
-      height: Math.max(...words.map(({ bbox }) => bbox.y1 - bbox.y0)),
-    }))
+    return groups.filter((words) => words.length && !isNoiseRow(words)).map((words) => {
+      const x0 = Math.min(...words.map(({ bbox }) => bbox.x0))
+      const x1 = Math.max(...words.map(({ bbox }) => bbox.x1))
+      // Median garis dasar lebih tahan terhadap huruf turun (g, p, y) daripada nilai maksimum.
+      const baselines = words.map(({ bbox }) => bbox.y1).sort((a, b) => a - b)
+      const baseline = baselines[Math.floor(baselines.length / 2)]
+      const heights = words.map(({ bbox }) => bbox.y1 - bbox.y0)
+      return {
+        text: fixOcrText(words.map(({ text }) => text).join(' ')),
+        start: unrotate(x0, baseline),
+        end: unrotate(x1, baseline),
+        height: Math.max(...heights),
+      }
+    })
   })
 }
 

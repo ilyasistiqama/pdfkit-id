@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { editedPhotoLines, findColorOverlay, layoutRows, reconcileRows, restoreFieldColons, type PhotoLine, type RecognizedRow } from './photoLayout'
+import { editedPhotoLines, findColorOverlay, fixOcrText, isNoiseRow, layoutRows, reconcileRows, restoreFieldColons, unrotatePoint, type PhotoLine, type RecognizedRow } from './photoLayout'
 
 function photographedLine(text: string, y: number): PhotoLine {
   return { text, bounds: { x0: 40, x1: 130, y0: y, y1: y + 18 }, tabStarts: [90] }
@@ -137,5 +137,30 @@ describe('susunan kolom pada foto', () => {
     expect(lines).toHaveLength(3)
     expect(lines.every((line) => line.text === 'Teks panjang untuk kolom kiri\tTeks panjang untuk kolom kanan')).toBe(true)
     expect(lines.map((line) => line.tabStarts)).toEqual([[315], [315], [315]])
+  })
+})
+
+describe('pembacaan scan miring', () => {
+  it('mengembalikan titik dari gambar yang sudah diluruskan ke kanvas asli', () => {
+    // Scan diputar 4° searah jarum jam; Tesseract melaporkan sudut koreksi negatif.
+    const radians = -4 * Math.PI / 180
+    const [x, y] = unrotatePoint(300, 600, radians, 1600, 1200)
+    const angle = 4 * Math.PI / 180
+    expect(x).toBeCloseTo(800 - 500 * Math.cos(angle), 5)
+    expect(y).toBeCloseTo(600 - 500 * Math.sin(angle), 5)
+    expect(unrotatePoint(12, 34, 0, 100, 100)).toEqual([12, 34])
+  })
+
+  it('membuang bercak tepi kertas tetapi mempertahankan kata pendek yang yakin', () => {
+    expect(isNoiseRow([{ text: '0', confidence: 31 }, { text: 'Ea', confidence: 22 }])).toBe(true)
+    expect(isNoiseRow([{ text: '—', confidence: 90 }])).toBe(true)
+    expect(isNoiseRow([{ text: 'No', confidence: 91 }, { text: '5', confidence: 88 }])).toBe(false)
+    expect(isNoiseRow([{ text: 'Banyuwangi', confidence: 40 }])).toBe(false)
+  })
+
+  it('memulihkan singkatan tgl pada label tempat/tanggal lahir saja', () => {
+    expect(fixOcrText('Tempat/tgi lahir: Banyuwangi')).toBe('Tempat/tgl lahir: Banyuwangi')
+    expect(fixOcrText('Tempat/Tg1. Lahir')).toBe('Tempat/Tgl. Lahir')
+    expect(fixOcrText('tgi sendiri')).toBe('tgi sendiri')
   })
 })

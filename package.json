@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:dev": "node scripts/check-dev.mjs",
-    "test:e2e": "node scripts/e2e.mjs"
+    "test:e2e": "node scripts/e2e.mjs",
+    "test:ocr": "OCR_MIN=0.99 node scripts/ocr-bench.mjs"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
