@@ -16,6 +16,7 @@ export type ToolSlug =
   | 'workflow-pdf'
   | 'bandingkan-pdf'
   | 'kompres-pdf'
+  | 'kompres-jpg'
   | 'putar-pdf'
   | 'watermark-pdf'
   | 'isi-formulir-pdf'
@@ -103,6 +104,14 @@ export const TOOLS: ToolMeta[] = [
     description:
       'Kompres PDF ke target KB atau MB, optimalkan struktur untuk mempertahankan teks dan tautan, atau perkecil halaman dengan rasterisasi.',
     icon: 'gauge',
+  },
+  {
+    slug: 'kompres-jpg',
+    name: 'Kompres JPG',
+    tagline: 'Perkecil foto JPG/JPEG sampai di bawah 100 KB, 200 KB, atau batas lain.',
+    description:
+      'Kompres foto JPG/JPEG ke ukuran maksimum tertentu, misalnya 200 KB untuk unggahan pendaftaran. Simpan sebagai JPG, JPEG, WebP, atau PNG tanpa mengunggah foto.',
+    icon: 'image',
   },
   {
     slug: 'bandingkan-pdf', name: 'Bandingkan PDF',
@@ -337,7 +346,7 @@ export function siteRoutes(): SiteRoute[] {
 }
 
 export function toolTitle(tool: ToolMeta) {
-  return tool.slug === 'foto-ke-word'
-    ? 'Foto ke Word (DOCX) — OCR gratis di browser'
-    : `${tool.name} — alat PDF gratis di browser`
+  if (tool.slug === 'foto-ke-word') return 'Foto ke Word (DOCX) — OCR gratis di browser'
+  if (tool.slug === 'kompres-jpg') return 'Kompres JPG ke 100 KB, 200 KB, atau ukuran lain — gratis di browser'
+  return `${tool.name} — alat PDF gratis di browser`
 }

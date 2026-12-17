@@ -58,6 +58,11 @@ const STEPS: Record<string, string[]> = {
     'Pilih metode kompresi dan tetapkan ukuran maksimum jika diperlukan.',
     'Cek ukuran hasil dan pratinjau kualitas, lalu unduh salinannya.',
   ],
+  'kompres-jpg': [
+    'Pilih satu atau beberapa foto JPG/JPEG.',
+    'Isi ukuran maksimum, misalnya 200 KB, atau pilih ukuran cepat.',
+    'Pilih format JPG, JPEG, WebP, atau PNG, lalu unduh foto yang dijamin tidak melebihi batas.',
+  ],
   'putar-pdf': [
     'Pilih PDF.',
     'Tentukan sudut putar dan halaman yang ingin diputar.',
@@ -86,7 +91,7 @@ export function ToolIntro({ tool }: { tool: ToolMeta }) {
 
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pt-10">
-      <p className={eyebrow}>{tool.slug === 'foto-ke-word' ? 'Konversi dokumen' : 'Alat PDF'}</p>
+      <p className={eyebrow}>{tool.slug === 'foto-ke-word' ? 'Konversi dokumen' : tool.slug === 'kompres-jpg' ? 'Alat gambar' : 'Alat PDF'}</p>
       <h1 className="mt-2 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
         {tool.name}
       </h1>

@@ -40,6 +40,7 @@ const PdfToJpgTool = lazy(() =>
   import('./web/tools/ConvertTools').then((module) => ({ default: module.PdfToJpgTool })),
 )
 const CompressTool = lazy(() => import('./web/tools/CompressTool'))
+const CompressImageTool = lazy(() => import('./web/tools/CompressImageTool'))
 const FillFormTool = lazy(() =>
   import('./web/tools/FillFormTool').then((module) => ({ default: module.FillFormTool })),
 )
@@ -59,6 +60,7 @@ const TOOL_COMPONENTS = {
   'workflow-pdf': WorkflowPdfTool,
   'bandingkan-pdf': ComparePdfTool,
   'kompres-pdf': CompressTool,
+  'kompres-jpg': CompressImageTool,
   'putar-pdf': RotateTool,
   'watermark-pdf': WatermarkTool,
   'isi-formulir-pdf': FillFormTool,

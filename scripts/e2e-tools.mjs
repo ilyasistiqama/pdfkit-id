@@ -738,6 +738,161 @@ try {
     textIn(files[0]).includes('DOKUMEN SATU halaman 2'), 'batas ukuran dalam byte tercapai tanpa kehilangan halaman atau teks')
   cleanDownloads()
 
+  console.log('\nKompres JPG')
+  await go('/alat/kompres-jpg/')
+  const jpgFixtures = await evaluate(`(() => {
+    const make = (width, height, draw, type, quality) => {
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      draw(canvas.getContext('2d'), width, height);
+      return canvas.toDataURL(type, quality).split(',')[1];
+    };
+    let seed = 7;
+    const random = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    return {
+      noise: make(3000, 2000, (ctx, w, h) => {
+        const image = ctx.createImageData(w, h);
+        for (let i = 0; i < image.data.length; i++) image.data[i] = i % 4 === 3 ? 255 : random() * 256;
+        ctx.putImageData(image, 0, 0);
+      }, 'image/jpeg', 0.98),
+      photo: make(2400, 1600, (ctx, w, h) => {
+        const gradient = ctx.createLinearGradient(0, 0, w, h);
+        gradient.addColorStop(0, '#1d4e89'); gradient.addColorStop(0.5, '#f2a65a'); gradient.addColorStop(1, '#2e8b57');
+        ctx.fillStyle = gradient; ctx.fillRect(0, 0, w, h);
+        for (let i = 0; i < 400; i++) {
+          ctx.fillStyle = 'hsl(' + Math.floor(random() * 360) + ',70%,50%)';
+          ctx.beginPath(); ctx.arc(random() * w, random() * h, 5 + random() * 60, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#000'; ctx.font = '48px sans-serif'; ctx.fillText('KTP 3171 0000 1234', 80, 120);
+      }, 'image/jpeg', 0.97),
+      transparent: make(400, 300, (ctx) => { ctx.fillStyle = '#0000ff'; ctx.fillRect(0, 0, 200, 300); }, 'image/png'),
+      rotated: make(600, 400, (ctx, w, h) => {
+        const image = ctx.createImageData(w, h);
+        for (let i = 0; i < image.data.length; i++) image.data[i] = i % 4 === 3 ? 255 : 128 + random() * 127;
+        ctx.putImageData(image, 0, 0);
+        ctx.fillStyle = '#fa0808'; ctx.fillRect(0, 0, 325, 190);
+      }, 'image/jpeg', 0.98),
+      small: make(200, 150, (ctx) => { ctx.fillStyle = '#c00'; ctx.fillRect(0, 0, 200, 150); }, 'image/jpeg', 0.9),
+    };
+  })()`)
+  const jpgNoise = path.join(WORK, 'noise.jpg')
+  const jpgPhoto = path.join(WORK, 'pas foto.jpeg')
+  const pngTransparent = path.join(WORK, 'transparan.png')
+  const jpgSmall = path.join(WORK, 'kecil.jpg')
+  const jpgRotated = path.join(WORK, 'kamera-putar.jpg')
+  fs.writeFileSync(jpgNoise, Buffer.from(jpgFixtures.noise, 'base64'))
+  fs.writeFileSync(jpgPhoto, Buffer.from(jpgFixtures.photo, 'base64'))
+  fs.writeFileSync(pngTransparent, Buffer.from(jpgFixtures.transparent, 'base64'))
+  fs.writeFileSync(jpgSmall, Buffer.from(jpgFixtures.small, 'base64'))
+  const rotatedBytes = Buffer.from(jpgFixtures.rotated, 'base64')
+  fs.writeFileSync(jpgRotated, Buffer.concat([rotatedBytes.subarray(0, 2), exifOrientation6, rotatedBytes.subarray(2)]))
+  const identify = (file) => spawnSync('identify', ['-format', '%m %w %h', `${file}[0]`], { encoding: 'utf8' }).stdout.trim()
+  const pixel = (file, x, y) => {
+    const out = spawnSync('convert', [file, '-crop', `1x1+${x}+${y}`, '-depth', '8', 'txt:-'], { encoding: 'utf8' }).stdout
+    return (/\((\d+),(\d+),(\d+)/.exec(out) ?? []).slice(1).map(Number)
+  }
+  const unzipTo = (zip) => {
+    const dir = fs.mkdtempSync(path.join(WORK, 'jpg-'))
+    spawnSync('unzip', ['-q', zip, '-d', dir])
+    return fs.readdirSync(dir).map((name) => path.join(dir, name)).sort()
+  }
+  const setTarget = (value, unit) => evaluate(`(() => {
+    const select = [...document.querySelectorAll('select')].find(el => [...el.options].some(o => o.value === 'KB'));
+    select.value = ${JSON.stringify(unit)}; select.dispatchEvent(new Event('change', { bubbles: true }));
+    const input = document.querySelector('input[type=number]');
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(value)});
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  })()`)
+  const waitJpgResults = async (count) => {
+    for (let i = 0; i < 400; i++) {
+      const ready = await evaluate(`document.querySelectorAll('[data-result-bytes]').length + document.querySelectorAll('li .text-loss').length`)
+      if (ready >= count && !(await evaluate('document.body.innerText')).includes('Mengompres')) return true
+      await sleep(250)
+    }
+    return false
+  }
+
+  const inputs = [jpgNoise, jpgPhoto, pngTransparent, jpgSmall, jpgRotated]
+  await upload(inputs)
+  const sizesIn = inputs.map((file) => fs.statSync(file).size)
+  for (const [value, unit, bytes] of [['2', 'KB', 2000], ['20', 'KB', 20_000], ['100', 'KB', 100_000], ['200', 'KB', 200_000], ['1', 'MB', 1_000_000]]) {
+    await setTarget(value, unit)
+    await clickText('Kompres 5 foto')
+    check(await waitJpgResults(inputs.length), `${value} ${unit}: semua foto selesai diproses`)
+    const failedText = await evaluate(`[...document.querySelectorAll('li .text-loss')].map(el => el.textContent).join(' | ')`)
+    check(!failedText, `${value} ${unit}: tidak ada foto yang gagal`, failedText)
+    await clickText('Unduh semua')
+    const zip = await waitDownload('.zip', 30000)
+    const outputs = zip[0] ? unzipTo(zip[0]) : []
+    const sizes = outputs.map((file) => fs.statSync(file).size)
+    check(outputs.length === inputs.length && sizes.every((size) => size <= bytes) &&
+      outputs.every((file) => identify(file).startsWith('JPEG ')),
+      `${value} ${unit}: kelima hasil JPEG valid dan <= ${bytes} byte`, sizes.join(','))
+    const photoOut = outputs.find((file) => path.basename(file).startsWith('pas foto'))
+    const [, photoW, photoH] = photoOut ? identify(photoOut).split(' ').map(Number) : []
+    check(photoOut && Math.abs(photoW / photoH - 1.5) < 0.01 && fs.statSync(photoOut).size > Math.min(bytes * 0.6, sizesIn[1] * 0.6),
+      `${value} ${unit}: rasio foto tetap dan ruang target terpakai`, photoOut && `${identify(photoOut)} ${fs.statSync(photoOut).size}`)
+    if (bytes >= 200_000) {
+      check(photoW === 2400 && photoH === 1600,
+        `${value} ${unit}: foto biasa tetap resolusi asli dan memakai ruang target`, photoOut && `${identify(photoOut)} ${fs.statSync(photoOut).size}`)
+    }
+    if (bytes === 1_000_000) {
+      const small = outputs.find((file) => path.basename(file).startsWith('kecil'))
+      check(small && fs.readFileSync(small).equals(fs.readFileSync(jpgSmall)), 'JPEG yang sudah di bawah target tidak dikompres ulang')
+      const png = outputs.find((file) => path.basename(file).startsWith('transparan'))
+      const [r, g, b] = png ? pixel(png, 300, 150) : []
+      const [br, bg, bb] = png ? pixel(png, 50, 150) : []
+      check(r > 240 && g > 240 && b > 240 && bb > 200 && br < 40 && bg < 40, 'PNG transparan menjadi JPEG berlatar putih')
+      const rotated = outputs.find((file) => path.basename(file).startsWith('kamera-putar'))
+      check(rotated && fs.readFileSync(rotated).equals(fs.readFileSync(jpgRotated)), 'JPEG kecil dengan EXIF dipertahankan utuh')
+    }
+    if (bytes === 20_000) {
+      const rotated = outputs.find((file) => path.basename(file).startsWith('kamera-putar'))
+      const [, rw, rh] = rotated ? identify(rotated).split(' ').map(Number) : []
+      const [rr, rg] = rotated ? pixel(rotated, Math.round(rw * 0.9), Math.round(rh * 0.15)) : []
+      const [lr, lg, lb] = rotated ? pixel(rotated, Math.round(rw * 0.2), Math.round(rh * 0.15)) : []
+      check(sizesIn[4] > bytes && rotated && rw * 3 === rh * 2 && rr > 180 && rg < 80 && !(lr > 180 && lg < 80 && lb < 80),
+        'orientasi EXIF diterapkan saat JPEG dikompres ulang', rotated && `${sizesIn[4]} ${identify(rotated)} ${rr},${rg} ${lr},${lg},${lb}`)
+    }
+    cleanDownloads()
+  }
+  check(sizesIn[0] > 1_000_000, 'foto derau uji berukuran lebih dari 1 MB', String(sizesIn[0]))
+  const jfif = path.join(WORK, 'kamera.jfif')
+  const jpe = path.join(WORK, 'scan.jpe')
+  fs.copyFileSync(jpgSmall, jfif)
+  fs.copyFileSync(jpgPhoto, jpe)
+  const formatInputs = [jpgNoise, pngTransparent, jfif, jpe]
+  for (const [button, ext, magick] of [['JPEG', 'jpeg', 'JPEG'], ['WebP', 'webp', 'WEBP'], ['PNG', 'png', 'PNG']]) {
+    await go('/alat/kompres-jpg/')
+    await upload(formatInputs)
+    await clickText(button)
+    await setTarget('50', 'KB')
+    await clickText('Kompres 4 foto')
+    check(await waitJpgResults(formatInputs.length), `${button}: semua foto selesai diproses`)
+    const failedText = await evaluate(`[...document.querySelectorAll('li .text-loss')].map(el => el.textContent).join(' | ')`)
+    check(!failedText, `${button}: tidak ada foto yang gagal`, failedText)
+    await clickText('Unduh semua')
+    const zip = await waitDownload('.zip', 30000)
+    const outputs = zip[0] ? unzipTo(zip[0]) : []
+    const sizes = outputs.map((file) => fs.statSync(file).size)
+    check(outputs.length === 4 && outputs.every((file) => file.endsWith(`.${ext}`) && identify(file).startsWith(`${magick} `)) &&
+      sizes.every((size) => size <= 50_000), `${button}: hasil berekstensi .${ext}, format ${magick} valid, dan <= 50000 byte`,
+      outputs.map((file) => `${path.basename(file)}=${identify(file)}:${fs.statSync(file).size}`).join(', '))
+    const fromJfif = outputs.find((file) => path.basename(file).startsWith('kamera-kompres'))
+    const fromJpe = outputs.find((file) => path.basename(file).startsWith('scan-kompres'))
+    const [, jpeW, jpeH] = fromJpe ? identify(fromJpe).split(' ').map(Number) : []
+    check(fromJfif && fromJpe && Math.abs(jpeW / jpeH - 1.5) < 0.01, `${button}: input .jfif dan .jpe diterima`)
+    if (button === 'JPEG') check(fromJfif && fs.readFileSync(fromJfif).equals(fs.readFileSync(jpgSmall)), 'JFIF yang sudah muat dipertahankan utuh')
+    if (button !== 'JPEG') {
+      const transparent = outputs.find((file) => path.basename(file).startsWith('transparan'))
+      const opaque = transparent && spawnSync('identify', ['-format', '%[opaque]', transparent], { encoding: 'utf8' }).stdout.trim()
+      check(opaque?.toLowerCase() === 'false', `${button}: transparansi dipertahankan`, opaque)
+    }
+    cleanDownloads()
+  }
+
+  await setTarget('1', 'KB')
+  check((await evaluate('document.body.innerText')).includes('minimal 2 KB'), 'target di bawah 2 KB ditolak dengan pesan jelas')
+
   console.log('\nIsi Formulir PDF')
   await go('/alat/isi-formulir-pdf/')
   await upload([FORM])

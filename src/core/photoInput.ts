@@ -1,6 +1,6 @@
 export const PHOTO_ACCEPT = [
-  'image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/bmp', 'image/tiff',
-  '.jpg', '.jpeg', '.jfif', '.png', '.webp', '.avif', '.gif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
+  'image/jpeg', 'image/pjpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/bmp', 'image/tiff',
+  '.jpg', '.jpeg', '.jfif', '.jpe', '.pjpeg', '.pjp', '.png', '.webp', '.avif', '.gif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
 ].join(',')
 export const PHOTO_HINT = 'JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF, atau TIFF'
 
