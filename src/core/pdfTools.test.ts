@@ -38,9 +38,6 @@ async function readItems(bytes: Uint8Array, password?: string) {
   return pages
 }
 
-// Perhitungan berat; server build lebih lambat daripada laptop.
-vi.setConfig({ testTimeout: 30_000 })
-
 describe('kunci dan buka kunci PDF', () => {
   it('mengunci dengan kata sandi lalu membukanya kembali', async () => {
     const locked = await lockPdf(await simplePdf(), { password: 'Kopi susu é 123', ...open })

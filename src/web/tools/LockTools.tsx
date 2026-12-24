@@ -65,9 +65,9 @@ export function LockTool() {
         {mismatch && <Status tone="error">Kedua kata sandi belum sama.</Status>}
         {password.length > 0 && password.length < 8 && <Status tone="info">Pakai sedikitnya 8 karakter supaya sulit ditebak. Hindari tanggal lahir.</Status>}
         <fieldset className="space-y-2 rounded-xl bg-surface p-3 ring-1 ring-line/70">
-          <legend className="px-1 text-xs font-medium text-muted">Yang boleh dilakukan penerima</legend>
+          <legend className="float-left mb-2 w-full text-xs font-medium text-muted">Yang boleh dilakukan penerima</legend>
           {([['allowPrint', 'Mencetak'], ['allowCopy', 'Menyalin teks dan gambar'], ['allowEdit', 'Mengubah isi']] as const).map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2 text-sm text-ink-soft">
+            <label key={key} className="clear-both flex items-center gap-2 text-sm text-ink-soft">
               <input type="checkbox" checked={allow[key]} onChange={(event) => setAllow({ ...allow, [key]: event.target.checked })} className="accent-[var(--gold)]" /> {label}
             </label>
           ))}

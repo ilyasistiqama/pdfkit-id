@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { detectPaper, enhanceScan, isConvex, orderQuad, straighten, unitToQuad, type Point, type Quad } from './docScan'
 
 const inside = (quad: Quad, x: number, y: number) => {
@@ -45,9 +45,6 @@ const expectNear = (found: Quad | null, expected: Quad, tolerance = 0.025) => {
 }
 
 const tilted: Quad = [{ x: 0.2, y: 0.15 }, { x: 0.82, y: 0.1 }, { x: 0.9, y: 0.86 }, { x: 0.12, y: 0.9 }]
-
-// Perhitungan berat; server build lebih lambat daripada laptop.
-vi.setConfig({ testTimeout: 30_000 })
 
 describe('deteksi tepi kertas', () => {
   it('menemukan kertas di meja gelap, kayu terang, dan saat ada bayangan', () => {
