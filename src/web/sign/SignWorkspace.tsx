@@ -493,7 +493,8 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
       }
 
       const placement = placements.find((item) => item.id === selectedPlacementId)
-      if (!placement) return
+      // Saat dialog terbuka, tombol tidak boleh mengubah halaman di belakangnya.
+      if (!placement || target?.closest('[role="dialog"]')) return
 
       if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault()

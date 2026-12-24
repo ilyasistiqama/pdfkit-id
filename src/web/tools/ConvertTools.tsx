@@ -146,7 +146,16 @@ export function PdfToJpgTool() {
             </div>
           )}
 
-          <button type="button" onClick={() => setFile(null)} className="text-xs font-medium text-muted hover:text-ink">
+          <button
+            type="button"
+            onClick={() => {
+              setFile(null)
+              setOutputs([])
+              setProgress({ done: 0, total: 0 })
+              setError('')
+            }}
+            className="text-xs font-medium text-muted hover:text-ink"
+          >
             Ganti berkas
           </button>
         </>

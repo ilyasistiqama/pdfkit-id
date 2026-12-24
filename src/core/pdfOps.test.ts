@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fillFormPdf, mergePdfs, organizePdf, parseRanges, readFormFields, splitPdf, uniqueName } from './pdfOps'
+import { fillFormPdf, mergePdfs, organizePdf, parseRanges, readFormFields, splitPdf, uniqueName, watermarkPdf } from './pdfOps'
 import { matchRoute, siteRoutes } from '../site/routes'
 import { PDFArray, PDFDict, PDFDocument, PDFName, PDFPageLeaf } from 'pdf-lib'
 import { detectPhotoType, normalizePhotoFile } from './photoInput'
@@ -23,13 +23,25 @@ describe('parseRanges', () => {
 
   it('menolak halaman di luar jangkauan', () => {
     expect(() => parseRanges('1-20', 10)).toThrow(/di luar jumlah halaman/)
-    expect(() => parseRanges('0', 10)).toThrow()
+    expect(() => parseRanges('0-3', 10)).toThrow(/Halaman 0 di luar/)
   })
 
   it('menolak rentang terbalik dan kosong', () => {
     expect(() => parseRanges('5-2', 10)).toThrow(/terbalik/)
     expect(() => parseRanges('  ', 10)).toThrow(/minimal satu rentang/)
     expect(() => parseRanges('abc', 10)).toThrow(/tidak dikenali/)
+  })
+})
+
+describe('huruf di luar font standar PDF', () => {
+  it('menyebut huruf yang tidak didukung pada watermark dan isian formulir', async () => {
+    const doc = await PDFDocument.create()
+    doc.getForm().createTextField('Nama').addToPage(doc.addPage())
+    const source = await doc.save()
+    const message = /Huruf “😀” belum didukung/
+    await expect(fillFormPdf(source, { Nama: 'Siti 😀' })).rejects.toThrow(message)
+    await expect(watermarkPdf(source, { text: 'SALIN 😀', opacity: 0.2, fontSize: 64, color: 'abu', diagonal: true }))
+      .rejects.toThrow(message)
   })
 })
 

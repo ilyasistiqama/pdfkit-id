@@ -20,6 +20,10 @@ interface Props {
 export function Modal({ open, onClose, children, labelledBy, variant = 'center', className }: Props) {
   const panelRef = useRef<HTMLDivElement>(null)
   const restoreRef = useRef<HTMLElement | null>(null)
+  // Disimpan di ref: `onClose` sering berupa fungsi baru di tiap render, dan bila ikut
+  // menjadi dependensi, fokus direbut dari kolom isian pada setiap ketikan.
+  const closeRef = useRef(onClose)
+  closeRef.current = onClose
 
   useEffect(() => {
     if (!open) return
@@ -33,7 +37,7 @@ export function Modal({ open, onClose, children, labelledBy, variant = 'center',
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.stopPropagation()
-        onClose()
+        closeRef.current()
         return
       }
       if (event.key !== 'Tab') return
@@ -59,7 +63,7 @@ export function Modal({ open, onClose, children, labelledBy, variant = 'center',
       document.body.style.overflow = previousOverflow
       restoreRef.current?.focus?.()
     }
-  }, [open, onClose])
+  }, [open])
 
   if (!open) return null
 

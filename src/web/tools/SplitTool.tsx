@@ -141,6 +141,7 @@ export function SplitTool() {
               setFile(null)
               setOutputs(null)
               setPending([])
+              setError('')
             }}
             className="text-xs font-medium text-muted hover:text-ink"
           >
@@ -148,6 +149,8 @@ export function SplitTool() {
           </button>
         </>
       )}
+
+      {error && !file && <Status tone="error">{error}</Status>}
     </ToolBody>
   )
 }

@@ -87,8 +87,9 @@ export default function WorkflowPdfTool() {
       setMessage({ tone: unreadable ? 'info' : 'ok', text: unreadable
         ? `${filename} diunduh. OCR belum dapat membaca teks pada ${unreadable} halaman.`
         : `${filename} diunduh.` })
-    } catch {
-      if (!signal.aborted) setMessage({ tone: 'error', text: `Langkah “${current}” gagal. Periksa berkas dan pengaturan langkah.` })
+    } catch (cause) {
+      const reason = cause instanceof Error && cause.cause ? cause.message : 'Periksa berkas dan pengaturan langkah.'
+      if (!signal.aborted) setMessage({ tone: 'error', text: `Langkah “${current}” gagal. ${reason}` })
     } finally {
       if (job.current === controller) {
         job.current = null

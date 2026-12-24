@@ -187,6 +187,8 @@ export function RotateTool() {
           </button>
         </>
       )}
+
+      {error && !file && <Status tone="error">{error}</Status>}
     </ToolBody>
   )
 }
@@ -214,8 +216,8 @@ export function WatermarkTool() {
       )
       downloadBlob(pdfBlob(output), `${baseName(file.name)}-watermark.pdf`)
       trackDownload('watermark-pdf')
-    } catch {
-      setError('Gagal menambahkan watermark. Coba berkas lain.')
+    } catch (cause) {
+      setError(cause instanceof Error && cause.cause ? cause.message : 'Gagal menambahkan watermark. Coba berkas lain.')
     } finally {
       setBusy(false)
     }
@@ -298,7 +300,14 @@ export function WatermarkTool() {
           <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menambahkan…">
             Tambah watermark dan unduh
           </ActionButton>
-          <button type="button" onClick={() => setFile(null)} className="text-xs font-medium text-muted hover:text-ink">
+          <button
+            type="button"
+            onClick={() => {
+              setFile(null)
+              setError('')
+            }}
+            className="text-xs font-medium text-muted hover:text-ink"
+          >
             Ganti berkas
           </button>
         </>

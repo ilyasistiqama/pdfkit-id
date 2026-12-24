@@ -102,8 +102,9 @@ export function parseRanges(input: string, pageCount: number): PageRange[] {
     if (!match) throw new Error(`Rentang "${chunk}" tidak dikenali.`)
     const from = Number(match[1])
     const to = match[2] ? Number(match[2]) : from
-    if (from < 1 || to < 1 || from > pageCount || to > pageCount) {
-      throw new Error(`Halaman ${Math.max(from, to)} di luar jumlah halaman (${pageCount}).`)
+    const outside = [from, to].find((page) => page < 1 || page > pageCount)
+    if (outside !== undefined) {
+      throw new Error(`Halaman ${outside} di luar jumlah halaman (${pageCount}).`)
     }
     if (from > to) throw new Error(`Rentang "${chunk}" terbalik.`)
     ranges.push({ from, to })
@@ -223,6 +224,14 @@ export function watermarkLayout(input: {
   }
 }
 
+/** Font standar PDF tidak punya semua huruf (mis. emoji): sebut hurufnya, jangan salahkan berkasnya. */
+function unsupportedLetter(error: unknown): unknown {
+  const code = error instanceof Error ? /cannot encode ".*?" \(0x([0-9a-f]+)\)/su.exec(error.message)?.[1] : undefined
+  if (!code) return error
+  const letter = String.fromCodePoint(Number.parseInt(code, 16))
+  return new Error(`Huruf “${letter}” belum didukung. Ganti atau hapus huruf itu.`, { cause: error })
+}
+
 /** Watermark teks di tengah setiap halaman (opsional miring 35°). */
 export async function watermarkPdf(
   bytes: Uint8Array,
@@ -233,7 +242,12 @@ export async function watermarkPdf(
   const font = await doc.embedFont(StandardFonts.HelveticaBold)
   const target = pagesWanted ? new Set(pagesWanted) : null
   const text = options.text.trim() || 'RAHASIA'
-  const unitWidth = font.widthOfTextAtSize(text, 1)
+  let unitWidth: number
+  try {
+    unitWidth = font.widthOfTextAtSize(text, 1)
+  } catch (error) {
+    throw unsupportedLetter(error)
+  }
   const unitHeight = font.heightAtSize(1, { descender: false })
 
   doc.getPages().forEach((page, index) => {
@@ -412,7 +426,11 @@ export async function fillFormPdf(
     }
   }
 
-  form.updateFieldAppearances()
+  try {
+    form.updateFieldAppearances()
+  } catch (error) {
+    throw unsupportedLetter(error)
+  }
   return finishPdf(doc)
 }
 

@@ -32,6 +32,12 @@ export function FillFormTool() {
     }
   }
 
+  const clear = () => {
+    setFile(null)
+    setError('')
+    setDone('')
+  }
+
   const run = async () => {
     if (!file) return
     setBusy(true)
@@ -69,7 +75,7 @@ export function FillFormTool() {
             Berkas ini tidak punya kolom isian, biasanya karena hasil scan. Tulis langsung di atas halamannya
             lewat <Link to="/alat/tulis-di-pdf" className="font-medium text-gold underline">Tulis di PDF</Link>.
           </Status>
-          <button type="button" onClick={() => setFile(null)} className="text-xs font-medium text-muted hover:text-ink">
+          <button type="button" onClick={clear} className="text-xs font-medium text-muted hover:text-ink">
             Ganti berkas
           </button>
         </>
@@ -164,7 +170,7 @@ export function FillFormTool() {
           <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menyimpan…">
             Simpan dan unduh PDF terisi
           </ActionButton>
-          <button type="button" onClick={() => setFile(null)} className="text-xs font-medium text-muted hover:text-ink">
+          <button type="button" onClick={clear} className="text-xs font-medium text-muted hover:text-ink">
             Ganti berkas
           </button>
         </>
