@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link, useIsActive, usePath } from '../../router'
-import { TOOLS } from '../../site/routes'
+import { FEATURED_TOOLS } from '../../site/routes'
 import { cx } from '../ui'
 
 const NAV = [
   { to: '/', label: 'Tanda tangan' },
   { to: '/alat', label: 'Alat PDF' },
-  { to: '/artikel', label: 'Artikel' },
+  { to: '/artikel', label: 'Panduan' },
   { to: '/faq', label: 'FAQ' },
 ]
 
@@ -55,9 +55,9 @@ export function SiteHeader() {
               </Link>
             ))}
             <p className="mt-2 px-3 pt-2 text-[0.68rem] font-semibold tracking-[0.14em] text-muted uppercase">
-              Alat
+              Sering dipakai
             </p>
-            {TOOLS.slice(0, 5).map((tool) => (
+            {FEATURED_TOOLS.slice(0, 6).map((tool) => (
               <Link
                 key={tool.slug}
                 to={`/alat/${tool.slug}`}

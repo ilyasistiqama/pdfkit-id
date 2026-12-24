@@ -1,5 +1,5 @@
 import { Link } from '../../router'
-import { ARTICLES, STATIC_PAGES, TOOLS } from '../../site/routes'
+import { ARTICLES, FEATURED_TOOLS, STATIC_PAGES, TOOLS } from '../../site/routes'
 import { SITE_NAME } from '../../site/site'
 import { consentNeeded } from '../../site/consent'
 
@@ -13,8 +13,7 @@ export function SiteFooter() {
           <div>
             <p className="font-serif text-base tracking-tight">{SITE_NAME}</p>
             <p className="mt-2 max-w-xs text-[0.8rem] leading-relaxed text-muted">
-              Tanda tangan dan alat PDF yang berjalan sepenuhnya di browser. Dokumen tidak pernah
-              diunggah ke server.
+              Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak pernah diunggah.
             </p>
           </div>
 
@@ -23,7 +22,7 @@ export function SiteFooter() {
               Alat
             </p>
             <ul className="mt-2 space-y-1.5">
-              {TOOLS.slice(0, 5).map((tool) => (
+              {FEATURED_TOOLS.slice(0, 6).map((tool) => (
                 <li key={tool.slug}>
                   <Link
                     to={`/alat/${tool.slug}`}
@@ -35,7 +34,7 @@ export function SiteFooter() {
               ))}
               <li>
                 <Link to="/alat" className="text-[0.82rem] font-medium text-gold hover:underline">
-                  Semua alat
+                  Semua {TOOLS.length} alat
                 </Link>
               </li>
             </ul>
@@ -58,7 +57,7 @@ export function SiteFooter() {
               ))}
               <li>
                 <Link to="/artikel" className="text-[0.82rem] font-medium text-gold hover:underline">
-                  Semua artikel
+                  Semua panduan
                 </Link>
               </li>
             </ul>
@@ -113,7 +112,7 @@ export function SiteFooter() {
             </p>
           </div>
           <p>
-            Tanda tangan elektronik berbentuk gambar, bukan tanda tangan digital tersertifikasi PSrE.
+            Tanda tangan berbentuk gambar, bukan tanda tangan elektronik tersertifikasi PSrE.
           </p>
         </div>
       </div>

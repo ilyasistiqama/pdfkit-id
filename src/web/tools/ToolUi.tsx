@@ -204,3 +204,47 @@ export function Progress({ value, total, unit = 'halaman' }: { value: number; to
     </div>
   )
 }
+
+export function PickedFile({ file, detail, disabled, onChange }: { file: File; detail?: string; disabled?: boolean; onChange: () => void }) {
+  return (
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">
+      <div className="min-w-0">
+        <p className="truncate text-sm font-medium text-ink">{file.name}</p>
+        <p className="text-[0.72rem] text-muted">{detail ? `${detail} · ` : ''}{formatBytes(file.size)}</p>
+      </div>
+      <button type="button" disabled={disabled} onClick={onChange} className="shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40">Ganti berkas</button>
+    </div>
+  )
+}
+
+/** Pilihan singkat berbentuk tombol sejajar. */
+export function Choice<T extends string>({ value, options, onChange, disabled }: {
+  value: T; options: readonly (readonly [T, string])[]; onChange: (value: T) => void; disabled?: boolean
+}) {
+  return (
+    <div className="flex gap-1 rounded-xl bg-sunken p-1">
+      {options.map(([key, label]) => (
+        <button key={key} type="button" disabled={disabled} aria-pressed={value === key} onClick={() => onChange(key)}
+          className={cx('min-h-8 flex-1 rounded-lg px-1.5 text-sm disabled:opacity-40', value === key ? 'bg-surface font-medium text-ink ring-1 ring-line' : 'text-muted')}>
+          {label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** Kolom angka yang boleh dikosongkan sementara saat mengetik; nilainya baru dipakai bila sah. */
+export function NumberInput({ value, min, max, step, onChange }: {
+  value: number; min: number; max: number; step?: number; onChange: (value: number) => void
+}) {
+  const [draft, setDraft] = useState<string | null>(null)
+  return (
+    <input type="number" inputMode="decimal" min={min} max={max} step={step} value={draft ?? value} className={inputClass}
+      onBlur={() => setDraft(null)}
+      onChange={(event) => {
+        setDraft(event.target.value)
+        const next = event.target.valueAsNumber
+        if (Number.isFinite(next)) onChange(Math.max(min, Math.min(max, next)))
+      }} />
+  )
+}

@@ -1,5 +1,5 @@
 import { Link } from '../../router'
-import { ARTICLES, ARTICLES_INDEX, TOOLS } from '../../site/routes'
+import { ARTICLES, ARTICLES_INDEX, FEATURED_TOOLS, TOOL_GROUPS, TOOLS, type ToolGroup } from '../../site/routes'
 import { AdSlot } from './AdSlot'
 import { eyebrow } from '../ui'
 
@@ -17,6 +17,16 @@ const Icon = ({ name }: { name: string }) => {
     search: 'M14 14l5 5M16 11a5 5 0 1 1-10 0 5 5 0 0 1 10 0z',
     redact: 'M4 5h16v14H4zM7 10h10v4H7z',
     workflow: 'M4 4h6v6H4zM14 14h6v6h-6zM10 7h5a2 2 0 0 1 2 2v5',
+    pen: 'M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3',
+    camera: 'M4 7h4l1.5-2h5L16 7h4v12H4zM12 16a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+    word: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12l1.2 5 1.8-4 1.8 4 1.2-5',
+    text: 'M5 6V4h14v2M12 4v16M9 20h6',
+    number: 'M6 3h12v18H6zM11 13l1.5-1v5',
+    crop: 'M7 2v15h15M2 7h15v15',
+    lock: 'M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3M12 15v2',
+    unlock: 'M5 11h14v10H5zM8 11V8a4 4 0 0 1 7.5-2M12 15v2',
+    drop: 'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',
+    flatten: 'M4 19h16M12 3v10M8 9.5l4 4 4-4',
     compare: 'M3 5h7v14H3zM14 5h7v14h-7zM5 10h3M16 10h3M16 14h3',
   }
   return (
@@ -34,18 +44,18 @@ export function HomeExtras() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className={eyebrow}>Alat lain</p>
-            <h2 className="mt-1 font-serif text-2xl tracking-tight">Butuh mengolah PDF, bukan hanya menandatangani?</h2>
+            <h2 className="mt-1 font-serif text-2xl tracking-tight">Rapikan dokumennya sekalian</h2>
             <p className="mt-1 max-w-xl text-[0.88rem] leading-relaxed text-muted">
-              Semua alat berjalan di browser Anda. Tidak ada unggahan, tidak perlu akun.
+              Foto berkas dengan kamera, isi formulir scan, ubah ke Word, atau perkecil sebelum dikirim.
             </p>
           </div>
           <Link to="/alat" className="text-sm font-medium text-gold hover:underline">
-            Lihat semua alat
+            Lihat semua {TOOLS.length} alat
           </Link>
         </div>
 
         <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {TOOLS.map((tool) => (
+          {FEATURED_TOOLS.map((tool) => (
             <li key={tool.slug}>
               <Link
                 to={`/alat/${tool.slug}`}
@@ -72,10 +82,10 @@ export function HomeExtras() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className={eyebrow}>Panduan</p>
-            <h2 className="mt-1 font-serif text-2xl tracking-tight">Panduan mengolah PDF</h2>
+            <h2 className="mt-1 font-serif text-2xl tracking-tight">Cara cepat untuk urusan dokumen</h2>
           </div>
           <Link to="/artikel" className="text-sm font-medium text-gold hover:underline">
-            Semua artikel
+            Semua panduan
           </Link>
         </div>
 
@@ -107,33 +117,36 @@ export function ToolsIndex() {
     <div className="mx-auto w-full max-w-5xl px-5 pt-10 pb-4">
       <p className={eyebrow}>Kumpulan alat</p>
       <h1 className="mt-2 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
-        Alat dokumen yang berjalan di browser
+        {TOOLS.length} alat untuk urusan PDF
       </h1>
       <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">
-        Gabung, pisah, ubah, dan rapikan dokumen tanpa memasang aplikasi. Berkas diproses di perangkat
-        Anda, jadi tidak ada yang diunggah ke server.
+        Semuanya gratis dan langsung dipakai tanpa akun. Dokumen diproses di perangkat Anda, tidak
+        dikirim ke server.
       </p>
 
-      <ul className="mt-7 grid gap-3 sm:grid-cols-2">
-        {TOOLS.map((tool) => (
-          <li key={tool.slug}>
-            <Link
-              to={`/alat/${tool.slug}`}
-              className="group flex h-full gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70 transition hover:ring-gold/60"
-            >
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold">
-                <Icon name={tool.icon} />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-medium text-ink group-hover:text-gold">{tool.name}</span>
-                <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted">
-                  {tool.description}
-                </span>
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {(Object.keys(TOOL_GROUPS) as ToolGroup[]).map((group) => (
+        <section key={group} aria-labelledby={`grup-${group}`} className="mt-9">
+          <h2 id={`grup-${group}`} className="font-serif text-xl tracking-tight">{TOOL_GROUPS[group]}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {TOOLS.filter((tool) => tool.group === group).map((tool) => (
+              <li key={tool.slug}>
+                <Link
+                  to={`/alat/${tool.slug}`}
+                  className="group flex h-full gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70 transition hover:ring-gold/60"
+                >
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold">
+                    <Icon name={tool.icon} />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-medium text-ink group-hover:text-gold">{tool.name}</span>
+                    <span className="mt-0.5 block text-[0.82rem] leading-relaxed text-muted">{tool.tagline}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <AdSlot slot="content" className="mt-8" />
     </div>

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { OPEN_PRIVACY_SETTINGS } from '../../site/privacyPreferences'
 import { BATCH_TEMPLATE_KEY, clearBrowserCopy, hasBrowserCopy, SIGNATURE_STORAGE_KEY, WORKFLOW_PRESET_KEY } from '../signatureStore'
 import { Link } from '../../router'
+import { TOOLS } from '../../site/routes'
 import { CONTACT_EMAIL, SITE_NAME } from '../../site/site'
 import { consentNeeded } from '../../site/consent'
 import { eyebrow } from '../ui'
@@ -33,36 +34,37 @@ export function AboutPage() {
   return (
     <Page
       title="Tentang Tanda Tangan PDF"
-      lede="Alat kecil yang dibuat karena menandatangani dokumen seharusnya tidak perlu mengunggah file pribadi ke server orang lain."
+      lede="Menandatangani surat seharusnya tidak perlu menyerahkan dokumen pribadi ke server orang lain."
     >
       <P>
-        {SITE_NAME} adalah aplikasi web yang berjalan sepenuhnya di browser. Anda membuka PDF,
-        menggambar atau mengunggah tanda tangan, menempatkannya di halaman, lalu mengunduh salinan
-        yang sudah ditandatangani. Tidak ada berkas yang dikirim ke server, tidak ada akun, dan tidak
-        ada batas jumlah dokumen.
+        {SITE_NAME} adalah kumpulan {TOOLS.length} alat PDF gratis ditambah layar tanda tangan. Anda bisa
+        menandatangani, mengisi formulir hasil scan, memfoto dokumen, mengubah PDF ke Word, sampai
+        mengunci berkas dengan kata sandi. Semuanya dikerjakan browser di HP atau komputer Anda.
       </P>
 
       <H2>Kenapa dibuat</H2>
       <P>
-        Banyak layanan tanda tangan online meminta Anda mengunggah dokumen ke server mereka. Untuk
-        kontrak, surat lamaran, atau berkas pribadi, itu berarti dokumen sensitif berpindah tangan
-        tanpa Anda tahu apa yang terjadi setelahnya. Dengan memproses semuanya di perangkat, tidak
-        ada data dokumen yang perlu dipercayakan kepada pihak ketiga.
+        Kontrak, slip gaji, dan formulir pendaftaran berisi data yang tidak ingin Anda sebar. Karena
+        itu dokumen di sini tidak pernah diunggah. Anda juga tidak perlu membuat akun, dan jumlah
+        dokumennya tidak dibatasi.
       </P>
 
-      <H2>Cara kerjanya secara teknis</H2>
+      <H2>Cara kerjanya</H2>
       <UL>
-        <li>PDF ditampilkan memakai pdf.js, pustaka render PDF open source dari Mozilla.</li>
-        <li>Tanda tangan disimpan sebagai gambar PNG transparan, ditempel dengan pdf-lib tanpa mengubah isi halaman asli.</li>
-        <li>Posisi disimpan sebagai pecahan dari ukuran halaman, sehingga tetap tepat saat zoom atau halaman diputar.</li>
-        <li>Ekspor hanya menambah lapisan gambar; teks, tautan, dan formulir di dokumen tetap utuh.</li>
+        <li>Browser membuka berkas langsung dari perangkat Anda dan membuat salinan baru sebagai hasil.</li>
+        <li>Tanda tangan, teks, dan stempel ditambahkan di atas halaman. Isi PDF asli tidak diubah.</li>
+        <li>Halaman hasil scan dibaca dengan OCR yang juga berjalan di perangkat.</li>
+        <li>Situs bisa dipasang seperti aplikasi. Alat yang sudah pernah dibuka umumnya tetap bisa dipakai tanpa internet.</li>
       </UL>
+      <P>
+        Di baliknya ada proyek sumber terbuka: pdf.js, pdf-lib, qpdf, Tesseract, dan docx.
+      </P>
 
       <H2>Yang perlu Anda ketahui</H2>
       <P>
-        PDFKit menempelkan gambar tanda tangan pada salinan PDF. Tanyakan format yang diterima pihak
-        tujuan. Untuk dokumen yang mensyaratkan tanda tangan elektronik tersertifikasi, gunakan
-        Penyelenggara Sertifikasi Elektronik (PSrE) Indonesia yang diakui.
+        Tanda tangan yang dihasilkan berupa gambar pada salinan PDF. Bila penerima mensyaratkan tanda
+        tangan elektronik tersertifikasi, gunakan Penyelenggara Sertifikasi Elektronik (PSrE) Indonesia
+        yang diakui.
       </P>
 
       <H2>Kontak</H2>
@@ -105,27 +107,30 @@ export function PrivacyPage() {
   return (
     <Page
       title="Kebijakan Privasi"
-      lede={
-        'PDFKit memproses berkas di browser. Halaman ini menjelaskan penyimpanan lokal, log hosting, serta pilihan untuk analitik dan iklan.'
-      }
+      lede="Dokumen Anda tetap di perangkat. Halaman ini menjelaskan apa yang disimpan browser, apa yang dicatat penyedia hosting, dan pilihan yang Anda punya."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 26 November 2026</p>
+      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 24 Desember 2026</p>
 
-      <H2>Pemrosesan berkas dan hosting</H2>
-      <P>Alat PDFKit membaca, mengolah, dan membuat salinan hasil di browser Anda. PDFKit tidak mengunggah isi berkas, nama berkas, atau gambar tanda tangan ke server. Berkas yang Anda unduh tersimpan di lokasi unduhan perangkat.</P>
+      <H2>1. Dokumen dan hosting</H2>
+      <P>Semua alat membaca dan mengolah berkas di browser Anda. Isi berkas, nama berkas, kata sandi PDF, dan gambar tanda tangan tidak dikirim ke server. Hasilnya tersimpan di folder unduhan perangkat.</P>
       <P>GitHub Pages sebagai penyedia hosting mencatat alamat IP pengunjung untuk keamanan, termasuk saat analitik dan iklan opsional dimatikan. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" className="text-gold underline">Penjelasan GitHub Pages</a></P>
 
-      <H2>Penyimpanan di browser</H2>
-      <P>Gambar tanda tangan tersedia sementara. Pada origin khusus yang mendukung penyimpanan lokal, Anda bisa memilih “Simpan di browser” atau mengunduh PNG sendiri. Template dan preset yang Anda simpan dapat memuat nama, jabatan, tanggal, atau teks watermark. Pada alamat berbagi proyek, penyimpanan baru hanya berlaku selama tab terbuka. Pilihan privasi disimpan secara lokal bila browser mengizinkannya.</P>
+      <H2>2. Kamera, kata sandi, dan tombol Bagikan</H2>
+      <P>Scan Dokumen memakai kamera hanya setelah Anda memberi izin dan selama layar kamera terbuka. Fotonya diolah di perangkat dan tidak dikirim ke server.</P>
+      <P>Kata sandi yang Anda ketik untuk mengunci atau membuka PDF tidak disimpan. Bila lupa, kami tidak bisa memulihkannya.</P>
+      <P>Tombol Bagikan menyerahkan berkas ke aplikasi yang Anda pilih, misalnya WhatsApp atau email. Setelah itu berlaku kebijakan privasi aplikasi tersebut. Hasil terakhir hanya diingat selama tab terbuka.</P>
+
+      <H2>3. Penyimpanan di browser</H2>
+      <P>Gambar tanda tangan, paraf, dan stempel hanya tersedia selama tab terbuka, kecuali Anda memilih “Simpan di browser” saat pilihan itu ditampilkan. Template dan preset yang Anda simpan dapat memuat nama, jabatan, tanggal, atau teks watermark. Pilihan privasi disimpan di perangkat bila browser mengizinkannya.</P>
       <StoredDataControls />
 
-      <H2>Analitik dan iklan opsional</H2>
+      <H2>4. Analitik dan iklan opsional</H2>
       <P>Jika Anda mengizinkan analitik dan fitur itu tersedia, penyedia analitik dapat menerima statistik unduhan seperti alat dan halaman yang digunakan, serta data koneksi normal. Kode analitik berjalan di frame terisolasi. Pencabutan izin menutup frame dan menghentikan pengiriman event baru dari PDFKit.</P>
       <P>Jika iklan diaktifkan, layanan pengelola consent dan Google AdSense dapat memproses data seperti alamat IP, jenis perangkat, pengenal, dan halaman panduan yang dikunjungi. Slot membutuhkan pilihan iklan dari Anda dan sinyal yang diperlukan dari pengelola consent. Mencabut izin iklan akan memuat ulang halaman panduan jika layanan iklan sudah dimulai.</P>
       {consentNeeded() && <button type="button" className="font-medium text-gold hover:underline"
         onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Buka pengaturan privasi</button>}
 
-      <H2>Kontak dan hak privasi</H2>
+      <H2>5. Kontak dan hak privasi</H2>
       <P>Untuk pertanyaan, akses, koreksi, penghapusan, atau permintaan terkait data yang dikelola PDFKit, hubungi <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>. Hindari melampirkan berkas sensitif pada laporan awal.</P>
 
       <H2>6. Anak-anak</H2>
@@ -136,8 +141,8 @@ export function PrivacyPage() {
 
       <H2>7. Perubahan kebijakan</H2>
       <P>
-        Kebijakan ini dapat diperbarui bila ada perubahan penyedia iklan atau analitik. Tanggal
-        pembaruan selalu dicantumkan di atas.
+        Kebijakan ini diperbarui bila ada fitur atau penyedia layanan yang mengubah cara data diproses.
+        Tanggal pembaruannya dicantumkan di atas.
       </P>
     </Page>
   )
@@ -147,26 +152,29 @@ export function TermsPage() {
   return (
     <Page
       title="Syarat dan Ketentuan"
-      lede="Dengan memakai situs ini, Anda menyetujui ketentuan di bawah. Baca bagian tentang batas tanggung jawab dan status tanda tangan."
+      lede="Dengan memakai situs ini, Anda menyetujui ketentuan berikut."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 26 November 2026</p>
+      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 24 Desember 2026</p>
 
       <H2>1. Penggunaan layanan</H2>
       <P>
         {SITE_NAME} boleh dipakai untuk keperluan pribadi maupun komersial tanpa biaya. Anda
-        hanya boleh memproses dokumen yang berhak Anda gunakan. Gunakan gambar tanda tangan atau paraf sendiri atau gambar yang telah diizinkan pemiliknya. Penggunaan untuk menyamar sebagai pihak lain atau memalsukan dokumen dilarang.
+        hanya boleh memproses dokumen yang berhak Anda gunakan. Pakailah tanda tangan, paraf, dan stempel milik sendiri atau yang sudah diizinkan pemiliknya. Dilarang memakai situs ini untuk menyamar sebagai pihak lain atau memalsukan dokumen.
+      </P>
+      <P>
+        Buka Kunci PDF hanya untuk dokumen yang berhak Anda akses dan yang kata sandinya Anda ketahui.
       </P>
 
       <H2>2. Status tanda tangan</H2>
       <P>
-        Alat tanda tangan menghasilkan salinan PDF dengan gambar tanda tangan. Untuk dokumen yang mensyaratkan penandatanganan tersertifikasi, gunakan layanan PSrE Indonesia yang diakui. Simpan dokumen asli yang telah ditandatangani secara digital. Pengeditan dan ekspor ulang bisa membatalkan tanda tangan pada salinan hasil.
+        Alat tanda tangan menghasilkan salinan PDF berisi gambar tanda tangan. Bila tanda tangan tersertifikasi disyaratkan, gunakan layanan PSrE Indonesia yang diakui. Simpan dokumen asli yang sudah ditandatangani secara digital, karena mengedit salinannya bisa membatalkan tanda tangan tersebut.
       </P>
 
       <H2>3. Tidak ada jaminan</H2>
       <P>
         Layanan disediakan “sebagaimana adanya”. Kami tidak menjamin bahwa hasil akan diterima oleh
-        setiap instansi, bahwa file selalu bebas galat, atau bahwa situs selalu tersedia. Selalu
-        periksa hasil unduhan sebelum mengirimkannya.
+        setiap instansi, bahwa hasil OCR dan konversi selalu tepat, atau bahwa situs selalu tersedia.
+        Periksa hasilnya sebelum dikirim, dan simpan kata sandi PDF Anda di tempat aman.
       </P>
 
       <H2>4. Batas tanggung jawab</H2>
@@ -195,45 +203,61 @@ export function TermsPage() {
 const FAQ_ITEMS = [
   {
     q: 'Apakah dokumen saya diunggah ke server?',
-    a: 'Tidak. Seluruh proses berjalan di browser Anda. Dokumen tidak pernah dikirim, disalin, atau disimpan di server mana pun.',
+    a: 'Tidak. Dokumen dibuka dan diolah oleh browser di perangkat Anda. Tidak ada salinan yang dikirim ke server kami.',
   },
   {
     q: 'Apakah tanda tangan ini sah secara hukum?',
-    a: 'PDFKit menempelkan gambar tanda tangan pada PDF. Penerimaan hasil bergantung pada syarat dokumen dan pihak penerima. Gunakan PSrE Indonesia yang diakui jika tanda tangan elektronik tersertifikasi disyaratkan.',
+    a: 'Hasilnya berupa gambar tanda tangan pada PDF. Diterima atau tidaknya bergantung pada syarat dokumen dan pihak penerima. Bila tanda tangan elektronik tersertifikasi disyaratkan, gunakan PSrE Indonesia yang diakui.',
   },
   {
     q: 'Apakah saya perlu akun atau membayar?',
-    a: 'Tidak perlu akun dan tidak ada biaya. Situs gratis penuh, tanpa batas jumlah dokumen.',
+    a: 'Tidak. Semua alat gratis, tanpa akun, dan tanpa batas jumlah dokumen.',
   },
   {
-    q: 'Format gambar tanda tangan apa yang paling baik?',
-    a: 'PNG dengan latar transparan memberi hasil paling bersih. Foto atau scan di kertas putih juga bisa; gunakan opsi “Hapus latar putih” agar latarnya hilang otomatis.',
+    q: 'Bagaimana mengisi formulir hasil scan?',
+    a: 'Buka Tulis di PDF. Ketik teks atau pilih centang, lalu ketuk posisinya di halaman. Untuk PDF yang sudah punya kolom isian, Isi Formulir PDF lebih cepat.',
   },
   {
-    q: 'Bagaimana kalau halaman PDF saya terbalik atau miring?',
-    a: 'Tanda tangan tetap ditempatkan pada posisi yang benar untuk halaman dengan rotasi 90, 180, atau 270 derajat. Untuk memperbaiki arah halaman itu sendiri, gunakan alat Putar PDF.',
+    q: 'Bisakah memaraf semua halaman sekaligus?',
+    a: 'Bisa. Di layar tanda tangan, pilih gambar paraf, buka “Paraf semua halaman”, lalu tentukan sudutnya. Untuk banyak berkas, gunakan Tanda Tangan Massal.',
   },
   {
-    q: 'Apakah formulir dan tautan di PDF tetap berfungsi?',
-    a: 'Ya. Ekspor hanya menambah lapisan gambar di atas halaman. Teks, tautan, dan kolom formulir yang sudah ada tidak diubah.',
+    q: 'PDF saya terkunci kata sandi. Apa bisa dibuka?',
+    a: 'Bisa, selama Anda tahu kata sandinya. Layar tanda tangan akan memintanya. Untuk alat lain, buat dulu salinan tanpa kata sandi lewat Buka Kunci PDF. Hasil unduhan tidak lagi terkunci, tetapi bisa dikunci kembali dengan Kunci PDF.',
   },
   {
-    q: 'PDF saya terkunci kata sandi, bisa dibuka?',
-    a: 'Bisa. Anda akan diminta memasukkan kata sandi untuk membuka dokumen. Perlu dicatat, file hasil unduhan tidak dienkripsi ulang.',
+    q: 'Saya lupa kata sandi PDF. Apa bisa dipulihkan?',
+    a: 'Tidak. Situs ini tidak menebak atau membobol kata sandi, dan tidak menyimpan kata sandi yang pernah Anda ketik.',
+  },
+  {
+    q: 'Apakah hasil PDF ke Word sama persis?',
+    a: 'Belum tentu. Paragraf, tabel, gambar, dan tautan ikut dibawa, tetapi tata letak yang rumit bisa bergeser. Periksa hasilnya, terutama angka dan tabel dari halaman scan.',
+  },
+  {
+    q: 'Gambar tanda tangan seperti apa yang paling baik?',
+    a: 'PNG berlatar transparan paling bersih. Foto tanda tangan di kertas putih juga bisa, karena latarnya dapat dihapus otomatis.',
+  },
+  {
+    q: 'Apakah tautan dan formulir di PDF tetap berfungsi?',
+    a: 'Ya, setelah ditandatangani teks, tautan, dan kolom formulir tetap ada. Alat yang mengubah halaman menjadi gambar, seperti Sensor PDF, akan menghilangkannya.',
+  },
+  {
+    q: 'Bagaimana mengirim hasilnya dari HP?',
+    a: 'Setelah berkas jadi, tekan “Bagikan” pada panel hasil lalu pilih WhatsApp, email, atau aplikasi lain. Tombol ini muncul bila browser Anda mendukungnya.',
   },
   {
     q: 'Berapa ukuran dokumen yang didukung?',
-    a: 'Tidak ada batas tetap. Dokumen yang sangat besar (ratusan halaman atau puluhan megabita) bergantung pada memori perangkat. Di perangkat kelas bawah, proses bisa lebih lambat.',
+    a: 'Tidak ada batas tetap. Berkas dengan ratusan halaman atau puluhan megabita bergantung pada memori perangkat, jadi di HP lama prosesnya bisa lambat.',
   },
   {
     q: 'Apakah tanda tangan saya tersimpan?',
-    a: 'Secara default gambar tersedia selama tab aktif. Jika penyimpanan browser tersedia, Anda dapat mengaktifkannya sendiri. Unduh PNG untuk menyimpan salinan atau hapus salinan browser lewat Kebijakan Privasi.',
+    a: 'Hanya selama tab terbuka. Bila pilihan “Simpan di browser” tersedia, Anda bisa mengaktifkannya. Anda juga bisa mengunduh gambarnya sebagai PNG untuk dipakai lagi.',
   },
   {
     q: 'Apakah situs ini memakai cookie?',
     a: consentNeeded()
-      ? 'Layanan iklan dan analitik bersifat opsional. Pengaturannya tersedia melalui menu privasi, dan hosting GitHub Pages mencatat alamat IP untuk keamanan.'
-      : 'Analitik dan iklan opsional belum aktif pada konfigurasi ini. Hosting GitHub Pages tetap mencatat alamat IP untuk keamanan.',
+      ? 'Iklan dan analitik hanya berjalan bila Anda mengizinkannya, dan pilihannya bisa diubah lewat Pengaturan privasi. Penyedia hosting, GitHub Pages, mencatat alamat IP untuk keamanan.'
+      : 'Saat ini tidak ada iklan atau analitik yang aktif. Penyedia hosting, GitHub Pages, mencatat alamat IP untuk keamanan.',
   },
 ]
 
@@ -241,7 +265,7 @@ export function FaqPage() {
   return (
     <Page
       title="Pertanyaan yang Sering Diajukan"
-      lede="Jawaban singkat soal keamanan, keabsahan, dan cara kerja alat ini."
+      lede="Tentang keamanan dokumen, keabsahan tanda tangan, dan hal yang paling sering ditanyakan."
     >
       <dl className="space-y-3">
         {FAQ_ITEMS.map((item) => (

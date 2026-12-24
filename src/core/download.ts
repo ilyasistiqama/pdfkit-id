@@ -1,9 +1,9 @@
 import { trackDownload } from '../site/analytics'
+import { rememberResult } from './lastResult'
 
 export type OutputFile = { name: string; blob: Blob }
 
-/** Unduh satu blob dengan nama tertentu. */
-export function downloadBlob(blob: Blob, name: string) {
+function saveBlob(blob: Blob, name: string) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
@@ -13,6 +13,34 @@ export function downloadBlob(blob: Blob, name: string) {
   link.click()
   link.remove()
   window.setTimeout(() => URL.revokeObjectURL(url), 4000)
+}
+
+/** Unduh satu berkas hasil dan sediakan untuk tombol Bagikan. */
+export function downloadBlob(blob: Blob, name: string) {
+  saveBlob(blob, name)
+  rememberResult({ blob, name })
+}
+
+const asFile = (blob: Blob, name: string) => new File([blob], name, { type: blob.type })
+
+/** Lembar berbagi bawaan perangkat; browser menentukan sendiri jenis berkas yang boleh dikirim. */
+export function canShareFile(blob: Blob, name: string) {
+  try {
+    return typeof navigator.share === 'function' && navigator.canShare?.({ files: [asFile(blob, name)] }) === true
+  } catch {
+    return false
+  }
+}
+
+/** `false` bila pengguna menutup lembar berbagi. */
+export async function shareFile(blob: Blob, name: string) {
+  try {
+    await navigator.share({ files: [asFile(blob, name)] })
+    return true
+  } catch (error) {
+    if ((error as { name?: string } | null)?.name === 'AbortError') return false
+    throw error
+  }
 }
 
 /**
@@ -54,6 +82,6 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 
 /** Unduh tanda tangan tersimpan sebagai PNG transparan, siap diimpor ulang. */
 export function downloadSignaturePng(dataUrl: string, number: number) {
-  downloadBlob(dataUrlToBlob(dataUrl), `tanda-tangan-${number}.png`)
+  saveBlob(dataUrlToBlob(dataUrl), `tanda-tangan-${number}.png`)
   trackDownload('ekspor-tanda-tangan')
 }

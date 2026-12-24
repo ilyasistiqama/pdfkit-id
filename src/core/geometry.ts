@@ -127,6 +127,20 @@ export function toPageBox(
   }
 }
 
+export const cornerNames = {
+  'kiri-bawah': 'Kiri bawah', 'kanan-bawah': 'Kanan bawah', tengah: 'Tengah bawah',
+  'kiri-atas': 'Kiri atas', 'kanan-atas': 'Kanan atas',
+}
+export type Corner = keyof typeof cornerNames
+
+/** Kotak gambar di salah satu sudut halaman; dikecilkan bila terlalu tinggi untuk halamannya. */
+export function cornerRect(corner: Corner, wanted: number, aspect: number, visW: number, visH: number): SignRect {
+  const width = Math.min(wanted, (0.83 * visH * aspect) / visW)
+  const height = (width * visW) / aspect / visH
+  const x = corner.startsWith('kiri') ? 0.06 : corner.startsWith('kanan') ? 0.94 - width : (1 - width) / 2
+  return { x, y: corner.endsWith('atas') ? 0.07 : 0.9 - height, w: width, tilt: 0 }
+}
+
 const MARGIN = 0.06
 
 /** Tarik posisi ke tengah halaman atau ke tepi margin kalau sudah dekat. */

@@ -18,13 +18,26 @@
   Panel privasi menyediakan pilihan terpisah untuk analitik dan iklan sesuai layanan yang
   dikonfigurasi. AdSense memerlukan CMP dan hanya berjalan pada katalog dan panduan.
 - Pelacakan konversi "dokumen berhasil diunduh" lewat hook analitik tanpa dependensi.
-- Kumpulan alat: gabung, pisah, PDF → JPG, JPG → PDF, kompres, putar halaman, watermark,
-  isi formulir, dan batch signing.
+- 26 alat yang dikelompokkan di `/alat` (`TOOL_GROUPS` di `src/site/routes.ts`); beranda, menu, dan
+  footer hanya menampilkan `FEATURED_TOOLS`.
 - Cross-link "alat lain" setelah unduh untuk menahan sesi.
 - Ekspor tanda tangan tersimpan sebagai PNG transparan (tombol unduh di kartu tanda tangan, di
   halaman tanda tangan utama dan Tanda Tangan Massal). Berkas `tanda-tangan-N.png` bisa diimpor
-  ulang lewat "Unggah PNG"; keterangan nama/tanggal ikut di gambar.
+  ulang lewat "Pakai gambar"; keterangan nama/tanggal ikut di gambar.
 - Workflow GitHub Actions untuk build + deploy ke GitHub Pages.
+
+## Penambahan fitur (24 Desember 2026)
+
+- **Layar tanda tangan** punya tiga panel: tanda tangan (dengan paraf semua halaman), teks & centang,
+  dan stempel. `/alat/tulis-di-pdf` dan `/alat/stempel-pdf` membuka layar yang sama dengan panel berbeda.
+- **Alat baru:** Kunci PDF, Buka Kunci PDF, Nomor Halaman, Potong Margin, Ratakan, PDF ke Word, Ambil Teks,
+  dan Scan Dokumen.
+- **Bagikan dari HP:** panel hasil memakai Web Share API dan hanya muncul bila browser mendukungnya.
+- **PDF berkata sandi** sekarang bisa ditandatangani; hasilnya tidak terkunci dan bisa dikunci ulang.
+- Mesin qpdf (`@neslinesli93/qpdf-wasm`, versi dipaku) dimuat saat dibutuhkan lalu di-cache. Build ini
+  mengabaikan `print`/`printErr`, jadi status enkripsi dibaca dari laporan JSON (`src/core/qpdf.ts`).
+- Potong Margin hanya mengubah CropBox: isi di luar batas tersembunyi, tidak terhapus.
+- Belum ada karena butuh server atau pihak ketiga: kirim ke penanda tangan lain, PSrE, dan e-Meterai.
 
 ## Perbaikan bug (20 November 2026)
 

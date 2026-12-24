@@ -6,17 +6,17 @@ const STEPS = [
   {
     icon: MousePointerClick,
     title: 'Buka PDF',
-    body: 'Pilih dokumen dari perangkat. Halaman langsung tampil seperti aslinya.',
+    body: 'Pilih dokumen dari HP atau komputer. Halamannya langsung tampil.',
   },
   {
     icon: ShieldCheck,
-    title: 'Buat tanda tangan',
-    body: 'Gambar dengan mouse atau jari, atau unggah foto tanda tangan.',
+    title: 'Tanda tangani dan isi',
+    body: 'Gambar tanda tangan atau pakai fotonya. Tambahkan paraf, teks, centang, atau stempel.',
   },
   {
     icon: Download,
-    title: 'Atur & unduh',
-    body: 'Geser ke posisi yang pas, lalu unduh PDF yang sudah ditandatangani.',
+    title: 'Unduh atau bagikan',
+    body: 'Simpan hasilnya, atau kirim langsung dari HP ke WhatsApp dan email.',
   },
 ]
 
@@ -71,15 +71,15 @@ export function Landing({ onFile, loading }: Props) {
     <div className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 sm:pt-14">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
         <div className="max-w-2xl">
-          <p className={eyebrow}>Tanpa server · Tanpa akun</p>
+          <p className={eyebrow}>Gratis · Tanpa akun · Tanpa unggah</p>
           <h1 className="mt-3 font-serif text-[2.15rem] leading-[1.12] tracking-tight sm:text-[2.9rem]">
             Tanda tangani PDF
             <br />
             <span className="text-gold">langsung di halamannya</span>
           </h1>
           <p className="mt-4 text-[0.97rem] leading-relaxed text-ink-soft">
-            Gambar tanda tangan dengan mouse atau jari, atau unggah file PNG. Tempel di halaman mana
-            pun, atur ukurannya, lalu unduh. Semua diproses di browser kamu.
+            Bubuhkan tanda tangan, paraf semua halaman, isi formulir hasil scan, dan beri stempel tanpa
+            mencetak. Dokumen Anda tetap di perangkat sendiri.
           </p>
         </div>
         <DocumentPreview />
@@ -104,9 +104,8 @@ export function Landing({ onFile, loading }: Props) {
         </div>
 
         <p className="mt-10 text-[0.78rem] leading-relaxed text-muted">
-          Catatan: tanda tangan ini adalah tanda tangan elektronik berbentuk gambar, bukan tanda
-          tangan digital tersertifikasi (PSrE). Untuk keperluan yang butuh keabsahan tertentu,
-          gunakan penyelenggara sertifikasi resmi.
+          Hasilnya berupa gambar tanda tangan pada PDF, bukan tanda tangan elektronik tersertifikasi.
+          Bila penerima mensyaratkan sertifikat, gunakan layanan PSrE resmi.
         </p>
       </div>
     </div>

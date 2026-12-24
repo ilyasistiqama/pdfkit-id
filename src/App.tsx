@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { RouterProvider, usePath } from './router'
-import { ARTICLES_INDEX, matchRoute, STATIC_PAGES, TOOLS, toolTitle, type Match } from './site/routes'
+import { ARTICLES_INDEX, matchRoute, HOME_SEO, STATIC_PAGES, TOOLS, TOOLS_INDEX, toolTitle, type Match, type ToolSlug } from './site/routes'
 import { CONTACT_EMAIL, SITE_NAME } from './site/site'
 import { useSeo } from './site/useSeo'
 import { SiteHeader } from './web/site/SiteHeader'
@@ -12,6 +12,8 @@ import { ClientOnly } from './web/site/ClientOnly'
 import SignWorkspace from './web/sign/SignWorkspace'
 import { AboutPage, FaqPage, PrivacyPage, TermsPage, FAQ_ITEMS_EXPORT } from './web/site/InfoPages'
 import { ArticlePage } from './web/site/ArticlePage'
+import { ResultBar } from './web/components/ResultBar'
+import type { PanelTab } from './web/components/Workspace'
 import { Link } from './router'
 import { eyebrow } from './web/ui'
 
@@ -48,7 +50,27 @@ const BatchSignTool = lazy(() =>
   import('./web/tools/BatchSignTool').then((module) => ({ default: module.BatchSignTool })),
 )
 
-const TOOL_COMPONENTS = {
+const LockTool = lazy(() => import('./web/tools/LockTools').then((module) => ({ default: module.LockTool })))
+const UnlockTool = lazy(() => import('./web/tools/LockTools').then((module) => ({ default: module.UnlockTool })))
+const PageNumberTool = lazy(() => import('./web/tools/PageNumberTool'))
+const CropPdfTool = lazy(() => import('./web/tools/CropPdfTool'))
+const FlattenPdfTool = lazy(() => import('./web/tools/FlattenPdfTool'))
+const PdfToWordTool = lazy(() => import('./web/tools/PdfToWordTool'))
+const PdfToTextTool = lazy(() => import('./web/tools/PdfToTextTool'))
+const ScanTool = lazy(() => import('./web/tools/ScanTool'))
+
+/** Alat yang memakai lembar kerja tanda tangan dengan panel awal berbeda. */
+const WORKSPACE_MODES: Partial<Record<ToolSlug, PanelTab>> = { 'tulis-di-pdf': 'teks', 'stempel-pdf': 'stempel' }
+
+const TOOL_COMPONENTS: Partial<Record<ToolSlug, LazyExoticComponent<ComponentType>>> = {
+  'kunci-pdf': LockTool,
+  'buka-kunci-pdf': UnlockTool,
+  'nomor-halaman-pdf': PageNumberTool,
+  'potong-margin-pdf': CropPdfTool,
+  'ratakan-pdf': FlattenPdfTool,
+  'pdf-ke-word': PdfToWordTool,
+  'pdf-ke-teks': PdfToTextTool,
+  'scan-dokumen': ScanTool,
   'gabung-pdf': MergeTool,
   'pisah-pdf': SplitTool,
   'pdf-ke-jpg': PdfToJpgTool,
@@ -65,7 +87,7 @@ const TOOL_COMPONENTS = {
   'watermark-pdf': WatermarkTool,
   'isi-formulir-pdf': FillFormTool,
   'tanda-tangan-massal': BatchSignTool,
-} as const
+}
 
 /** Ringkasan <head> per rute, dipakai klien dan skrip prerender. */
 export function headFor(match: Match) {
@@ -73,9 +95,7 @@ export function headFor(match: Match) {
     case 'home':
       return {
         path: '/',
-        title: 'Tanda Tangan PDF — Tanda tangani dokumen langsung di browser',
-        description:
-          'Gambar atau unggah tanda tangan, tempel di halaman PDF, lalu unduh. Gratis, tanpa akun, dan file tidak pernah diunggah ke server.',
+        ...HOME_SEO,
         jsonLd: [
           {
             '@context': 'https://schema.org',
@@ -84,7 +104,7 @@ export function headFor(match: Match) {
             applicationCategory: 'BusinessApplication',
             operatingSystem: 'Web',
             description:
-              'Alat tanda tangan PDF yang berjalan di browser: menggambar atau mengunggah tanda tangan, menempatkannya di halaman, lalu mengunduh hasilnya.',
+              HOME_SEO.description,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'IDR' },
           },
         ],
@@ -92,9 +112,7 @@ export function headFor(match: Match) {
     case 'tools':
       return {
         path: '/alat',
-        title: 'Alat PDF — gabung, pisah, kompres, dan lainnya',
-        description:
-          'Gabung, pisah, dan kompres PDF, atau ubah foto dokumen menjadi Word. Semua alat berjalan langsung di browser.',
+        ...TOOLS_INDEX,
       }
     case 'tool':
       return {
@@ -227,26 +245,28 @@ function NotFound() {
   )
 }
 
-function ToolsChrome({ slug }: { slug: string }) {
+function ToolsChrome({ slug, immersive, onImmersiveChange }: { slug: ToolSlug; immersive: boolean; onImmersiveChange: (value: boolean) => void }) {
   const tool = TOOLS.find((item) => item.slug === slug)
-  const Tool = TOOL_COMPONENTS[slug as keyof typeof TOOL_COMPONENTS]
+  const Tool = TOOL_COMPONENTS[slug]
+  const mode = WORKSPACE_MODES[slug]
   if (!tool) return <NotFound />
 
   return (
     <>
-      <ToolIntro tool={tool} />
-      <div className="mx-auto w-full max-w-4xl px-5">
+      {!immersive && <ToolIntro tool={tool} />}
+      <div className={immersive ? '' : 'mx-auto w-full max-w-4xl px-5'}>
         <ClientOnly fallback={<ToolPlaceholder />}>
-          {Tool ? (
+          {mode ? (
+            <SignWorkspace key={slug} mode={mode} onImmersiveChange={onImmersiveChange} />
+          ) : Tool && (
             <Suspense fallback={<ToolPlaceholder />}>
-              <Tool />
+              <Tool key={slug} />
+              <ResultBar key={`hasil-${slug}`} className="sticky bottom-3 mt-4" />
             </Suspense>
-          ) : (
-            <p className="mt-8 text-sm text-muted">Alat ini belum tersedia.</p>
           )}
         </ClientOnly>
       </div>
-      <ToolFooter tool={tool} />
+      {!immersive && <ToolFooter tool={tool} />}
     </>
   )
 }
@@ -290,15 +310,15 @@ function Routes() {
 
   return (
     <>
-      <SiteHeader />
+      {!immersive && <SiteHeader />}
       <main className="min-h-[60vh]">
         {match.kind === 'tool' ? (
-          <ToolsChrome slug={match.tool.slug} />
+          <ToolsChrome slug={match.tool.slug} immersive={immersive} onImmersiveChange={setImmersive} />
         ) : (
           <PageChrome match={match} />
         )}
       </main>
-      <SiteFooter />
+      {!immersive && <SiteFooter />}
       <ConsentNotice />
     </>
   )

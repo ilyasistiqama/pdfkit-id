@@ -27,7 +27,7 @@ export function SplitTool() {
       setPageCount(total)
       setRanges(`1-${total}`)
     } catch {
-      setError('PDF tidak bisa dibaca. Berkas mungkin terkunci atau rusak.')
+      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
     }
   }
 

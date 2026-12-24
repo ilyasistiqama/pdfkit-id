@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { loadPdf, type PdfSession } from '../../core/pdf'
+import { isEncrypted, isPasswordError, loadPdf, LOCKED_MESSAGE, type PdfSession } from '../../core/pdf'
 import { renderPdfCanvas } from '../../core/pdfCanvas'
 
 type SelectedPdf = { file: File; bytes: Uint8Array; session: PdfSession }
 
-export function useToolPdf() {
+/** `readOnly` untuk alat yang hanya menampilkan isi, sehingga PDF yang dibatasi pemiliknya tetap boleh dibuka. */
+export function useToolPdf(readOnly = false) {
   const [selected, setSelected] = useState<SelectedPdf | null>(null)
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState('')
@@ -35,10 +36,15 @@ export function useToolPdf() {
         await next.destroy()
         return
       }
+      if (!readOnly && await isEncrypted(next.doc)) {
+        await next.destroy()
+        if (!job.signal.aborted) setError('PDF ini dibatasi pemiliknya. Lepas batasannya dengan kata sandi pemilik lewat alat Buka Kunci PDF.')
+        return
+      }
       session.current = next
       setSelected({ file, bytes, session: next })
-    } catch {
-      if (!job.signal.aborted) setError('PDF tidak bisa dibuka. Berkas mungkin terkunci atau rusak.')
+    } catch (error) {
+      if (!job.signal.aborted) setError(isPasswordError(error) ? LOCKED_MESSAGE : 'PDF tidak bisa dibuka. Pastikan berkasnya utuh.')
     } finally {
       request.current = null
       if (!job.signal.aborted) setOpening(false)

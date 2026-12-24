@@ -10,8 +10,8 @@ const labels: Record<PageComparison, string> = {
 }
 
 export default function ComparePdfTool() {
-  const before = useToolPdf()
-  const after = useToolPdf()
+  const before = useToolPdf(true)
+  const after = useToolPdf(true)
 
   return (
     <ToolBody>

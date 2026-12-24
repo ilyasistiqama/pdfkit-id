@@ -24,9 +24,109 @@ const signatureRules = {
 }
 
 const BODIES: Record<string, ArticleBody> = {
+  'cara-isi-formulir-scan-tanpa-print': {
+    intro:
+      'Formulir pendaftaran atau surat pernyataan sering dikirim sebagai PDF hasil scan. Kolomnya tidak bisa diklik karena halamannya hanya gambar. Anda tetap bisa mengisinya tanpa printer.',
+    blocks: [
+      {
+        h2: 'Kenali jenis formulirnya',
+        p: [
+          'Ketuk salah satu kolom. Bila kursor muncul, formulir itu punya kolom digital dan bisa diisi lewat Isi Formulir PDF. Bila tidak terjadi apa-apa, gunakan Tulis di PDF.',
+        ],
+        tools: ['isi-formulir-pdf', 'tulis-di-pdf'],
+      },
+      {
+        h2: 'Isi langsung di atas halamannya',
+        ol: [
+          'Buka Tulis di PDF dan pilih formulirnya.',
+          'Ketik jawaban, tekan “Taruh teks”, lalu ketuk tempatnya di halaman. Geser bila belum pas dengan garis.',
+          'Pilih centang atau silang, lalu ketuk setiap kotak yang perlu ditandai.',
+          'Buka tab “Tanda tangan” untuk membubuhkan tanda tangan di dokumen yang sama.',
+          'Unduh atau bagikan hasilnya.',
+        ],
+      },
+      {
+        h2: 'Kalau formulirnya masih berupa kertas',
+        p: [
+          'Foto dulu dengan Scan Dokumen. Tepi kertas diluruskan dan bayangannya dibersihkan, sehingga tulisan yang Anda tambahkan mudah disejajarkan dengan garis formulir.',
+        ],
+        tools: ['scan-dokumen'],
+      },
+    ],
+    closing: 'Buka hasil unduhan sekali lagi dan cocokkan nama, NIK, serta tanggal sebelum mengirimnya.',
+    cta: { label: 'Buka Tulis di PDF', to: '/alat/tulis-di-pdf' },
+  },
+  'cara-mengunci-pdf-dengan-kata-sandi': {
+    intro:
+      'Slip gaji, salinan KTP, dan kontrak sering berpindah lewat chat atau email. Kata sandi membuat isinya tidak bisa dibaca bila berkasnya sampai ke orang yang salah.',
+    blocks: [
+      {
+        h2: 'Pasang kata sandi',
+        ol: [
+          'Buka Kunci PDF dan pilih dokumennya.',
+          'Buat kata sandi sedikitnya 8 karakter. Hindari tanggal lahir atau nomor telepon.',
+          'Tentukan apakah penerima boleh mencetak, menyalin, atau mengubah isi.',
+          'Unduh PDF terkunci dan coba buka sekali untuk memastikan kata sandinya benar.',
+        ],
+        tools: ['kunci-pdf'],
+      },
+      {
+        h2: 'Kirim kata sandinya terpisah',
+        p: [
+          'Bila berkas dikirim lewat email, sampaikan kata sandinya lewat telepon atau aplikasi lain. Simpan juga catatannya di tempat aman, karena kata sandi yang lupa tidak bisa kami pulihkan.',
+        ],
+      },
+      {
+        h2: 'Mengunci, menyensor, atau memberi watermark?',
+        ul: [
+          'Kunci PDF membatasi siapa yang bisa membuka berkas. Orang yang tahu kata sandinya tetap melihat seluruh isi.',
+          'Sensor PDF menghapus bagian tertentu, misalnya NIK, sehingga penerima pun tidak bisa membacanya.',
+          'Watermark PDF menandai tujuan salinan, misalnya “Khusus pendaftaran sekolah”, tetapi tidak mencegah berkas dibuka.',
+        ],
+        tools: ['sensor-pdf', 'watermark-pdf'],
+      },
+      {
+        callout: 'Izin cetak, salin, dan ubah dipatuhi aplikasi PDF pada umumnya, tetapi bukan pengaman mutlak. Untuk data yang tidak boleh dilihat penerima, gunakan sensor.',
+      },
+    ],
+    cta: { label: 'Buka Kunci PDF', to: '/alat/kunci-pdf' },
+  },
+  'cara-mengubah-pdf-ke-word': {
+    intro:
+      'Anda menerima surat dalam bentuk PDF, sementara beberapa kalimatnya harus diganti. Daripada mengetik ulang, ubah dulu menjadi Word lalu perbaiki seperlunya.',
+    blocks: [
+      {
+        h2: 'Ubah PDF menjadi DOCX',
+        ol: [
+          'Buka PDF ke Word dan pilih dokumennya.',
+          'Bila ada halaman hasil scan, pilih bahasa teksnya supaya bisa dibaca dengan OCR.',
+          'Unduh berkas .docx, lalu buka di Word, Google Dokumen, atau aplikasi sejenis.',
+        ],
+        tools: ['pdf-ke-word'],
+      },
+      {
+        h2: 'Bagian yang perlu diperiksa',
+        ul: [
+          'Angka, nama, dan tanda baca pada halaman scan, terutama bila hasil fotonya buram.',
+          'Tabel dengan sel gabungan atau tanpa garis.',
+          'Jenis huruf. Word akan memakai huruf pengganti bila huruf aslinya tidak terpasang.',
+          'Halaman dengan banyak kolom atau hiasan, karena tata letaknya paling mudah bergeser.',
+        ],
+      },
+      {
+        h2: 'Kalau hanya perlu tulisannya',
+        p: [
+          'Ambil Teks PDF lebih cepat bila Anda sekadar ingin menyalin isi. Hasilnya teks polos tanpa tabel dan gambar. Bila sumbernya foto, langsung gunakan Foto ke Word.',
+        ],
+        tools: ['pdf-ke-teks', 'foto-ke-word'],
+      },
+    ],
+    closing: 'Setelah selesai mengedit, simpan sebagai PDF dari Word supaya tampilannya tidak berubah di perangkat penerima.',
+    cta: { label: 'Buka PDF ke Word', to: '/alat/pdf-ke-word' },
+  },
   'panduan-memilih-alat-pdf': {
     intro:
-      'Kalau hasil scan perlu bisa dicari, lampiran harus muat dalam 2 MB, atau Anda ingin tahu apa yang berubah dari versi kemarin, gunakan panduan ini untuk memilih alat PDFKit berdasarkan hasil yang diinginkan. Berkas diproses langsung di browser.',
+      'Formulir hasil scan harus diisi, lampiran harus muat dalam 2 MB, atau kontrak perlu dikunci sebelum dikirim. Cari kebutuhan Anda di bawah, lalu buka alatnya. Semua berkas diproses di perangkat Anda.',
     blocks: [
       {
         h2: 'Gabungkan lampiran atau rapikan satu dokumen',
@@ -34,18 +134,21 @@ const BODIES: Record<string, ArticleBody> = {
           'Gabung PDF menyatukan beberapa berkas sesuai urutan daftar. Cocok untuk mengirim surat utama bersama semua lampirannya.',
           'Pisah PDF mengambil rentang tertentu, misalnya halaman 1–3 dan 8. Susun Halaman PDF menyediakan pratinjau untuk mengurutkan, memutar, dan membuang halaman.',
           'Putar PDF memutar semua halaman, halaman ganjil, atau halaman genap sekaligus. Ini membantu saat arah halaman bolak-balik setelah dipindai.',
+          'Nomor Halaman PDF menambahkan nomor dan bisa melewati sampul. Potong Margin PDF membuang tepi kosong supaya isinya tampil lebih besar di layar HP.',
           'Workflow PDF menjalankan beberapa pekerjaan dalam sekali proses. Contohnya, gabungkan lampiran, tambahkan OCR, lalu beri watermark sebelum unduh.',
         ],
-        tools: ['gabung-pdf', 'pisah-pdf', 'susun-pdf', 'putar-pdf', 'workflow-pdf'],
+        tools: ['gabung-pdf', 'pisah-pdf', 'susun-pdf', 'putar-pdf', 'nomor-halaman-pdf', 'potong-margin-pdf', 'workflow-pdf'],
       },
       {
         h2: 'Ubah foto, gambar, atau hasil scan',
         ul: [
+          'Scan Dokumen membuka kamera, mengenali tepi kertas, meluruskannya, lalu menyimpan semua halaman sebagai PDF.',
+          'PDF ke Word menghasilkan DOCX yang bisa diedit. Ambil Teks PDF cocok bila Anda hanya perlu menyalin tulisannya.',
           'Foto ke PDF menyusun foto seperti JPG, PNG, WebP, atau AVIF sebagai halaman PDF. Dukungan HEIC, HEIF, dan TIFF mengikuti browser. PDF ke JPG mengekspor halaman ke JPG atau PNG.',
           'PDF Scan Bisa Dicari memakai OCR Indonesia atau Inggris untuk menambahkan teks yang dapat dicari atau disalin sambil mempertahankan tampilan scan.',
           'Foto ke Word cocok kalau isi foto dokumen perlu diedit. Periksa hasil OCR sambil melihat foto asli sebelum mengekspor dokumen DOCX.',
         ],
-        tools: ['foto-ke-pdf', 'pdf-ke-jpg', 'pdf-bisa-dicari', 'foto-ke-word'],
+        tools: ['scan-dokumen', 'pdf-ke-word', 'pdf-ke-teks', 'foto-ke-pdf', 'pdf-ke-jpg', 'pdf-bisa-dicari', 'foto-ke-word'],
       },
       {
         h2: 'Periksa revisi dan ukuran sebelum dikirim',
@@ -58,11 +161,12 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Isi, lindungi, dan siapkan dokumen untuk ditandatangani',
         ul: [
-          'Isi Formulir PDF mengisi kolom teks, centang, dan pilihan yang sudah tersedia pada formulir AcroForm.',
+          'Isi Formulir PDF dipakai bila kolomnya bisa diklik. Untuk formulir hasil scan, gunakan Tulis di PDF. Ratakan PDF menyatukan isian dengan halaman sebelum dikirim.',
+          'Kunci PDF memasang kata sandi. Stempel PDF membubuhkan stempel teks atau gambar dengan ukuran dalam milimeter.',
           'Watermark PDF memberi label seperti “DRAF” atau “SALINAN”. Untuk menutupi informasi sensitif, gunakan Sensor PDF. Hasil sensor berupa salinan PDF berbasis gambar.',
           'Tanda Tangan Massal menempelkan gambar tanda tangan dan paraf di banyak berkas. Simpan posisi dan keterangan sebagai template, lalu cek pratinjau untuk memastikan gambar tidak menutupi isi dokumen.',
         ],
-        tools: ['isi-formulir-pdf', 'watermark-pdf', 'sensor-pdf', 'tanda-tangan-massal'],
+        tools: ['tulis-di-pdf', 'isi-formulir-pdf', 'ratakan-pdf', 'kunci-pdf', 'stempel-pdf', 'watermark-pdf', 'sensor-pdf', 'tanda-tangan-massal'],
       },
     ],
     closing: 'Simpan PDF asli. Untuk dokumen yang sudah bertanda tangan digital, cek hasil sebelum membagikan salinan yang diedit atau diekspor ulang.',
@@ -70,7 +174,7 @@ const BODIES: Record<string, ArticleBody> = {
   },
   'workflow-pdf-dari-scan-sampai-siap-kirim': {
     intro:
-      'Anda punya surat pengantar, hasil scan, dan beberapa lampiran yang harus dikirim sebagai satu PDF berukuran maksimal 2 MB. Contoh ini menunjukkan cara menyusun dokumen, mengecek revisi, lalu memilih hasil yang siap dikirim. Semua langkah pemrosesan berkas berjalan di browser.',
+      'Anda punya surat pengantar, hasil scan, dan beberapa lampiran yang harus dikirim sebagai satu PDF berukuran maksimal 2 MB. Contoh ini menunjukkan cara menyusun dokumen, mengecek revisi, lalu memilih hasil yang siap dikirim. Semua langkah berjalan di perangkat Anda.',
     blocks: [
       {
         h2: 'Satukan berkas, tambahkan OCR dan watermark',
@@ -113,7 +217,7 @@ const BODIES: Record<string, ArticleBody> = {
   },
   'cara-tanda-tangan-pdf-di-hp': {
     intro:
-      'Banyak dokumen sekarang datang dalam bentuk PDF lewat WhatsApp atau email, dan sering kali harus ditandatangani saat itu juga dari HP. Anda tidak perlu memasang aplikasi tambahan: browser di Android maupun iPhone sudah cukup.',
+      'Dokumen masuk lewat WhatsApp dan harus ditandatangani saat itu juga. Anda tidak perlu mencetak atau memasang aplikasi. Browser di Android maupun iPhone sudah cukup.',
     blocks: [
       {
         h2: 'Yang perlu disiapkan',
@@ -133,7 +237,7 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Langkah 2: buat tanda tangan',
         p: [
-          'Ada dua pilihan. Pertama, gambar langsung dengan jari pada area tanda tangan. Ini paling cepat kalau tanda tangan Anda sederhana. Kedua, unggah foto tanda tangan di kertas putih; latar putihnya akan dihapus otomatis sehingga tersisa goresan tinta saja.',
+          'Ada dua pilihan. Pertama, gambar langsung dengan jari pada area tanda tangan. Ini paling cepat kalau tanda tangan Anda sederhana. Kedua, pakai foto tanda tangan di kertas putih. Latar putihnya dihapus otomatis sehingga tersisa goresan tintanya.',
           'Kalau dokumen membutuhkan nama dan jabatan di bawah tanda tangan, buka bagian “Keterangan nama & tanggal”. Blok keterangan itu digabung ke dalam gambar sehingga ikut tercetak di posisi yang sama.',
         ],
       },
@@ -145,9 +249,18 @@ const BODIES: Record<string, ArticleBody> = {
         ],
       },
       {
-        h2: 'Langkah 4: unduh',
+        h2: 'Tambahkan paraf, teks, atau stempel',
+        p: [
+          'Bila setiap halaman perlu diparaf, pilih gambar parafnya lalu buka “Paraf semua halaman”. Geser salah satu paraf, dan posisi di halaman lain ikut menyesuaikan.',
+          'Tab “Teks & centang” dipakai untuk mengisi nama, tanggal, atau kotak pilihan. Tab “Stempel” membubuhkan stempel dengan lebar dalam milimeter.',
+        ],
+        tools: ['tulis-di-pdf', 'stempel-pdf'],
+      },
+      {
+        h2: 'Langkah 4: unduh atau bagikan',
         p: [
           'Tekan “Unduh PDF”. File baru akan tersimpan di folder Unduhan HP Anda dengan akhiran “-ttd”. PDF asli tidak diubah, jadi Anda tetap punya salinan tanpa tanda tangan bila perlu.',
+          'Panel hasil juga menyediakan tombol “Bagikan” di browser yang mendukung, sehingga berkasnya bisa langsung dikirim ke WhatsApp atau email.',
         ],
       },
       {
@@ -277,8 +390,9 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Kalau Anda hanya punya PDF, bukan file Word',
         p: [
-          'Jika PDF sudah siap, buka di alat tanda tangan PDFKit, tempel gambar tanda tangan di halaman yang sesuai, lalu unduh salinannya.',
+          'Jika isinya sudah final, buka PDF di alat tanda tangan, tempel tanda tangan, lalu unduh salinannya. Jika isinya masih perlu diubah, gunakan PDF ke Word dulu.',
         ],
+        tools: ['pdf-ke-word'],
       },
       {
         h2: 'Kalau sumbernya foto dokumen',

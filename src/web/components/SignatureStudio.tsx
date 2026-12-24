@@ -24,7 +24,7 @@ interface Props {
 
 const TABS = [
   { id: 'draw', label: 'Gambar', icon: PenLine },
-  { id: 'upload', label: 'Unggah gambar', icon: Upload },
+  { id: 'upload', label: 'Pakai gambar', icon: Upload },
 ] as const
 
 const today = () =>

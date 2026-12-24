@@ -64,3 +64,45 @@ describe('hasDigitalSignature', () => {
     expect(await hasDigitalSignature(await save())).toBe(true)
   })
 })
+
+describe('teks, simbol, dan stempel bebas', () => {
+  it('menulis teks asli yang bisa dicari di posisi yang terlihat, juga pada halaman berputar', async () => {
+    const source = await PDFDocument.create()
+    for (const angle of [0, 90, 180, 270]) source.addPage([600, 800]).setRotation(degrees(angle))
+    const mark = { kind: 'teks' as const, text: 'Budi Santoso\n24 Desember 2026', color: 'biru' as const, bold: false, unit: 8 }
+    const output = await signPdf(await source.save(), [0, 1, 2, 3].map((pageIndex) => ({
+      id: `t${pageIndex}`, signatureId: '', pageIndex, rect: { x: 0.25, y: 0.5, w: 0.3, tilt: 0 }, mark,
+    })), [])
+
+    const { getDocument } = await import('pdfjs-dist/legacy/build/pdf.mjs')
+    const task = getDocument({ data: output.slice(), verbosity: 0 })
+    const doc = await task.promise
+    for (let number = 1; number <= 4; number++) {
+      const page = await doc.getPage(number)
+      const viewport = page.getViewport({ scale: 1 })
+      const items = (await page.getTextContent()).items.filter((item) => 'str' in item && item.str.trim())
+      expect(items.map((item) => 'str' in item && item.str)).toEqual(['Budi Santoso', '24 Desember 2026'])
+      const [first, second] = items.map((item) => viewport.convertToViewportPoint(...(('transform' in item ? item.transform : []).slice(4) as [number, number])))
+      const width = 0.3 * viewport.width
+      expect(first[0]).toBeCloseTo(0.25 * viewport.width, 1)
+      expect(first[1]).toBeCloseTo(0.5 * viewport.height + (width / 8) * 0.95, 1)
+      expect(second[1] - first[1]).toBeCloseTo((width / 8) * 1.25, 1)
+    }
+    await task.destroy()
+  })
+
+  it('menggambar centang sebagai vektor dan stempel dengan transparansi', async () => {
+    const source = await PDFDocument.create()
+    source.addPage([600, 800])
+    const output = await signPdf(await source.save(), [
+      { id: 'c', signatureId: '', pageIndex: 0, rect: { x: 0.1, y: 0.1, w: 0.05, tilt: 0 }, mark: { kind: 'centang', color: 'hitam' } },
+      { id: 's', signatureId: 'cap', pageIndex: 0, rect: { x: 0.5, y: 0.5, w: 0.2, tilt: 0 }, opacity: 0.6 },
+    ], [{ id: 'cap', dataUrl: PNG_1X1, aspect: 1, kind: 'stempel' }])
+    const resources = (await PDFDocument.load(output)).getPage(0).node.Resources()!
+    const states = resources.lookup(PDFName.of('ExtGState'), PDFDict)
+    const state = states.lookup(states.keys()[0], PDFDict)
+    expect(state.get(PDFName.of('ca'))?.toString()).toBe('0.6')
+    expect(state.get(PDFName.of('BM'))?.toString()).toBe('/Multiply')
+    expect(resources.lookup(PDFName.of('XObject'), PDFDict).keys()).toHaveLength(1)
+  })
+})

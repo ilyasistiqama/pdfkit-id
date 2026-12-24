@@ -34,7 +34,7 @@ export default function SearchablePdfTool() {
       downloadBlob(pdfBlob(response.bytes), `${file.name.replace(/\.pdf$/i, '')}-bisa-dicari.pdf`)
       trackDownload('pdf-bisa-dicari')
     } catch {
-      if (!controller.signal.aborted) setError('PDF gagal diproses. Pastikan berkas dapat dibuka tanpa kata sandi.')
+      if (!controller.signal.aborted) setError('PDF gagal diproses. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
     } finally {
       job.current = null
       setBusy(false)

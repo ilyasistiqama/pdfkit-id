@@ -170,13 +170,16 @@ async function editableSection(layout: PhotoLayout, draft: string, font: PhotoFo
   }
 }
 
+/** Satu halaman foto sebagai bagian Word; dipakai juga untuk halaman scan pada PDF ke Word. */
+export const photoWordSection = (page: PhotoWordPage, font: PhotoFont) => 'layout' in page
+  ? editableSection(page.layout, page.draft, font, page.source)
+  : photoSection(page.source.url, page.source.rotation)
+
 export async function buildPhotoWord(pages: PhotoWordPage[], font: PhotoFont, signal?: AbortSignal) {
   const sections = []
   for (const page of pages) {
     signal?.throwIfAborted()
-    sections.push('layout' in page
-      ? await editableSection(page.layout, page.draft, font, page.source)
-      : await photoSection(page.source.url, page.source.rotation))
+    sections.push(await photoWordSection(page, font))
   }
   signal?.throwIfAborted()
   return Packer.toBlob(new Document({

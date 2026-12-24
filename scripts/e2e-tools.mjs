@@ -1014,7 +1014,7 @@ try {
   await go('/')
   check((await evaluate('document.body.innerText')).includes('Tanda tangani PDF'), 'beranda tampil')
   await go('/artikel/')
-  check((await evaluate('document.body.innerText')).includes('Artikel'), 'daftar artikel tampil')
+  check((await evaluate('document.body.innerText')).includes('Panduan PDF dan tanda tangan dokumen'), 'daftar panduan tampil')
   await go('/halaman-tidak-ada/')
   check((await evaluate('document.body.innerText')).includes('tidak ditemukan'), 'halaman 404 tampil')
 

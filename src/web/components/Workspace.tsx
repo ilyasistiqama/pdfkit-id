@@ -16,9 +16,14 @@ import {
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { SignatureImage } from '../../core/image'
 import type { SignRect } from '../../core/geometry'
-import type { Placement, Signature } from '../../core/types'
+import { symbolShapes } from '../../core/marks'
+import type { Mark, Placement, Signature } from '../../core/types'
 import { PdfViewer, type ViewerHandle } from './PdfViewer'
 import { SignatureStudio } from './SignatureStudio'
+import { InitialsPanel, type InitialsOptions } from './InitialsPanel'
+import { MarkPanel, type MarkSettings } from './MarkPanel'
+import { StampPanel, type StampSettings } from './StampPanel'
+import { ResultBar } from './ResultBar'
 import { SignedPdfNotice } from '../tools/SignedPdfNotice'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Modal } from './Modal'
@@ -27,10 +32,38 @@ import { href } from '../../site/site'
 import { TOOLS } from '../../site/routes'
 
 const RELATED_TOOLS = TOOLS.filter((tool) =>
-  ['gabung-pdf', 'kompres-pdf', 'pisah-pdf', 'tanda-tangan-massal'].includes(tool.slug),
+  ['gabung-pdf', 'kompres-pdf', 'kunci-pdf', 'tanda-tangan-massal'].includes(tool.slug),
 )
 
+export type PanelTab = 'ttd' | 'teks' | 'stempel'
+
+const PANELS: Record<PanelTab, { label: string; title: string; hint: string }> = {
+  ttd: { label: 'Tanda tangan', title: 'Buat tanda tangan', hint: 'Gambar langsung, atau pakai foto tanda tangan. Bagian kosongnya dipangkas otomatis.' },
+  teks: { label: 'Teks & centang', title: 'Tulis di halaman', hint: 'Isi nama, tanggal, atau centang di titik mana pun, termasuk pada formulir hasil scan.' },
+  stempel: { label: 'Stempel', title: 'Bubuhkan stempel', hint: 'Buat stempel teks atau pakai gambar stempel. Ukurannya diatur dalam milimeter.' },
+}
+
 interface Props {
+  tab: PanelTab
+  onTab: (tab: PanelTab) => void
+  markSettings: MarkSettings
+  onMarkSettings: (settings: MarkSettings) => void
+  armed: Mark | null
+  onArm: (mark: Mark | null) => void
+  onPlaceAt: (page: number, x: number, y: number) => void
+  onEditText: (text: string) => void
+  onEditStart: () => void
+  onEditEnd: () => void
+  stampSettings: StampSettings
+  onStampSettings: (settings: StampSettings) => void
+  selectedStampId: string | null
+  onSelectStamp: (id: string) => void
+  onAddStamp: (image: SignatureImage) => void
+  onPlaceStamp: () => void
+  onApplyInitials: (options: InitialsOptions) => void
+  applyingInitials: boolean
+  onDeleteGroup: (group: string) => void
+  onUnlinkGroup: (group: string) => void
   doc: PDFDocumentProxy
   fileName: string
   bytes: Uint8Array | null
@@ -80,19 +113,49 @@ export function Workspace(props: Props) {
     else props.onBack()
   }
 
-  const buildPanel = (onPlace: () => void) => (
+  const signatures = props.signatures.filter(({ kind }) => kind !== 'stempel')
+  const stamps = props.signatures.filter(({ kind }) => kind === 'stempel')
+  const selectedMark = props.placements.find(({ id }) => id === props.selectedPlacementId)?.mark ?? null
+  // Satu baris untuk tiap grup paraf supaya daftar tetap pendek pada dokumen tebal.
+  const rows = props.placements.filter((item, index, all) => !item.group || all.findIndex(({ group }) => group === item.group) === index)
+  const describe = (placement: Placement) => {
+    if (placement.group) return `Paraf · ${props.placements.filter(({ group }) => group === placement.group).length} halaman`
+    const { mark } = placement
+    const name = mark ? (mark.kind === 'teks' ? `“${mark.text.trim().split('\n')[0] || 'kosong'}”` : symbolShapes[mark.kind].label)
+      : stamps.some(({ id }) => id === placement.signatureId) ? 'Stempel' : 'Tanda tangan'
+    return `${name} · hal. ${placement.pageIndex + 1}`
+  }
+
+  const buildPanel = (closeSheet: () => void) => (
     <div className="space-y-4">
       <section className={cx(card, 'p-5')}>
         <div className="flex items-baseline justify-between">
           <p className={eyebrow}>Langkah 2</p>
           <span className="text-xs text-muted">{props.doc.numPages} halaman</span>
         </div>
-        <h2 className="mt-1 font-serif text-xl tracking-tight">Buat tanda tangan</h2>
-        <p className="mt-1 mb-4 text-[0.82rem] leading-relaxed text-muted">
-          Gambar langsung, atau unggah foto tanda tangan. Bagian kosong otomatis dipangkas.
-        </p>
-        <SignatureStudio
-          signatures={props.signatures}
+        <div role="group" aria-label="Yang ingin ditambahkan" className="mt-2 mb-4 grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
+          {(Object.keys(PANELS) as PanelTab[]).map((tab) => (
+            <button key={tab} type="button" aria-pressed={props.tab === tab} onClick={() => props.onTab(tab)}
+              className={cx('h-9 rounded-lg text-[0.78rem] font-medium whitespace-nowrap transition',
+                props.tab === tab ? 'bg-surface text-ink ring-1 ring-line/70' : 'text-muted hover:text-ink')}>
+              {PANELS[tab].label}
+            </button>
+          ))}
+        </div>
+        <h2 className="mt-1 font-serif text-xl tracking-tight">{PANELS[props.tab].title}</h2>
+        <p className="mt-1 mb-4 text-[0.82rem] leading-relaxed text-muted">{PANELS[props.tab].hint}</p>
+        {props.tab === 'teks' && (
+          <MarkPanel settings={props.markSettings} onSettings={props.onMarkSettings} selected={selectedMark} armed={props.armed}
+            onArm={(mark) => { props.onArm(mark); if (mark) closeSheet() }}
+            onEditText={props.onEditText} onEditStart={props.onEditStart} onEditEnd={props.onEditEnd} onDeselect={() => props.onSelectPlacement(null)} />
+        )}
+        {props.tab === 'stempel' && (
+          <StampPanel stamps={stamps} selectedId={props.selectedStampId} activePage={props.activePage + 1} settings={props.stampSettings}
+            onSettings={props.onStampSettings} onSelect={props.onSelectStamp} onAdd={props.onAddStamp} onRemove={props.onRemoveSignature}
+            onPlace={() => { props.onPlaceStamp(); closeSheet() }} />
+        )}
+        {props.tab === 'ttd' && <><SignatureStudio
+          signatures={signatures}
           selectedId={props.selectedSignatureId}
           activePage={props.activePage + 1}
           persist={props.persistSignatures}
@@ -102,8 +165,11 @@ export function Workspace(props: Props) {
           onSelect={props.onSelectSignature}
           onAdd={props.onAddSignature}
           onRemove={props.onRemoveSignature}
-          onPlace={onPlace}
+          onPlace={() => { props.onPlace(); closeSheet() }}
         />
+        {props.selectedSignatureId && props.doc.numPages > 1 && (
+          <InitialsPanel pages={props.doc.numPages} busy={props.applyingInitials} onApply={(options) => { props.onApplyInitials(options); closeSheet() }} />
+        )}</>}
       </section>
 
       <section className={cx(card, 'p-5')}>
@@ -111,15 +177,15 @@ export function Workspace(props: Props) {
           <p className={eyebrow}>Langkah 3</p>
           <span className="text-xs text-muted">{props.placements.length} tempel</span>
         </div>
-        <h2 className="mt-1 font-serif text-xl tracking-tight">Tempel & unduh</h2>
+        <h2 className="mt-1 font-serif text-xl tracking-tight">Atur & unduh</h2>
         <p className="mt-1 text-[0.82rem] leading-relaxed text-muted">
-          Geser tanda tangan di halaman, tarik titik emas untuk mengubah ukuran, atau tombol putar
-          untuk memiringkannya.
+          Geser hasil tempelan di halaman, tarik titik emas untuk mengubah ukuran, atau pakai tombol
+          putar untuk memiringkannya.
         </p>
 
         {props.placements.length > 0 ? (
           <ul className="mt-3 space-y-1.5">
-            {props.placements.map((placement) => {
+            {rows.map((placement) => {
               const signature = props.signatures.find((s) => s.id === placement.signatureId)
               return (
                 <li
@@ -141,7 +207,7 @@ export function Workspace(props: Props) {
                       <FileText className="size-3.5" strokeWidth={1.8} />
                     </span>
                     <span className="truncate text-sm font-medium">
-                      Halaman {placement.pageIndex + 1}
+                      {describe(placement)}
                     </span>
                     {signature && (
                       <img
@@ -151,10 +217,14 @@ export function Workspace(props: Props) {
                       />
                     )}
                   </button>
+                  {placement.group && (
+                    <button type="button" onClick={() => props.onUnlinkGroup(placement.group!)} title="Atur tiap halaman sendiri-sendiri"
+                      className="shrink-0 text-[0.7rem] font-medium text-gold hover:underline">Lepas</button>
+                  )}
                   <button
                     type="button"
-                    onClick={() => props.onDeletePlacement(placement.id)}
-                    aria-label={`Hapus tanda tangan di halaman ${placement.pageIndex + 1}`}
+                    onClick={() => placement.group ? props.onDeleteGroup(placement.group) : props.onDeletePlacement(placement.id)}
+                    aria-label={`Hapus ${describe(placement)}`}
                     className="grid size-7 shrink-0 place-items-center rounded-full text-muted transition hover:text-loss"
                   >
                     <Trash2 className="size-3.5" strokeWidth={1.8} />
@@ -165,8 +235,7 @@ export function Workspace(props: Props) {
           </ul>
         ) : (
           <p className="mt-3 rounded-xl bg-sunken px-3 py-2.5 text-xs text-muted">
-            Belum ada tanda tangan ditempel. Simpan tanda tangan dulu, lalu tekan “Tempel di
-            halaman”.
+            Halaman masih seperti aslinya. Tambahkan tanda tangan, teks, atau stempel lewat panel di atas.
           </p>
         )}
 
@@ -184,7 +253,7 @@ export function Workspace(props: Props) {
           {props.exporting ? 'Menyiapkan…' : 'Unduh PDF'}
         </button>
         <p className="mt-2 text-center text-[0.68rem] leading-relaxed text-muted">
-          Diproses di browser kamu. File tidak dikirim ke mana pun.
+          Diproses di perangkat Anda. PDF asli tidak berubah.
         </p>
         {consentNeeded() && <button type="button" className="mt-2 w-full text-center text-xs text-gold hover:underline"
           onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Pengaturan privasi</button>}
@@ -331,11 +400,13 @@ export function Workspace(props: Props) {
             onDragEnd={props.onDragEnd}
             onDelete={props.onDeletePlacement}
             onActivePage={props.onActivePage}
+            armed={props.armed !== null}
+            onPlaceAt={props.onPlaceAt}
           />
         </section>
 
         <aside className="hidden min-h-0 overflow-y-auto pb-4 lg:block">
-          <div className="sticky top-0">{buildPanel(props.onPlace)}</div>
+          <div className="sticky top-0">{buildPanel(() => {})}</div>
         </aside>
       </main>
 
@@ -346,7 +417,7 @@ export function Workspace(props: Props) {
             onClick={() => setSheet(true)}
             className="h-12 flex-1 rounded-2xl bg-surface text-sm font-medium ring-1 ring-line"
           >
-            Tanda tangan
+            Tambah isi
           </button>
           <button
             type="button"
@@ -359,6 +430,14 @@ export function Workspace(props: Props) {
         </div>
       </div>
 
+      {props.armed && (
+        <div role="status" className="fixed bottom-24 left-1/2 z-40 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-on-ink shadow-xl lg:bottom-6">
+          <span className="min-w-0 flex-1">{props.armed.kind === 'teks' ? 'Ketuk tempat teks akan ditaruh.' : `Ketuk setiap titik untuk menaruh ${symbolShapes[props.armed.kind].label.toLowerCase()}.`}</span>
+          <button type="button" onClick={() => props.onArm(null)} className="font-semibold underline underline-offset-4">Selesai</button>
+        </div>
+      )}
+      {!props.armed && <ResultBar className="fixed bottom-24 left-1/2 w-[min(92vw,28rem)] -translate-x-1/2 lg:bottom-6" />}
+
       <Modal
         open={sheet}
         onClose={() => setSheet(false)}
@@ -369,27 +448,24 @@ export function Workspace(props: Props) {
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
         <div className="mb-3 flex items-center justify-between">
           <p id="sheet-title" className="font-serif text-lg">
-            Tanda tangan
+            Tambah ke halaman
           </p>
           <button
             type="button"
             onClick={() => setSheet(false)}
-            aria-label="Tutup panel tanda tangan"
+            aria-label="Tutup panel"
             className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-sunken"
           >
             <X className="size-4" />
           </button>
         </div>
-        {buildPanel(() => {
-          props.onPlace()
-          setSheet(false)
-        })}
+        {buildPanel(() => setSheet(false))}
       </Modal>
 
       <ConfirmDialog
         open={confirmLeave}
         title="Tutup dokumen ini?"
-        body="Tanda tangan yang sudah ditempel akan hilang. Tanda tangan tersimpan tetap ada di perangkat."
+        body="Semua yang sudah ditempel di halaman akan hilang. Unduh dulu bila masih diperlukan."
         confirmLabel="Tutup"
         cancelLabel="Lanjut mengerjakan"
         danger

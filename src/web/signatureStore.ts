@@ -7,6 +7,12 @@ export const BATCH_TEMPLATE_KEY = 'ttd-pdf:batch-sign-templates'
 export const WORKFLOW_PRESET_KEY = 'ttd-pdf:workflow-presets'
 const configuredOrigin = (import.meta.env.VITE_SIGNATURE_STORAGE_ORIGIN ?? '').trim()
 const maxSignatures = 6
+
+/** Batas berlaku per jenis supaya stempel tidak menggeser tanda tangan yang tersimpan. */
+const newest = (items: Signature[]) => [
+  ...items.filter(({ kind }) => kind !== 'stempel').slice(-maxSignatures),
+  ...items.filter(({ kind }) => kind === 'stempel').slice(-maxSignatures),
+]
 let sessionSignatures: Signature[] | undefined
 
 export function canPersistSensitiveData() {
@@ -43,12 +49,12 @@ export function loadSignatures() {
     if (parsed && Array.isArray(parsed.signatures)) {
       enabled = parsed.version === 2 && parsed.enabled === true && canPersistSensitiveData()
       needsReview = !enabled
-      saved = parsed.signatures.filter((item): item is Signature => {
+      saved = newest(parsed.signatures.filter((item): item is Signature => {
         if (!item || typeof item !== 'object') return false
         const { id, dataUrl, aspect } = item as Partial<Signature>
         return typeof id === 'string' && typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,') &&
           typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0
-      }).slice(-maxSignatures)
+      }))
     }
   } catch {
     needsReview = hasBrowserCopy(SIGNATURE_STORAGE_KEY)
@@ -62,7 +68,7 @@ export function saveSignatures(enabled: boolean, signatures: Signature[]) {
   if (!canPersistSensitiveData()) return false
   try {
     localStorage.setItem(SIGNATURE_STORAGE_KEY,
-      JSON.stringify({ version: 2, enabled: true, signatures: signatures.slice(-maxSignatures) }))
+      JSON.stringify({ version: 2, enabled: true, signatures: newest(signatures) }))
     return true
   } catch {
     return false

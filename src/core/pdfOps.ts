@@ -34,7 +34,7 @@ const annotationKeys = {
   kind: PDFName.of('S'), target: PDFName.of('D'), goto: PDFName.of('GoTo'),
 }
 
-const finish = (doc: PDFDocument, title?: string) => {
+export const finishPdf = (doc: PDFDocument, title?: string) => {
   if (title) doc.setTitle(title)
   doc.setProducer(PRODUCER)
   doc.setCreator(PRODUCER)
@@ -87,7 +87,7 @@ export async function mergePdfs(files: File[], title?: string): Promise<Uint8Arr
     const pages = copySelectedPages(source, output, source.getPageIndices())
     for (const page of pages) output.addPage(page)
   }
-  return finish(output, title)
+  return finishPdf(output, title)
 }
 
 export type PageRange = { from: number; to: number }
@@ -127,7 +127,7 @@ export async function splitPdf(
     const doc = await PDFDocument.create()
     const pages = copySelectedPages(source, doc, indices)
     for (const page of pages) doc.addPage(page)
-    const data = await finish(doc, label)
+    const data = await finishPdf(doc, label)
     outputs.push({ name: `${baseName}-${label}.pdf`, bytes: data })
   }
 
@@ -167,7 +167,7 @@ export async function rotatePdf(
     const current = page.getRotation().angle
     page.setRotation(degrees(normalizeRotation(current + delta)))
   })
-  return finish(doc, options.title)
+  return finishPdf(doc, options.title)
 }
 
 export type WatermarkOptions = {
@@ -258,7 +258,7 @@ export async function watermarkPdf(
     })
   })
 
-  return finish(doc)
+  return finishPdf(doc)
 }
 
 export type ImagesToPdfOptions = {
@@ -329,7 +329,7 @@ export async function imagesToPdf(
     page.pushOperators(popGraphicsState())
   }
 
-  return finish(doc, title)
+  return finishPdf(doc, title)
 }
 
 export type FormField =
@@ -413,7 +413,7 @@ export async function fillFormPdf(
   }
 
   form.updateFieldAppearances()
-  return finish(doc)
+  return finishPdf(doc)
 }
 
 /** Nama berkas tanpa ekstensi .pdf. */
@@ -454,5 +454,5 @@ export async function organizePdf(bytes: Uint8Array, arrangement: PageArrangemen
     page.setRotation(degrees(normalizeRotation(page.getRotation().angle + arrangement[index].rotation)))
     output.addPage(page)
   }
-  return finish(output)
+  return finishPdf(output)
 }

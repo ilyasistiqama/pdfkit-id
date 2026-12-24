@@ -4,154 +4,206 @@
  * diimpor juga oleh `vite.config.ts` dan skrip build Node.
  */
 
+export const TOOL_GROUPS = {
+  'tanda-tangan': 'Tanda tangan dan pengisian',
+  'scan': 'Scan dan foto',
+  'ubah': 'Ubah format',
+  'halaman': 'Atur halaman',
+  'ukuran': 'Perkecil dan periksa',
+  'lindungi': 'Lindungi dokumen',
+} as const
+
+export type ToolGroup = keyof typeof TOOL_GROUPS
+
 export type ToolSlug =
-  | 'gabung-pdf'
-  | 'pisah-pdf'
-  | 'pdf-ke-jpg'
+  | 'tulis-di-pdf'
+  | 'isi-formulir-pdf'
+  | 'stempel-pdf'
+  | 'tanda-tangan-massal'
+  | 'scan-dokumen'
   | 'foto-ke-pdf'
   | 'foto-ke-word'
   | 'pdf-bisa-dicari'
+  | 'pdf-ke-word'
+  | 'pdf-ke-teks'
+  | 'pdf-ke-jpg'
+  | 'gabung-pdf'
+  | 'pisah-pdf'
   | 'susun-pdf'
-  | 'sensor-pdf'
+  | 'putar-pdf'
+  | 'nomor-halaman-pdf'
+  | 'potong-margin-pdf'
   | 'workflow-pdf'
-  | 'bandingkan-pdf'
   | 'kompres-pdf'
   | 'kompres-jpg'
-  | 'putar-pdf'
+  | 'bandingkan-pdf'
+  | 'kunci-pdf'
+  | 'buka-kunci-pdf'
+  | 'sensor-pdf'
   | 'watermark-pdf'
-  | 'isi-formulir-pdf'
-  | 'tanda-tangan-massal'
+  | 'ratakan-pdf'
 
 export type ToolMeta = {
   slug: ToolSlug
   name: string
+  group: ToolGroup
+  icon: string
   /** satu baris untuk kartu di beranda */
   tagline: string
-  /** meta description halaman */
+  /** pengantar sekaligus meta description halaman */
   description: string
-  icon: string
 }
 
 export const TOOLS: ToolMeta[] = [
   {
-    slug: 'workflow-pdf', name: 'Workflow PDF',
-    tagline: 'Gabung, OCR, putar, dan beri watermark dalam satu proses.',
-    description: 'Susun langkah untuk beberapa PDF, simpan preset di perangkat, dan unduh satu salinan hasil tanpa mengunggah dokumen.',
-    icon: 'workflow',
+    slug: 'tulis-di-pdf', name: 'Tulis di PDF', group: 'tanda-tangan', icon: 'pen',
+    tagline: 'Isi formulir scan: ketik teks, beri centang, silang, atau titik.',
+    description: 'Ketik nama, tanggal, dan jawaban di mana saja pada halaman PDF. Bubuhkan centang, silang, atau titik, termasuk di formulir hasil scan.',
   },
   {
-    slug: 'gabung-pdf',
-    name: 'Gabung PDF',
-    tagline: 'Satukan beberapa PDF menjadi satu berkas.',
-    description:
-      'Gabungkan dua atau lebih berkas PDF menjadi satu dokumen langsung di browser. Urutan bisa diatur, file tidak diunggah ke server.',
-    icon: 'merge',
+    slug: 'isi-formulir-pdf', name: 'Isi Formulir PDF', group: 'tanda-tangan', icon: 'form',
+    tagline: 'Isi kolom formulir digital, lalu simpan hasilnya.',
+    description: 'Isi kolom teks, kotak centang, dan pilihan pada formulir PDF. Isiannya bisa diratakan supaya tidak berubah saat dikirim.',
   },
   {
-    slug: 'pisah-pdf',
-    name: 'Pisah PDF',
-    tagline: 'Ambil halaman tertentu atau pecah jadi beberapa file.',
-    description:
-      'Pisahkan PDF menjadi beberapa berkas berdasarkan rentang halaman, atau simpan setiap halaman sebagai file sendiri. Tanpa server.',
-    icon: 'split',
+    slug: 'stempel-pdf', name: 'Stempel PDF', group: 'tanda-tangan', icon: 'stamp',
+    tagline: 'Bubuhkan stempel dari gambar atau buat stempel teks.',
+    description: 'Buat stempel teks seperti LUNAS atau pakai gambar stempel sendiri. Atur lebarnya dalam milimeter dan kepekatan tintanya.',
   },
   {
-    slug: 'pdf-ke-jpg',
-    name: 'PDF ke JPG',
-    tagline: 'Ubah halaman PDF menjadi gambar JPG atau PNG.',
-    description:
-      'Simpan setiap halaman PDF sebagai gambar JPG atau PNG dengan resolusi pilihan. Cocok untuk lampiran chat atau pratinjau.',
-    icon: 'image',
+    slug: 'tanda-tangan-massal', name: 'Tanda Tangan Massal', group: 'tanda-tangan', icon: 'layers',
+    tagline: 'Tanda tangani banyak PDF sekaligus dengan satu template.',
+    description: 'Atur posisi tanda tangan dan paraf sekali, periksa pratinjaunya, lalu terapkan ke banyak PDF. Posisinya bisa disimpan sebagai template.',
   },
   {
-    slug: 'foto-ke-pdf',
-    name: 'Foto ke PDF',
-    tagline: 'Susun foto atau scan menjadi satu PDF.',
-    description:
-      'Gabungkan foto seperti JPG, PNG, WebP, atau AVIF menjadi satu PDF berukuran A4 atau mengikuti ukuran gambar.',
-    icon: 'images',
+    slug: 'scan-dokumen', name: 'Scan Dokumen', group: 'scan', icon: 'camera',
+    tagline: 'Foto kertas, luruskan otomatis, jadikan PDF.',
+    description: 'Foto dokumen dengan kamera HP. Tepi kertas dikenali otomatis, kemiringan diluruskan, bayangan dibersihkan, lalu semua halaman disimpan sebagai PDF.',
   },
   {
-    slug: 'foto-ke-word',
-    name: 'Foto ke Word',
-    tagline: 'Susun beberapa foto menjadi satu Word yang bisa diedit.',
-    description:
-      'Atur urutan foto seperti JPG, PNG, WebP, atau AVIF, koreksi hasil OCR, lalu unduh satu dokumen Word (.docx).',
-    icon: 'form',
+    slug: 'foto-ke-pdf', name: 'Foto ke PDF', group: 'scan', icon: 'images',
+    tagline: 'Susun beberapa foto menjadi satu PDF.',
+    description: 'Gabungkan foto JPG, PNG, WebP, atau AVIF menjadi satu PDF berukuran A4 atau mengikuti ukuran gambar.',
   },
   {
-    slug: 'pdf-bisa-dicari', name: 'PDF Scan Bisa Dicari',
+    slug: 'foto-ke-word', name: 'Foto ke Word', group: 'scan', icon: 'word',
+    tagline: 'Ubah foto dokumen menjadi Word yang bisa diedit.',
+    description: 'Baca teks dari foto dokumen, periksa hasilnya, lalu unduh sebagai satu Word (.docx). Bisa beberapa foto sekaligus.',
+  },
+  {
+    slug: 'pdf-bisa-dicari', name: 'PDF Scan Bisa Dicari', group: 'scan', icon: 'search',
     tagline: 'Buat teks pada PDF scan bisa dicari dan disalin.',
-    description: 'Tambahkan lapisan teks OCR Indonesia atau Inggris ke PDF hasil scan sambil mempertahankan tampilan halaman.',
-    icon: 'search',
+    description: 'Tambahkan lapisan teks OCR Indonesia atau Inggris ke PDF hasil scan. Tampilan halamannya tetap sama.',
   },
   {
-    slug: 'susun-pdf', name: 'Susun Halaman PDF',
+    slug: 'pdf-ke-word', name: 'PDF ke Word', group: 'ubah', icon: 'word',
+    tagline: 'Ubah PDF menjadi Word yang bisa diedit.',
+    description: 'Ubah PDF menjadi Word (.docx) lengkap dengan paragraf, tabel, gambar, dan tautannya. Halaman hasil scan dibaca dengan OCR.',
+  },
+  {
+    slug: 'pdf-ke-teks', name: 'Ambil Teks PDF', group: 'ubah', icon: 'text',
+    tagline: 'Salin semua teks dari PDF, termasuk hasil scan.',
+    description: 'Ambil seluruh teks dari PDF untuk disalin atau diunduh sebagai .txt. Halaman hasil scan bisa dibaca dengan OCR.',
+  },
+  {
+    slug: 'pdf-ke-jpg', name: 'PDF ke JPG', group: 'ubah', icon: 'image',
+    tagline: 'Ubah halaman PDF menjadi gambar JPG atau PNG.',
+    description: 'Simpan setiap halaman PDF sebagai gambar JPG atau PNG dengan resolusi pilihan Anda.',
+  },
+  {
+    slug: 'gabung-pdf', name: 'Gabung PDF', group: 'halaman', icon: 'merge',
+    tagline: 'Satukan beberapa PDF menjadi satu berkas.',
+    description: 'Gabungkan dua PDF atau lebih menjadi satu dokumen dengan urutan yang Anda tentukan.',
+  },
+  {
+    slug: 'pisah-pdf', name: 'Pisah PDF', group: 'halaman', icon: 'split',
+    tagline: 'Ambil halaman tertentu atau pecah jadi beberapa berkas.',
+    description: 'Ambil rentang halaman tertentu dari PDF, atau simpan setiap halaman sebagai berkas sendiri.',
+  },
+  {
+    slug: 'susun-pdf', name: 'Susun Halaman PDF', group: 'halaman', icon: 'layers',
     tagline: 'Seret, putar, atau hapus halaman lewat pratinjau.',
-    description: 'Atur urutan halaman dengan pratinjau, putar halaman yang miring, hapus halaman yang tidak diperlukan, lalu unduh PDF.',
-    icon: 'layers',
+    description: 'Lihat semua halaman, seret untuk mengubah urutan, putar yang miring, dan hapus yang tidak diperlukan.',
   },
   {
-    slug: 'sensor-pdf', name: 'Sensor PDF',
-    tagline: 'Tutup data sensitif secara permanen sebelum dibagikan.',
-    description: 'Tandai area sensitif pada halaman PDF dan unduh salinan berisi halaman gambar yang sudah disensor.',
-    icon: 'redact',
+    slug: 'putar-pdf', name: 'Putar PDF', group: 'halaman', icon: 'rotate',
+    tagline: 'Perbaiki halaman yang miring atau terbalik.',
+    description: 'Putar semua halaman, halaman ganjil, atau halaman genap sebesar 90, 180, atau 270 derajat.',
   },
   {
-    slug: 'kompres-pdf',
-    name: 'Kompres PDF',
-    tagline: 'Perkecil ukuran file agar mudah dikirim.',
-    description:
-      'Kompres PDF ke target KB atau MB, optimalkan struktur untuk mempertahankan teks dan tautan, atau perkecil halaman dengan rasterisasi.',
-    icon: 'gauge',
+    slug: 'nomor-halaman-pdf', name: 'Nomor Halaman PDF', group: 'halaman', icon: 'number',
+    tagline: 'Beri nomor halaman dan lewati sampulnya.',
+    description: 'Tambahkan nomor halaman ke PDF. Pilih posisi, bentuk nomor, ukuran, serta halaman tempat penomoran dimulai.',
   },
   {
-    slug: 'kompres-jpg',
-    name: 'Kompres JPG',
-    tagline: 'Perkecil foto JPG/JPEG sampai di bawah 100 KB, 200 KB, atau batas lain.',
-    description:
-      'Kompres foto JPG/JPEG ke ukuran maksimum tertentu, misalnya 200 KB untuk unggahan pendaftaran. Simpan sebagai JPG, JPEG, WebP, atau PNG tanpa mengunggah foto.',
-    icon: 'image',
+    slug: 'potong-margin-pdf', name: 'Potong Margin PDF', group: 'halaman', icon: 'crop',
+    tagline: 'Buang tepi kosong supaya isi tampil lebih besar.',
+    description: 'Potong tepi kosong pada PDF. Tarik garis batasnya sendiri atau kenali margin otomatis, lalu terapkan ke satu atau semua halaman.',
   },
   {
-    slug: 'bandingkan-pdf', name: 'Bandingkan PDF',
-    tagline: 'Lihat dua PDF berdampingan dan temukan halaman yang berubah.',
-    description: 'Bandingkan teks dan tampilan halaman pada dua versi PDF dengan pratinjau berdampingan dan pengguliran tersinkron.',
-    icon: 'compare',
+    slug: 'workflow-pdf', name: 'Workflow PDF', group: 'halaman', icon: 'workflow',
+    tagline: 'Gabung, OCR, putar, dan beri watermark sekali jalan.',
+    description: 'Susun beberapa langkah pengolahan PDF, simpan sebagai preset, dan dapatkan satu berkas hasil akhir.',
   },
   {
-    slug: 'putar-pdf',
-    name: 'Putar PDF',
-    tagline: 'Perbaiki halaman yang tampil miring atau terbalik.',
-    description:
-      'Putar semua halaman atau halaman tertentu sebesar 90, 180, atau 270 derajat, lalu unduh PDF yang sudah benar arahnya.',
-    icon: 'rotate',
+    slug: 'kompres-pdf', name: 'Kompres PDF', group: 'ukuran', icon: 'gauge',
+    tagline: 'Perkecil PDF sampai muat di batas unggahan.',
+    description: 'Kompres PDF ke target KB atau MB. Pilih cara yang mempertahankan teks dan tautan, atau perkecil lebih jauh dengan mengubah halaman menjadi gambar.',
   },
   {
-    slug: 'watermark-pdf',
-    name: 'Watermark PDF',
-    tagline: 'Beri tanda "RAHASIA" atau teks lain di setiap halaman.',
-    description:
-      'Tambahkan watermark teks di seluruh halaman PDF dengan pengaturan ukuran, warna, dan transparansi. Diproses di browser.',
-    icon: 'stamp',
+    slug: 'kompres-jpg', name: 'Kompres JPG', group: 'ukuran', icon: 'image',
+    tagline: 'Perkecil foto ke 100 KB, 200 KB, atau batas lain.',
+    description: 'Kompres foto JPG ke ukuran maksimum tertentu, misalnya 200 KB untuk syarat pendaftaran. Simpan sebagai JPG, JPEG, WebP, atau PNG.',
   },
   {
-    slug: 'isi-formulir-pdf',
-    name: 'Isi Formulir PDF',
-    tagline: 'Isi kolom formulir PDF lalu simpan hasilnya.',
-    description:
-      'Isi kolom teks, kotak centang, dan pilihan pada formulir PDF langsung di browser, lalu unduh PDF yang sudah terisi.',
-    icon: 'form',
+    slug: 'bandingkan-pdf', name: 'Bandingkan PDF', group: 'ukuran', icon: 'compare',
+    tagline: 'Lihat dua PDF berdampingan dan temukan yang berubah.',
+    description: 'Bandingkan teks dan tampilan dua versi PDF secara berdampingan, lalu lompat langsung ke halaman yang berubah.',
   },
   {
-    slug: 'tanda-tangan-massal',
-    name: 'Tanda Tangan Massal',
-    tagline: 'Tempel gambar tanda tangan dan paraf dengan template tersimpan.',
-    description:
-      'Atur posisi gambar tanda tangan dan paraf, simpan template, lalu lihat pratinjau sebelum memproses banyak PDF di perangkat Anda.',
-    icon: 'layers',
+    slug: 'kunci-pdf', name: 'Kunci PDF', group: 'lindungi', icon: 'lock',
+    tagline: 'Beri kata sandi supaya tidak sembarang orang bisa membuka.',
+    description: 'Kunci PDF dengan kata sandi dan enkripsi AES-256. Atur juga apakah penerima boleh mencetak, menyalin, atau mengubah isinya.',
+  },
+  {
+    slug: 'buka-kunci-pdf', name: 'Buka Kunci PDF', group: 'lindungi', icon: 'unlock',
+    tagline: 'Lepas kata sandi PDF yang Anda ketahui.',
+    description: 'Simpan salinan PDF tanpa kata sandi supaya tidak perlu mengetiknya setiap kali. Anda harus tahu kata sandinya.',
+  },
+  {
+    slug: 'sensor-pdf', name: 'Sensor PDF', group: 'lindungi', icon: 'redact',
+    tagline: 'Tutup data rahasia secara permanen.',
+    description: 'Tandai NIK, alamat, atau angka rahasia pada PDF. Hasilnya berupa halaman gambar, jadi teks di balik kotak ikut terhapus.',
+  },
+  {
+    slug: 'watermark-pdf', name: 'Watermark PDF', group: 'lindungi', icon: 'drop',
+    tagline: 'Beri tulisan RAHASIA atau SALINAN di setiap halaman.',
+    description: 'Tambahkan watermark teks ke seluruh halaman PDF. Atur ukuran, warna, kemiringan, dan transparansinya.',
+  },
+  {
+    slug: 'ratakan-pdf', name: 'Ratakan PDF', group: 'lindungi', icon: 'flatten',
+    tagline: 'Satukan isian formulir dengan halaman.',
+    description: 'Ubah kolom formulir dan catatan menjadi bagian tetap dari halaman, supaya isinya tampil sama di semua perangkat dan tidak mudah diubah.',
   },
 ]
+
+/** Alat yang tampil di beranda, menu seluler, dan footer. */
+export const FEATURED_TOOLS = ([
+  'scan-dokumen', 'tulis-di-pdf', 'pdf-ke-word', 'kompres-pdf', 'gabung-pdf',
+  'kunci-pdf', 'stempel-pdf', 'isi-formulir-pdf', 'tanda-tangan-massal',
+] satisfies ToolSlug[]).map((slug) => TOOLS.find((tool) => tool.slug === slug)!)
+
+export const HOME_SEO = {
+  title: 'Tanda Tangan PDF Online Gratis, Tanpa Unggah Dokumen',
+  description:
+    'Tanda tangani PDF dari HP atau komputer: tanda tangan, paraf, teks, centang, dan stempel. Gratis, tanpa akun, dan dokumen tetap di perangkat Anda.',
+}
+
+export const TOOLS_INDEX = {
+  title: `${TOOLS.length} Alat PDF Gratis di Browser`,
+  description:
+    'Scan, isi, ubah ke Word, gabung, kompres, dan kunci PDF. Semua alat gratis, tanpa akun, dan memproses dokumen di perangkat Anda.',
+}
 
 export type ArticleMeta = {
   slug: string
@@ -164,15 +216,37 @@ export type ArticleMeta = {
 
 export const ARTICLES_INDEX = {
   title: 'Panduan PDF dan tanda tangan dokumen',
-  description: 'Pelajari cara memilih alat PDF, mengolah hasil scan, membandingkan revisi, dan menyiapkan dokumen untuk ditandatangani.',
+  description: 'Panduan singkat untuk menandatangani, mengisi, memindai, mengubah, dan melindungi dokumen PDF dari HP maupun komputer.',
 }
 
 export const ARTICLES: ArticleMeta[] = [
   {
+    slug: 'cara-isi-formulir-scan-tanpa-print',
+    title: 'Cara Mengisi Formulir Hasil Scan Tanpa Print',
+    description: 'Isi formulir PDF hasil scan langsung dari HP: ketik jawaban, beri centang, tanda tangani, lalu kirim tanpa mencetaknya.',
+    date: '2026-12-24',
+    readingMinutes: 3,
+  },
+  {
+    slug: 'cara-mengunci-pdf-dengan-kata-sandi',
+    title: 'Cara Mengunci PDF dengan Kata Sandi Sebelum Dikirim',
+    description: 'Lindungi slip gaji, KTP, atau kontrak dengan kata sandi. Pelajari juga beda mengunci, menyensor, dan memberi watermark.',
+    date: '2026-12-24',
+    readingMinutes: 3,
+  },
+  {
+    slug: 'cara-mengubah-pdf-ke-word',
+    title: 'Cara Mengubah PDF ke Word dan Merapikan Hasilnya',
+    description: 'Ubah PDF atau hasil scan menjadi Word yang bisa diedit, dan ketahui bagian mana yang perlu diperiksa ulang.',
+    date: '2026-12-24',
+    readingMinutes: 3,
+  },
+  {
     slug: 'panduan-memilih-alat-pdf',
     title: 'Panduan Memilih Alat PDF Sesuai Kebutuhan',
-    description: 'Pilih alat untuk menggabungkan, menyusun, mengonversi, menyensor, mengompres, membandingkan, atau menandatangani PDF langsung di browser.',
+    description: 'Kenali alat yang tepat untuk mengisi, memindai, mengubah, merapikan, memperkecil, dan melindungi PDF.',
     date: '2026-11-26',
+    updated: '2026-12-24',
     readingMinutes: 4,
   },
   {
@@ -180,15 +254,16 @@ export const ARTICLES: ArticleMeta[] = [
     title: 'Workflow PDF dari Hasil Scan sampai Siap Dikirim',
     description: 'Gabungkan hasil scan, tambahkan OCR dan watermark, cek revisi, lalu kompres ke batas ukuran atau gunakan template tanda tangan massal.',
     date: '2026-11-26',
+    updated: '2026-12-24',
     readingMinutes: 5,
   },
   {
     slug: 'cara-tanda-tangan-pdf-di-hp',
     title: 'Cara Tanda Tangan PDF di HP Tanpa Aplikasi Tambahan',
     description:
-      'Langkah demi langkah menandatangani PDF dari HP Android atau iPhone lewat browser, tanpa memasang aplikasi dan tanpa mengunggah dokumen.',
+      'Tanda tangani PDF dari HP Android atau iPhone lewat browser, lalu bagikan hasilnya ke WhatsApp atau email.',
     date: '2026-11-20',
-    updated: '2026-11-26',
+    updated: '2026-12-24',
     readingMinutes: 5,
   },
   {
@@ -215,7 +290,7 @@ export const ARTICLES: ArticleMeta[] = [
     description:
       'Tiga cara menyisipkan tanda tangan di Microsoft Word, kelebihan dan kekurangannya, serta cara menyimpan hasilnya menjadi PDF yang rapi.',
     date: '2026-11-20',
-    updated: '2026-11-26',
+    updated: '2026-12-24',
     readingMinutes: 5,
   },
 ]
@@ -225,25 +300,25 @@ export const STATIC_PAGES = {
     path: '/tentang',
     title: 'Tentang',
     description:
-      'Tentang Tanda Tangan PDF: alat tanda tangan dokumen yang berjalan sepenuhnya di browser, tanpa unggahan, akun, atau pelacakan isi dokumen.',
+      'Kenali Tanda Tangan PDF: alat gratis untuk menandatangani dan mengolah dokumen langsung di perangkat Anda.',
   },
   privasi: {
     path: '/privasi',
     title: 'Kebijakan Privasi',
     description:
-      'Kebijakan privasi Tanda Tangan PDF: apa yang tetap di perangkat Anda, apa yang diproses pihak ketiga, dan cara mengatur cookie iklan.',
+      'Data apa yang tetap di perangkat Anda, bagaimana kamera dan kata sandi digunakan, serta pilihan analitik dan iklan.',
   },
   syarat: {
     path: '/syarat',
     title: 'Syarat dan Ketentuan',
     description:
-      'Syarat dan ketentuan penggunaan Tanda Tangan PDF, termasuk batasan tanggung jawab dan status tanda tangan elektronik yang dihasilkan.',
+      'Ketentuan memakai Tanda Tangan PDF, status tanda tangan yang dihasilkan, dan tanggung jawab pengguna.',
   },
   faq: {
     path: '/faq',
     title: 'Pertanyaan yang Sering Diajukan',
     description:
-      'Jawaban singkat soal keamanan file, keabsahan tanda tangan, batas ukuran dokumen, dan cara kerja Tanda Tangan PDF di browser.',
+      'Jawaban tentang keamanan dokumen, keabsahan tanda tangan, kata sandi, hasil scan, dan ukuran berkas.',
   },
 } as const
 
@@ -294,20 +369,8 @@ export type SiteRoute = {
 /** Semua halaman statis, dipakai untuk prerender dan sitemap. */
 export function siteRoutes(): SiteRoute[] {
   const routes: SiteRoute[] = [
-    {
-      path: '/',
-      title: 'Tanda Tangan PDF — Tanda tangani dokumen langsung di browser',
-      description:
-        'Gambar atau unggah tanda tangan, tempel di halaman PDF, lalu unduh. Gratis, tanpa akun, dan file tidak pernah diunggah ke server.',
-      priority: 1,
-    },
-    {
-      path: '/alat',
-      title: 'Alat PDF — gabung, pisah, kompres, dan lainnya',
-      description:
-        'Gabung, pisah, dan kompres PDF, atau ubah foto dokumen menjadi Word. Semua alat berjalan langsung di browser.',
-      priority: 0.9,
-    },
+    { path: '/', ...HOME_SEO, priority: 1 },
+    { path: '/alat', ...TOOLS_INDEX, priority: 0.9 },
     {
       path: '/artikel',
       ...ARTICLES_INDEX,
@@ -345,8 +408,18 @@ export function siteRoutes(): SiteRoute[] {
   return routes
 }
 
+const TOOL_TITLES: Partial<Record<ToolSlug, string>> = {
+  'tulis-di-pdf': 'Tulis di PDF: Isi Formulir Scan Tanpa Print',
+  'scan-dokumen': 'Scan Dokumen ke PDF Lewat Kamera HP',
+  'foto-ke-word': 'Foto ke Word (DOCX) dengan OCR Gratis',
+  'pdf-ke-word': 'PDF ke Word (DOCX) Gratis, Termasuk Hasil Scan',
+  'pdf-ke-teks': 'Ambil Teks dari PDF, Termasuk Hasil Scan',
+  'kompres-jpg': 'Kompres JPG ke 100 KB, 200 KB, atau Ukuran Lain',
+  'kunci-pdf': 'Kunci PDF dengan Kata Sandi Gratis',
+  'buka-kunci-pdf': 'Buka Kunci PDF: Lepas Kata Sandi yang Diketahui',
+  'tanda-tangan-massal': 'Tanda Tangan Massal untuk Banyak PDF',
+}
+
 export function toolTitle(tool: ToolMeta) {
-  if (tool.slug === 'foto-ke-word') return 'Foto ke Word (DOCX) — OCR gratis di browser'
-  if (tool.slug === 'kompres-jpg') return 'Kompres JPG ke 100 KB, 200 KB, atau ukuran lain — gratis di browser'
-  return `${tool.name} — alat PDF gratis di browser`
+  return TOOL_TITLES[tool.slug] ?? `${tool.name} Gratis di Browser`
 }

@@ -32,7 +32,7 @@ export function MergeTool() {
       trackDownload('gabung-pdf')
       setDone(`${files.length} berkas digabung menjadi gabungan.pdf.`)
     } catch {
-      setError('Salah satu berkas tidak bisa dibaca. Pastikan semuanya PDF yang utuh dan tidak terkunci.')
+      setError('Salah satu berkas tidak bisa dibaca. Pastikan PDF-nya utuh. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
     } finally {
       setBusy(false)
     }
@@ -80,7 +80,7 @@ export function RotateTool() {
       setFile(next)
       setPageCount(doc.getPageCount())
     } catch {
-      setError('PDF tidak bisa dibaca. Berkas mungkin terkunci atau rusak.')
+      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
     }
   }
 

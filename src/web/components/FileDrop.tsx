@@ -44,7 +44,7 @@ export function FileDrop({ onFile, loading, compact }: Props) {
       <span className="text-[0.95rem] font-medium text-ink">
         {loading ? 'Membuka PDF…' : 'Pilih PDF atau seret ke sini'}
       </span>
-      <span className="text-xs text-muted">File tetap di perangkat kamu, tidak diunggah ke server.</span>
+      <span className="text-xs text-muted">Dokumen tetap di perangkat Anda, tidak diunggah.</span>
     </label>
   )
 }

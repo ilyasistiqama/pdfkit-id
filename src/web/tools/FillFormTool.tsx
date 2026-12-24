@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { fillFormPdf, readFormFields, type FormField, type FormValue } from '../../core/pdfOps'
 import { downloadBlob, pdfBlob } from '../../core/download'
+import { Link } from '../../router'
 import { trackDownload } from '../../site/analytics'
 import { confirmSignedPdfChange, SignedPdfNotice } from './SignedPdfNotice'
 import { ActionButton, DropZone, Field, Status, ToolBody, inputClass } from './ToolUi'
@@ -13,6 +14,7 @@ export function FillFormTool() {
   const [error, setError] = useState('')
   const [done, setDone] = useState('')
   const [loading, setLoading] = useState(false)
+  const [flatten, setFlatten] = useState(false)
 
   const pick = async (next: File) => {
     setError('')
@@ -24,7 +26,7 @@ export function FillFormTool() {
       setFields(list)
       setValues(Object.fromEntries(list.map((field) => [field.name, field.kind === 'checkbox' ? field.checked : field.value ?? ''])))
     } catch {
-      setError('PDF tidak bisa dibaca. Berkas mungkin terkunci atau rusak.')
+      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
     } finally {
       setLoading(false)
     }
@@ -37,7 +39,11 @@ export function FillFormTool() {
     setDone('')
     try {
       if (!await confirmSignedPdfChange(file)) return
-      const output = await fillFormPdf(new Uint8Array(await file.arrayBuffer()), values)
+      let output = await fillFormPdf(new Uint8Array(await file.arrayBuffer()), values)
+      if (flatten) {
+        const { flattenPdf } = await import('../../core/flattenPdf')
+        output = await flattenPdf(output)
+      }
       downloadBlob(pdfBlob(output), `${file.name.replace(/\.pdf$/i, '')}-terisi.pdf`)
       trackDownload('isi-formulir-pdf')
       setDone('PDF terisi sudah diunduh. Buka hasilnya untuk memeriksa isian.')
@@ -60,8 +66,8 @@ export function FillFormTool() {
       ) : fields.length === 0 ? (
         <>
           <Status tone="info">
-            Tidak ada kolom formulir yang bisa diisi di berkas ini. PDF hasil scan tidak memiliki
-            kolom isian. Untuk dokumen seperti itu, gunakan alat tanda tangan atau watermark.
+            Berkas ini tidak punya kolom isian, biasanya karena hasil scan. Tulis langsung di atas halamannya
+            lewat <Link to="/alat/tulis-di-pdf" className="font-medium text-gold underline">Tulis di PDF</Link>.
           </Status>
           <button type="button" onClick={() => setFile(null)} className="text-xs font-medium text-muted hover:text-ink">
             Ganti berkas
@@ -149,6 +155,11 @@ export function FillFormTool() {
 
           {error && <Status tone="error">{error}</Status>}
           {done && <Status tone="ok">{done}</Status>}
+
+          <label className="flex items-center gap-2.5 text-sm text-ink-soft">
+            <input type="checkbox" checked={flatten} onChange={(event) => setFlatten(event.target.checked)} className="size-4 accent-[var(--gold)]" />
+            Ratakan isian supaya tidak bisa diubah lagi
+          </label>
 
           <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menyimpan…">
             Simpan dan unduh PDF terisi

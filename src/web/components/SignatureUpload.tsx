@@ -8,9 +8,11 @@ import { cx } from '../ui'
 interface Props {
   onSave: (image: SignatureImage) => void
   busy?: boolean
+  /** kata benda yang dipakai di label */
+  noun?: string
 }
 
-export function SignatureUpload({ onSave, busy }: Props) {
+export function SignatureUpload({ onSave, busy, noun = 'tanda tangan' }: Props) {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<SignatureImage | null>(null)
   const [dropBackground, setDropBackground] = useState(true)
@@ -84,7 +86,7 @@ export function SignatureUpload({ onSave, busy }: Props) {
         ) : (
           <ImageUp className="size-5 text-muted" strokeWidth={1.6} />
         )}
-        <span className="text-sm font-medium text-ink-soft">Pilih gambar tanda tangan</span>
+        <span className="text-sm font-medium text-ink-soft">Pilih gambar {noun}</span>
         <span className="text-xs text-muted">PNG transparan atau foto dari perangkat</span>
       </label>
 
@@ -110,7 +112,7 @@ export function SignatureUpload({ onSave, busy }: Props) {
         <span className="min-w-0">
           <span className="block text-sm font-medium text-ink">Hapus latar putih</span>
           <span className="block text-xs text-muted">
-            Berguna untuk foto atau scan tanda tangan di kertas.
+            Berguna untuk foto atau scan {noun} di kertas.
           </span>
         </span>
       </button>
@@ -120,7 +122,7 @@ export function SignatureUpload({ onSave, busy }: Props) {
       {preview && (
         <div className="mt-3">
           <div className="checker grid h-24 place-items-center rounded-xl p-2 ring-1 ring-line">
-            <img src={preview.dataUrl} alt="Pratinjau tanda tangan" className="max-h-full max-w-full" />
+            <img src={preview.dataUrl} alt={`Pratinjau ${noun}`} className="max-h-full max-w-full" />
           </div>
           <button
             type="button"
@@ -129,7 +131,7 @@ export function SignatureUpload({ onSave, busy }: Props) {
             className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink text-sm font-medium text-on-ink transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
           >
             {busy && <Loader2 className="size-4 animate-spin" />}
-            Simpan tanda tangan
+            Simpan {noun}
           </button>
         </div>
       )}

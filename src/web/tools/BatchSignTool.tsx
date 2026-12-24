@@ -35,7 +35,7 @@ function parseTemplate(value: unknown): BatchTemplate | null {
 
 export function BatchSignTool() {
   const [files, setFiles] = useState<File[]>([])
-  const [signatures, setSignatures] = useState<Signature[]>(() => loadSignatures().signatures)
+  const [signatures, setSignatures] = useState<Signature[]>(() => loadSignatures().signatures.filter(({ kind }) => kind !== 'stempel'))
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [tab, setTab] = useState<'simpan' | 'baru'>('simpan')
   const [template, setTemplate] = useState(defaults)
@@ -197,7 +197,7 @@ export function BatchSignTool() {
                 <SignaturePad onSave={addSignature} />
               </div>
               <div>
-                <p className={cx(eyebrow, 'mb-1')}>Atau unggah</p>
+                <p className={cx(eyebrow, 'mb-1')}>Atau pilih gambar</p>
                 <SignatureUpload onSave={addSignature} />
               </div>
             </div>

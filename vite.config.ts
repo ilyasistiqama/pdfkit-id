@@ -86,7 +86,7 @@ export default defineConfig({
         name: 'Tanda Tangan PDF',
         short_name: 'Tanda Tangan',
         description:
-          'Tanda tangani PDF langsung di halaman dokumennya. Gambar atau unggah tanda tangan, semuanya di browser.',
+          'Tanda tangani, isi, scan, dan olah PDF. Gratis, tanpa akun, dan dokumen tetap di perangkat Anda.',
         lang: 'id',
         start_url: base,
         scope: base,
@@ -117,6 +117,12 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // Skrip iklan/analitik tidak boleh masuk cache: selalu ambil dari jaringan.
         runtimeCaching: [
+          {
+            // Mesin qpdf (kunci, buka kunci, ratakan) disimpan setelah pertama kali dipakai.
+            urlPattern: /\/assets\/[^/]+\.wasm$/,
+            handler: 'CacheFirst',
+            options: { cacheName: 'mesin-pdf', expiration: { maxEntries: 4 } },
+          },
           {
             urlPattern: /^https:\/\/(pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net|www\.googletagmanager\.com|www\.google-analytics\.com|plausible\.io)\//,
             handler: 'NetworkOnly',

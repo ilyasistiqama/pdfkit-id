@@ -1,8 +1,8 @@
 # Tanda Tangan PDF
 
 A browser-only PDF toolkit. Sign a document by drawing with mouse or finger, or import an existing
-signature image, place it on any page, then download a signed copy. There are also companion tools
-(merge, split, rotate, watermark, compress, convert, fill forms, batch signing). Nothing about the
+signature image, place it on any page, then download or share a signed copy. There are also 26 tools
+for scanning, filling, converting, arranging, compressing, and protecting PDFs. Nothing about the
 document is uploaded to a server.
 
 **Live app:** https://ilyasistiqama.github.io/pdfkit-id/
@@ -17,6 +17,10 @@ document is uploaded to a server.
 - **Placement on the real page.** Drag a signature anywhere on any page, resize it from the corner
   handle, or rotate it up to ±40° to match a signature line. Multiple signatures per document and
   guide lines that snap to the page center and margins.
+- **Initials on every page.** Stamp the selected image in a corner of all pages; dragging one moves the rest.
+- **Free text and marks.** Type anywhere, or tap to place checks, crosses, and dots, including on scanned forms.
+- **Stamps.** Text stamps or stamp images, sized in millimetres, with ink opacity.
+- **Share from the phone.** Results can go straight to another app through the Web Share API.
 - **Caption block.** Optionally merge a name, role, and date under the signature.
 - **Export to the original PDF.** The signature is embedded as a PNG on top of the existing page, so
   text, links, and form fields stay intact, and the file metadata is updated.
@@ -32,21 +36,32 @@ document is uploaded to a server.
 
 | Tool | What it does |
 | --- | --- |
-| Workflow PDF | Run merge, OCR, rotation, and watermark in one pass, with local presets |
-| Gabung PDF | Merge several PDFs into one, order adjustable |
-| Pisah PDF | Extract ranges or split into one file per page |
-| PDF ke JPG | Render pages to JPG/PNG at selectable resolution |
+| Tulis di PDF | Type, check, cross, and dot anywhere on a page, including scanned forms |
+| Isi Formulir PDF | Fill AcroForm fields, optionally flattened |
+| Stempel PDF | Place text or image stamps with real-world width and opacity |
+| Tanda Tangan Massal | Apply signature images, initials, and captions to many PDFs with templates |
+| Scan Dokumen | Camera or photos, paper edge detection, perspective correction, clean-up, PDF export |
 | Foto ke PDF | Compose photos/scans into a PDF (A4 or image-sized) |
 | Foto ke Word | Arrange multiple photos and export one editable DOCX or photo copy |
 | PDF Scan Bisa Dicari | Add searchable Indonesian/English OCR text to scanned PDF pages |
+| PDF ke Word | Paragraphs, tables, images, links, and OCR for scanned pages as DOCX |
+| Ambil Teks PDF | Copy or download all text, with OCR for scanned pages |
+| PDF ke JPG | Render pages to JPG/PNG at selectable resolution |
+| Gabung PDF | Merge several PDFs into one, order adjustable |
+| Pisah PDF | Extract ranges or split into one file per page |
 | Susun Halaman PDF | Reorder, rotate, and remove pages with thumbnails |
-| Sensor PDF | Permanently cover selected regions and export a new image-only PDF |
-| Kompres PDF | Set a maximum file size and preview the result, with a mode that retains text and links |
-| Bandingkan PDF | Review two versions side by side, with synced scrolling and change markers by page |
 | Putar PDF | Rotate all/odd/even pages by 90/180/270 |
+| Nomor Halaman PDF | Page numbers with position, format, start page, and preview |
+| Potong Margin PDF | Crop by dragging or by detected content (sets CropBox, content is hidden, not removed) |
+| Workflow PDF | Run merge, OCR, rotation, and watermark in one pass, with local presets |
+| Kompres PDF | Set a maximum file size and preview the result, with a mode that retains text and links |
+| Kompres JPG | Compress photos below a size limit |
+| Bandingkan PDF | Review two versions side by side, with synced scrolling and change markers by page |
+| Kunci PDF | AES-256 password with print/copy/edit permissions |
+| Buka Kunci PDF | Remove a password the user already knows |
+| Sensor PDF | Permanently cover selected regions and export a new image-only PDF |
 | Watermark PDF | Text watermark with color, size, opacity, diagonal |
-| Isi Formulir PDF | Fill AcroForm text/checkbox/choice fields |
-| Tanda Tangan Massal | Preview and apply signature images, initials, and captions to many PDFs with local templates |
+| Ratakan PDF | Merge form fields and annotations into the page |
 
 Multi-file results are delivered as a single ZIP (browsers block multiple automatic downloads).
 
@@ -97,6 +112,7 @@ Ads are built in but disabled until configured:
 - [Vite](https://vite.dev/), [Tailwind CSS v4](https://tailwindcss.com/)
 - [pdf.js](https://mozilla.github.io/pdf.js/) (`pdfjs-dist`) for rendering
 - [pdf-lib](https://pdf-lib.js.org/) for editing/exporting
+- [qpdf](https://qpdf.readthedocs.io/) (WebAssembly) for encryption and flattening
 - [Tesseract.js](https://tesseract.projectnaptha.com/) for OCR, [docx](https://docx.js.org/) for Word export
 - [Lucide](https://lucide.dev/), Inter and Fraunces
 - `vite-plugin-pwa` for offline support
@@ -148,6 +164,7 @@ npm test                            # unit tests
 npm run test:dev                     # dev routes and Vite bootstrap modules
 npm run build && npm run test:e2e        # signing flow in headless Chrome
 npm run build && node scripts/e2e-tools.mjs   # every PDF tool in headless Chrome
+npm run build && npm run test:fitur      # marks, stamps, lock, Word/text export, and scanning
 npm run test:ocr                     # OCR accuracy on degraded photos (fails below 99%)
 ```
 
@@ -169,16 +186,17 @@ degree rotation), then back into the page's unrotated coordinate space. See `src
 
 ## Privacy
 
-Everything happens in the browser. Signatures are kept in `localStorage` on the device; the toggle
-next to saved signatures turns that off and clears the data. PDFs are never sent anywhere. Ads and
+Everything happens in the browser. Signatures live in tab memory unless the visitor opts in to browser
+storage on a dedicated origin. PDFs, passwords, and camera images are never sent to a server. Ads and
 analytics are the only third-party scripts, and they load only after cookie consent.
 
 ## Limitations
 
 - This produces an **electronic signature image**, not a certified digital signature.
-- Password-protected PDFs open through a password prompt; the export cannot re-encrypt, so the
-  downloaded copy is unencrypted.
-- Compression re-rasterises pages, so text stops being selectable.
+- Password-protected PDFs open through a password prompt; the signed copy is unlocked and can be
+  locked again with Kunci PDF.
+- The raster compression mode turns pages into images, so text stops being selectable.
+- PDF ke Word rebuilds the layout from positions; complex designs need manual clean-up.
 - Export adds an image layer; it does not remove or alter existing content.
 
 ## Project layout
@@ -203,6 +221,9 @@ src/
     photoLayout.ts  OCR rows → lines, columns, tabs, text fixes
     photoDocx.ts    Word (.docx) export for Foto ke Word
     searchablePdf.ts  invisible OCR text layer for scanned PDFs
+    qpdf.ts, pdfLock.ts, flattenPdf.ts   encryption and flattening through qpdf WASM
+    pdfText.ts, pdfWordLayout.ts, pdfDocx.ts   text extraction, layout analysis, DOCX export
+    docScan.ts, scanPage.ts   paper detection, perspective correction, clean-up
     zip.ts          dependency-free ZIP writer for multi-file downloads
     download.ts     download helpers
   web/
@@ -214,9 +235,9 @@ scripts/
   prerender.mjs     writes per-route HTML, sitemap, robots, 404, ads.txt
   e2e.mjs           signing flow e2e
   e2e-tools.mjs     every tool e2e
+  e2e-fitur.mjs     text, stamps, lock, share, Word/text, and scan e2e
   ocr-bench.mjs     OCR accuracy benchmark on degraded photos
 docs/
   rencana-monetisasi-iklan.md   monetisation plan
   catatan-kerja-lanjutan.md     what is done vs. what waits for a VPS/domain
 ```
-# pdfkit-id

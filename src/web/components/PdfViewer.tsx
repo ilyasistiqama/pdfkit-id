@@ -10,7 +10,8 @@ import {
 import { RotateCw, X } from 'lucide-react'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 import { clamp, snapMove, TILT_LIMIT, type Guides, type SignRect } from '../../core/geometry'
-import type { Placement, Signature } from '../../core/types'
+import { BASELINE, LINE_HEIGHT, MARK_FONT, markColors, markLines, placementAspect, symbolShapes } from '../../core/marks'
+import type { Mark, Placement, Signature } from '../../core/types'
 import { cx } from '../ui'
 
 const heightFraction = (width: number, aspect: number, boxW: number, boxH: number) =>
@@ -31,6 +32,9 @@ interface ViewerProps {
   onDragEnd: () => void
   onDelete: (id: string) => void
   onActivePage: (page: number) => void
+  /** aktif saat pengguna sedang memilih titik untuk teks atau simbol */
+  armed: boolean
+  onPlaceAt: (page: number, x: number, y: number) => void
   ref?: Ref<ViewerHandle>
 }
 
@@ -48,6 +52,8 @@ export function PdfViewer({
   onDragEnd,
   onDelete,
   onActivePage,
+  armed,
+  onPlaceAt,
 }: ViewerProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const railRef = useRef<HTMLDivElement>(null)
@@ -171,6 +177,8 @@ export function PdfViewer({
               onDragStart={onDragStart}
               onDragEnd={onDragEnd}
               onDelete={onDelete}
+              armed={armed}
+              onPlaceAt={onPlaceAt}
             />
           ))}
         </div>
@@ -276,6 +284,8 @@ interface PageViewProps {
   onDragStart: () => void
   onDragEnd: () => void
   onDelete: (id: string) => void
+  armed: boolean
+  onPlaceAt: (page: number, x: number, y: number) => void
 }
 
 function PageView({
@@ -290,6 +300,8 @@ function PageView({
   onDragStart,
   onDragEnd,
   onDelete,
+  armed,
+  onPlaceAt,
 }: PageViewProps) {
   const pageRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -350,7 +362,15 @@ function PageView({
     <div
       ref={pageRef}
       data-page={index}
-      className="relative shrink-0 rounded-[3px] bg-white ring-1 ring-line/80 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.45)]"
+      className={cx(
+        'relative shrink-0 rounded-[3px] bg-white ring-1 ring-line/80 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.45)]',
+        armed && 'cursor-crosshair',
+      )}
+      onClick={(event) => {
+        if (!armed) return
+        const box = event.currentTarget.getBoundingClientRect()
+        onPlaceAt(index, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height)
+      }}
       style={{ width: size.w || width, height: size.h || 420 }}
     >
       <canvas ref={canvasRef} className="block rounded-[3px]" />
@@ -372,12 +392,15 @@ function PageView({
 
       {pagePlacements.map((placement) => {
         const signature = signatures.find((item) => item.id === placement.signatureId)
-        if (!signature) return null
+        const aspect = placementAspect(placement, signatures)
+        if (!aspect) return null
         return (
           <Overlay
             key={placement.id}
             placement={placement}
             signature={signature}
+            aspect={aspect}
+            passive={armed}
             pageRef={pageRef}
             selected={selectedId === placement.id}
             onSelect={onSelect}
@@ -401,7 +424,10 @@ type DragMode = 'move' | 'resize' | 'rotate'
 
 interface OverlayProps {
   placement: Placement
-  signature: Signature
+  signature?: Signature
+  aspect: number
+  /** ketukan diteruskan ke halaman di bawahnya */
+  passive: boolean
   pageRef: RefObject<HTMLDivElement | null>
   selected: boolean
   onSelect: (id: string) => void
@@ -429,6 +455,8 @@ type DragState = {
 function Overlay({
   placement,
   signature,
+  aspect,
+  passive,
   pageRef,
   selected,
   onSelect,
@@ -441,7 +469,8 @@ function Overlay({
   const drag = useRef<DragState | null>(null)
   const rootRef = useRef<HTMLDivElement>(null)
   const mounted = useRef(false)
-  const { rect } = placement
+  const { rect, mark } = placement
+  const noun = mark ? (mark.kind === 'teks' ? 'teks' : 'tanda') : signature?.kind === 'stempel' ? 'stempel' : 'tanda tangan'
 
   // Tanda tangan baru langsung dibawa ke tengah layar supaya kelihatan.
   useEffect(() => {
@@ -457,7 +486,7 @@ function Overlay({
     onSelect(placement.id)
     const box = pageRef.current?.getBoundingClientRect()
     if (!box) return
-    const height = heightFraction(rect.w, signature.aspect, box.width, box.height)
+    const height = heightFraction(rect.w, aspect, box.width, box.height)
     const centerX = box.left + (rect.x + rect.w / 2) * box.width
     const centerY = box.top + (rect.y + height / 2) * box.height
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -506,10 +535,10 @@ function Overlay({
       return
     }
 
-    const minW = Math.min(0.04, 1 - start.x)
+    const minW = Math.min(placement.mark ? 0.008 : 0.04, 1 - start.x)
     const maxW = Math.max(
       minW,
-      Math.min(1 - start.x, ((1 - start.y) * state.boxH * signature.aspect) / state.boxW),
+      Math.min(1 - start.x, ((1 - start.y) * state.boxH * aspect) / state.boxW),
     )
     onChange(placement.id, { ...start, w: clamp(start.w + dx, minW, maxW) })
   }
@@ -529,6 +558,10 @@ function Overlay({
         'absolute touch-none select-none',
         selected ? 'z-20' : 'z-10',
         drag.current ? 'cursor-grabbing' : 'cursor-grab',
+        passive && 'pointer-events-none',
+        // Tanda kecil diberi area sentuh lebih luas daripada gambarnya.
+        mark && "before:absolute before:-inset-2 before:content-['']",
+        signature?.kind === 'stempel' && 'mix-blend-multiply',
       )}
       style={{
         left: `${rect.x * 100}%`,
@@ -542,12 +575,17 @@ function Overlay({
       onPointerUp={end}
       onPointerCancel={end}
     >
-      <img
-        src={signature.dataUrl}
-        alt="Tanda tangan"
-        draggable={false}
-        className="pointer-events-none block w-full"
-      />
+      {mark ? (
+        <MarkView mark={mark} aspect={aspect} />
+      ) : (
+        <img
+          src={signature?.dataUrl}
+          alt={signature?.kind === 'stempel' ? 'Stempel' : 'Tanda tangan'}
+          draggable={false}
+          className="pointer-events-none block w-full"
+          style={{ opacity: placement.opacity ?? 1 }}
+        />
+      )}
       <div
         className={cx(
           'pointer-events-none absolute -inset-px rounded-[2px] transition',
@@ -560,8 +598,8 @@ function Overlay({
             type="button"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onDelete(placement.id)}
-            aria-label="Hapus tanda tangan dari halaman"
-            className="absolute -top-2.5 -right-2.5 grid size-6 place-items-center rounded-full bg-ink text-on-ink shadow-sm ring-2 ring-surface"
+            aria-label={`Hapus ${noun} dari halaman`}
+            className={cx(mark ? '-top-7 -right-7' : '-top-2.5 -right-2.5', 'absolute grid size-6 place-items-center rounded-full bg-ink text-on-ink shadow-sm ring-2 ring-surface')}
           >
             <X className="size-3.5" strokeWidth={2.4} />
           </button>
@@ -571,8 +609,8 @@ function Overlay({
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
-            aria-label="Putar tanda tangan"
-            title="Putar tanda tangan"
+            aria-label={`Putar ${noun}`}
+            title={`Putar ${noun}`}
             className="absolute -top-8 left-1/2 grid size-7 -translate-x-1/2 cursor-grab place-items-center rounded-full bg-surface text-gold shadow-sm ring-1 ring-line"
           >
             <RotateCw className="size-3.5" strokeWidth={2} />
@@ -583,10 +621,35 @@ function Overlay({
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
-            className="absolute -right-2 -bottom-2 size-4 cursor-nwse-resize rounded-full bg-gold ring-2 ring-surface"
+            className={cx(
+              'absolute size-4 cursor-nwse-resize rounded-full bg-gold ring-2 ring-surface',
+              mark ? '-right-5 -bottom-5' : '-right-2 -bottom-2',
+            )}
           />
         </>
       )}
     </div>
+  )
+}
+
+/** Pratinjau vektor dengan ukuran relatif yang sama seperti hasil ekspor. */
+function MarkView({ mark, aspect }: { mark: Mark; aspect: number }) {
+  const color = markColors[mark.color].hex
+  if (mark.kind !== 'teks') {
+    const shape = symbolShapes[mark.kind]
+    return (
+      <svg viewBox="0 0 100 100" role="img" aria-label={shape.label} className="pointer-events-none block w-full overflow-visible">
+        <path d={shape.path} stroke={shape.stroke ? color : 'none'} strokeWidth={shape.stroke} strokeLinecap="round" fill={shape.stroke ? 'none' : color} />
+      </svg>
+    )
+  }
+  const width = mark.unit * 100
+  return (
+    <svg viewBox={`0 0 ${width} ${width / aspect}`} role="img" aria-label={mark.text} className="pointer-events-none block w-full overflow-visible">
+      {markLines(mark.text).map((line, index) => (
+        <text key={index} y={(index * LINE_HEIGHT + BASELINE) * 100} fontSize={100} fontWeight={mark.bold ? 700 : 400}
+          fill={color} style={{ fontFamily: MARK_FONT, whiteSpace: 'pre', fontFeatureSettings: 'normal', letterSpacing: 0 }}>{line}</text>
+      ))}
+    </svg>
   )
 }

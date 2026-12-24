@@ -1,11 +1,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { SignatureImage } from '../../core/image'
-import { clamp, type SignRect } from '../../core/geometry'
+import { clamp, cornerRect, type SignRect } from '../../core/geometry'
 import { newId } from '../../core/id'
-import type { Placement, Signature } from '../../core/types'
+import { downloadBlob, pdfBlob } from '../../core/download'
+import { rememberResult } from '../../core/lastResult'
+import { markAspect, placementAspect, textMark } from '../../core/marks'
+import type { Mark, Placement, Signature } from '../../core/types'
+import { FileDrop } from '../components/FileDrop'
+import type { InitialsOptions } from '../components/InitialsPanel'
+import type { MarkSettings } from '../components/MarkPanel'
+import type { StampSettings } from '../components/StampPanel'
 import { Landing } from '../components/Landing'
-import { Workspace } from '../components/Workspace'
+import { Workspace, type PanelTab } from '../components/Workspace'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { Modal } from '../components/Modal'
 import { canPersistSensitiveData, clearBrowserCopy, loadSignatures, saveSignatures, SIGNATURE_STORAGE_KEY } from '../signatureStore'
@@ -14,6 +21,9 @@ import { useHistory } from '../useHistory'
 import { btnGhost, btnPrimary, cx } from '../ui'
 import { trackDownload } from '../../site/analytics'
 
+const RESTRICTED = 'PDF ini dibatasi pemiliknya. Lepas batasannya dengan kata sandi pemilik lewat alat Buka Kunci PDF.'
+const POINTS_PER_MM = 72 / 25.4
+
 const readError = (error: unknown) => {
   const message = (error as { message?: string } | null)?.message ?? ''
   if (message === 'password-dibatalkan') return ''
@@ -21,7 +31,8 @@ const readError = (error: unknown) => {
   if (name === 'PasswordException' || message === 'PasswordException') {
     return 'PDF ini dikunci kata sandi. Buka kuncinya dulu, lalu coba lagi.'
   }
-  return 'PDF tidak bisa dibuka. Pastikan filenya utuh dan bukan file yang dilindungi.'
+  if (message === RESTRICTED) return message
+  return 'PDF tidak bisa dibuka. Pastikan berkasnya utuh.'
 }
 
 type PageSize = { w: number; h: number }
@@ -29,9 +40,11 @@ type PageSize = { w: number; h: number }
 interface Props {
   /** true saat dokumen terbuka: sembunyikan header/footer situs agar fokus ke lembar kerja. */
   onImmersiveChange?: (immersive: boolean) => void
+  /** panel yang terbuka pertama kali; selain `ttd` dipakai halaman alat tersendiri */
+  mode?: PanelTab
 }
 
-export default function SignWorkspace({ onImmersiveChange }: Props) {
+export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props) {
   const [stored] = useState(loadSignatures)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [bytes, setBytes] = useState<Uint8Array | null>(null)
@@ -42,8 +55,16 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
   const [persistSignatures, setPersistSignatures] = useState(stored.enabled)
   const [savedCopyNeedsReview, setSavedCopyNeedsReview] = useState(stored.needsReview)
   const [selectedSignatureId, setSelectedSignatureId] = useState<string | null>(
-    stored.signatures.at(-1)?.id ?? null,
+    stored.signatures.findLast(({ kind }) => kind !== 'stempel')?.id ?? null,
   )
+  const [selectedStampId, setSelectedStampId] = useState<string | null>(
+    stored.signatures.findLast(({ kind }) => kind === 'stempel')?.id ?? null,
+  )
+  const [tab, setTab] = useState<PanelTab>(mode)
+  const [armed, setArmed] = useState<Mark | null>(null)
+  const [markDefaults, setMarkDefaults] = useState<MarkSettings>({ color: 'hitam', bold: false, size: 11 })
+  const [stampDefaults, setStampDefaults] = useState<StampSettings>({ widthMm: 45, opacity: 0.85 })
+  const [applyingInitials, setApplyingInitials] = useState(false)
   const history = useHistory<Placement[]>([])
   const placements = history.value
   const [selectedPlacementId, setSelectedPlacementId] = useState<string | null>(null)
@@ -62,6 +83,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
 
   const destroyRef = useRef<(() => Promise<void>) | null>(null)
   const dragSnapshot = useRef<Placement[] | null>(null)
+  const lastTweak = useRef({ key: '', at: 0 })
   const pageSizes = useRef(new Map<number, PageSize>())
   const passwordResolver = useRef<((value: string | null) => void) | null>(null)
   const docRef = useRef<PDFDocumentProxy | null>(null)
@@ -133,15 +155,25 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
     async (file: File | undefined) => {
       if (!file) return
       if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        setNotice('Pilih file PDF ya.')
+        setNotice('Berkas itu bukan PDF. Pilih berkas berakhiran .pdf.')
         return
       }
       setLoading(true)
       setNotice('')
       try {
-        const { loadPdf } = await import('../../core/pdf')
-        const data = new Uint8Array(await file.arrayBuffer())
-        const session = await loadPdf(data, askPassword)
+        const { isEncrypted, loadPdf } = await import('../../core/pdf')
+        let data = new Uint8Array(await file.arrayBuffer())
+        let password: string | null = null
+        let session = await loadPdf(data, async (retry) => (password = await askPassword(retry)))
+        if (await isEncrypted(session.doc)) {
+          await session.destroy()
+          if (password === null) throw new Error(RESTRICTED)
+          // Ekspor hanya bisa menulis ke salinan yang sudah didekripsi.
+          const { unlockPdf } = await import('../../core/pdfLock')
+          data = new Uint8Array(await unlockPdf(data, password))
+          session = await loadPdf(data)
+          setNotice('PDF terbuka. Hasil unduhan tidak lagi berkata sandi; pasang kembali lewat Kunci PDF bila perlu.')
+        }
         await destroyRef.current?.()
         destroyRef.current = session.destroy
         pageSizes.current.clear()
@@ -150,6 +182,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
         setFileName(file.name)
         history.reset([])
         setSelectedPlacementId(null)
+        setArmed(null)
         setActivePage(0)
         setZoom(1)
       } catch (error) {
@@ -182,6 +215,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
     setBytes(null)
     history.reset([])
     setSelectedPlacementId(null)
+    setArmed(null)
     setActivePage(0)
     setZoom(1)
   }, [history])
@@ -193,11 +227,19 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
     setNotice('Tanda tangan tersimpan. Tekan “Tempel di halaman” untuk memasangnya.')
   }, [])
 
+  const addStamp = useCallback((image: SignatureImage) => {
+    const stamp: Signature = { id: newId(), ...image, kind: 'stempel' }
+    setSignatures((prev) => [...prev, stamp])
+    setSelectedStampId(stamp.id)
+    setNotice('Stempel siap. Tekan “Tempel stempel” untuk memasangnya.')
+  }, [])
+
   const removeSignature = useCallback(
     (id: string) => {
       setSignatures((prev) => prev.filter((signature) => signature.id !== id))
       history.set((prev) => prev.filter((placement) => placement.signatureId !== id))
       setSelectedSignatureId((current) => (current === id ? null : current))
+      setSelectedStampId((current) => (current === id ? null : current))
     },
     [history],
   )
@@ -231,39 +273,159 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
     setNotice(`Ditempel di halaman ${activePage + 1}. Geser untuk mengatur posisi.`)
   }, [activePage, history, pageSize, selectedSignatureId, signatures])
 
+  /** Tinggi penempatan sebagai pecahan halaman; ukuran halamannya selalu sudah pernah dibaca saat menempel. */
+  const heightOn = useCallback((placement: Placement, width = placement.rect.w) => {
+    const size = pageSizes.current.get(placement.pageIndex)
+    const aspect = placementAspect(placement, signatures)
+    return size && aspect ? (width * size.w) / aspect / size.h : 0
+  }, [signatures])
+
+  /** Terapkan kotak baru, termasuk ke halaman lain dalam grup paraf yang sama. */
+  const withRect = useCallback((list: Placement[], id: string, rect: SignRect) => {
+    const group = list.find((item) => item.id === id)?.group
+    return list.map((item) => {
+      if (item.id === id) return { ...item, rect }
+      if (!group || item.group !== group) return item
+      return { ...item, rect: { ...rect, y: clamp(rect.y, 0, Math.max(0, 1 - heightOn(item, rect.w))) } }
+    })
+  }, [heightOn])
+
   const changePlacement = useCallback(
-    (id: string, rect: SignRect) => {
-      history.replace((prev) =>
-        prev.map((placement) => (placement.id === id ? { ...placement, rect } : placement)),
-      )
-    },
-    [history],
+    (id: string, rect: SignRect) => history.replace((prev) => withRect(prev, id, rect)),
+    [history, withRect],
   )
 
   const nudge = useCallback(
-    async (placement: Placement, dx: number, dy: number) => {
-      const signature = signatures.find((item) => item.id === placement.signatureId)
-      if (!signature) return
-      const size = await pageSize(placement.pageIndex)
-      if (!size) return
-      const height = (placement.rect.w * size.w) / signature.aspect / size.h
-      history.set((prev) =>
-        prev.map((item) =>
-          item.id === placement.id
-            ? {
-                ...item,
-                rect: {
-                  ...item.rect,
-                  x: clamp(item.rect.x + dx, 0, Math.max(0, 1 - item.rect.w)),
-                  y: clamp(item.rect.y + dy, 0, Math.max(0, 1 - height)),
-                },
-              }
-            : item,
-        ),
-      )
+    (placement: Placement, dx: number, dy: number) => {
+      history.set((prev) => withRect(prev, placement.id, {
+        ...placement.rect,
+        x: clamp(placement.rect.x + dx, 0, Math.max(0, 1 - placement.rect.w)),
+        y: clamp(placement.rect.y + dy, 0, Math.max(0, 1 - heightOn(placement))),
+      }))
     },
-    [history, pageSize, signatures],
+    [heightOn, history, withRect],
   )
+
+  const placeMarkAt = async (pageIndex: number, x: number, y: number) => {
+    const size = await pageSize(pageIndex)
+    if (!armed || !size) return
+    const text = armed.kind === 'teks'
+    const w = Math.min(1, ((text ? armed.unit : 1) * markDefaults.size) / size.w)
+    const h = (w * size.w) / markAspect(armed) / size.h
+    const placement: Placement = {
+      id: newId(), signatureId: '', pageIndex, mark: armed,
+      rect: { x: clamp(text ? x : x - w / 2, 0, 1 - w), y: clamp(y - h / 2, 0, Math.max(0, 1 - h)), w, tilt: 0 },
+    }
+    history.set((prev) => [...prev, placement])
+    // Centang tetap aktif supaya beberapa kotak bisa diisi berturut-turut.
+    if (text) {
+      setArmed(null)
+      setSelectedPlacementId(placement.id)
+    } else setSelectedPlacementId(null)
+  }
+
+  const selectedPlacement = placements.find((item) => item.id === selectedPlacementId)
+  const selectedMark = selectedPlacement?.mark
+  const selectedStamp = signatures.find((item) => item.id === selectedPlacement?.signatureId && item.kind === 'stempel')
+  const selectedPage = selectedPlacement && pageSizes.current.get(selectedPlacement.pageIndex)
+
+  const arm = (mark: Mark | null) => {
+    setArmed(mark)
+    if (mark) setSelectedPlacementId(null)
+  }
+
+  const selectPlacement = (id: string | null) => {
+    setSelectedPlacementId(id)
+    const placement = placements.find((item) => item.id === id)
+    if (!placement) return
+    if (placement.mark) setTab('teks')
+    else setTab(signatures.find((item) => item.id === placement.signatureId)?.kind === 'stempel' ? 'stempel' : 'ttd')
+  }
+
+  /** Gerakan slider yang beruntun dihitung sebagai satu langkah Urungkan. */
+  const tweak = (key: string, update: (list: Placement[]) => Placement[]) => {
+    const now = Date.now()
+    const continued = lastTweak.current.key === key && now - lastTweak.current.at < 700
+    lastTweak.current = { key, at: now }
+    if (continued) history.replace(update)
+    else history.set(update)
+  }
+
+  /** Ganti isi atau gaya tanda terpilih dengan ukuran huruf tertentu. */
+  const restyle = (list: Placement[], mark: Mark, size: number) => list.map((item) => {
+    const page = pageSizes.current.get(item.pageIndex)
+    if (item.id !== selectedPlacementId || !page) return item
+    const w = Math.min(1, ((mark.kind === 'teks' ? mark.unit : 1) * size) / page.w)
+    return { ...item, mark, rect: { ...item.rect, w, x: clamp(item.rect.x, 0, 1 - w) } }
+  })
+
+  const markSettings: MarkSettings = selectedMark && selectedPlacement && selectedPage ? {
+    color: selectedMark.color, bold: selectedMark.kind === 'teks' && selectedMark.bold,
+    size: (selectedPlacement.rect.w * selectedPage.w) / (selectedMark.kind === 'teks' ? selectedMark.unit : 1),
+  } : markDefaults
+
+  const changeMarkSettings = (next: MarkSettings) => {
+    setMarkDefaults(next)
+    const apply = (mark: Mark): Mark => mark.kind === 'teks' ? textMark(mark.text, next.color, next.bold) : { ...mark, color: next.color }
+    if (armed) setArmed(apply(armed))
+    if (selectedMark) tweak(`gaya:${selectedPlacementId}`, (prev) => restyle(prev, apply(selectedMark), next.size))
+  }
+
+  const editText = (text: string) => {
+    if (selectedMark?.kind !== 'teks') return
+    history.replace((prev) => restyle(prev, textMark(text, selectedMark.color, selectedMark.bold), markSettings.size))
+  }
+
+  const stampSettings: StampSettings = selectedStamp && selectedPlacement && selectedPage
+    ? { widthMm: (selectedPlacement.rect.w * selectedPage.w) / POINTS_PER_MM, opacity: selectedPlacement.opacity ?? 1 }
+    : stampDefaults
+
+  const changeStampSettings = (next: StampSettings) => {
+    setStampDefaults(next)
+    if (!selectedStamp || !selectedPage) return
+    tweak(`stempel:${selectedPlacementId}`, (prev) => prev.map((item) => item.id === selectedPlacementId ? {
+      ...item, opacity: next.opacity,
+      rect: { ...item.rect, w: Math.min(1 - item.rect.x, (next.widthMm * POINTS_PER_MM) / selectedPage.w) },
+    } : item))
+  }
+
+  const placeStamp = async () => {
+    const stamp = signatures.find((item) => item.id === selectedStampId)
+    const size = await pageSize(activePage)
+    if (!stamp || !size) return
+    const w = Math.min(0.9, (stampDefaults.widthMm * POINTS_PER_MM) / size.w)
+    const h = (w * size.w) / stamp.aspect / size.h
+    const placement: Placement = {
+      id: newId(), signatureId: stamp.id, pageIndex: activePage, opacity: stampDefaults.opacity,
+      rect: { x: Math.max(0, 0.55 - w / 2), y: Math.max(0, 0.78 - h), w, tilt: 0 },
+    }
+    history.set((prev) => [...prev, placement])
+    setSelectedPlacementId(placement.id)
+  }
+
+  const applyInitials = async ({ corner, width, skipSigned }: InitialsOptions) => {
+    const signature = signatures.find((item) => item.id === selectedSignatureId)
+    if (!doc || !signature || applyingInitials) return
+    setApplyingInitials(true)
+    try {
+      const group = `paraf:${signature.id}`
+      const kept = placements.filter((item) => item.group !== group)
+      const signed = new Set(kept.filter((item) => !item.mark && !item.group &&
+        signatures.find(({ id }) => id === item.signatureId)?.kind !== 'stempel').map((item) => item.pageIndex))
+      const added: Placement[] = []
+      for (let pageIndex = 0; pageIndex < doc.numPages; pageIndex++) {
+        if (skipSigned && signed.has(pageIndex)) continue
+        const size = await pageSize(pageIndex)
+        if (docRef.current !== doc) return
+        if (size) added.push({ id: newId(), signatureId: signature.id, pageIndex, group, rect: cornerRect(corner, width, signature.aspect, size.w, size.h) })
+      }
+      history.set((prev) => [...prev.filter((item) => item.group !== group), ...added])
+      setSelectedPlacementId(added.find((item) => item.pageIndex === activePage)?.id ?? null)
+      setNotice(added.length ? `Paraf ditempel di ${added.length} halaman. Geser satu, yang lain ikut.` : 'Semua halaman sudah ditandatangani, jadi tidak ada paraf yang ditambahkan.')
+    } finally {
+      setApplyingInitials(false)
+    }
+  }
 
   const deletePlacement = useCallback(
     (id: string) => {
@@ -295,21 +457,20 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
         signatures,
         fileName.replace(/\.pdf$/i, ''),
       )
-      const blob = new Blob([new Uint8Array(output)], { type: 'application/pdf' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = `${fileName.replace(/\.pdf$/i, '')}-ttd.pdf`
-      link.click()
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000)
-      trackDownload('tanda-tangan-pdf')
+      const signed = placements.some((item) => signatures.some(({ id, kind }) => id === item.signatureId && kind !== 'stempel'))
+      const suffix = signed ? 'ttd' : placements.some((item) => !item.mark) ? 'stempel' : 'terisi'
+      downloadBlob(pdfBlob(output), `${fileName.replace(/\.pdf$/i, '')}-${suffix}.pdf`)
+      trackDownload(mode === 'teks' ? 'tulis-di-pdf' : mode === 'stempel' ? 'stempel-pdf' : 'tanda-tangan-pdf')
       setNotice('PDF selesai dibuat dan sudah diunduh.')
     } catch {
       setNotice('Gagal membuat PDF. Coba lagi dengan file lain.')
     } finally {
       setExporting(false)
     }
-  }, [bytes, fileName, placements, signatures])
+  }, [bytes, fileName, mode, placements, signatures])
+
+  // Hasil lama tidak ditawarkan lagi begitu isi halamannya berubah.
+  useEffect(() => rememberResult(null), [placements])
 
   // Pintasan papan ketik untuk penempatan yang sedang dipilih.
   useEffect(() => {
@@ -327,6 +488,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
       }
       if (event.key === 'Escape') {
         setSelectedPlacementId(null)
+        setArmed(null)
         return
       }
 
@@ -349,7 +511,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
       if (!step) return
       event.preventDefault()
       const amount = event.shiftKey ? 0.01 : 0.0025
-      void nudge(placement, step[0] * amount, step[1] * amount)
+      nudge(placement, step[0] * amount, step[1] * amount)
     }
 
     window.addEventListener('keydown', onKeyDown)
@@ -372,7 +534,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
 
   return (
     <div
-      className="min-h-[100dvh]"
+      className={doc ? 'min-h-[100dvh]' : ''}
       onDragOver={(event) => {
         if (!doc || !event.dataTransfer.types.includes('Files')) return
         event.preventDefault()
@@ -390,6 +552,26 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
     >
       {doc ? (
         <Workspace
+          tab={tab}
+          onTab={(next) => { setTab(next); setArmed(null) }}
+          markSettings={markSettings}
+          onMarkSettings={changeMarkSettings}
+          armed={armed}
+          onArm={arm}
+          onPlaceAt={(page, x, y) => void placeMarkAt(page, x, y)}
+          onEditText={editText}
+          onEditStart={startDrag}
+          onEditEnd={endDrag}
+          stampSettings={stampSettings}
+          onStampSettings={changeStampSettings}
+          selectedStampId={selectedStampId}
+          onSelectStamp={setSelectedStampId}
+          onAddStamp={addStamp}
+          onPlaceStamp={() => void placeStamp()}
+          onApplyInitials={(options) => void applyInitials(options)}
+          applyingInitials={applyingInitials}
+          onDeleteGroup={(group) => history.set((prev) => prev.filter((item) => item.group !== group))}
+          onUnlinkGroup={(group) => history.set((prev) => prev.map((item) => item.group === group ? { ...item, group: undefined } : item))}
           doc={doc}
           fileName={fileName}
           bytes={bytes}
@@ -408,7 +590,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
           onRemoveSignature={removeSignature}
           placements={placements}
           selectedPlacementId={selectedPlacementId}
-          onSelectPlacement={setSelectedPlacementId}
+          onSelectPlacement={selectPlacement}
           onChangePlacement={changePlacement}
           onDragStart={startDrag}
           onDragEnd={endDrag}
@@ -422,8 +604,10 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
           onUndo={history.undo}
           onRedo={history.redo}
         />
-      ) : (
+      ) : mode === 'ttd' ? (
         <Landing onFile={requestFile} loading={loading} />
+      ) : (
+        <FileDrop onFile={requestFile} loading={loading} />
       )}
 
       {dropActive && (
@@ -448,7 +632,7 @@ export default function SignWorkspace({ onImmersiveChange }: Props) {
       <ConfirmDialog
         open={pendingFile !== null}
         title="Ganti dokumen?"
-        body="Tanda tangan yang sudah ditempel di dokumen ini akan hilang. Tanda tangan tersimpan tidak terpengaruh."
+        body="Semua yang sudah ditempel di dokumen ini akan hilang. Gambar tanda tangan dan stempel tetap tersedia."
         confirmLabel="Buka dokumen baru"
         onConfirm={() => {
           const file = pendingFile
