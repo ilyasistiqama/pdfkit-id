@@ -150,7 +150,7 @@ try {
     if (!fs.existsSync('dist/index.html')) {
       throw new Error('Folder dist belum ada. Jalankan "npm run build" dulu.')
     }
-    server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], {
+    server = spawn('node', ['node_modules/vite/bin/vite.js', 'preview', '--port', String(PORT), '--strictPort'], {
       stdio: 'ignore',
     })
   }
