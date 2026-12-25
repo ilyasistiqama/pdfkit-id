@@ -60,9 +60,9 @@
 
 ### 1. Domain dan hosting
 
-- [ ] Setelah `muis.life` tersedia, gunakan domain utama untuk profil dan arahkan `pdfkit.muis.life`
+- [ ] Setelah `ilyasistiqama.id` tersedia, gunakan domain utama untuk profil dan arahkan `pdfkit.ilyasistiqama.id`
       ke deployment PDFKit.
-- [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.muis.life` agar canonical, Open Graph,
+- [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.ilyasistiqama.id` agar canonical, Open Graph,
       `sitemap.xml`, dan `robots.txt` memakai URL final.
 - [ ] Bila pindah ke VPS: tambahkan header cache, kompresi Brotli, dan HTTP/2 atau HTTP/3 di reverse
       proxy (nginx/Caddy). Tidak wajib selama masih di GitHub Pages.
@@ -70,8 +70,8 @@
 ### 2. Akun iklan
 
 - [ ] Tunda aktivasi iklan selama PDFKit memakai `ilyasistiqama.github.io/pdfkit-id/`.
-- [ ] Daftarkan `muis.life` ke AdSense, verifikasi dengan meta tag di situs profil, dan tunggu
-      status **Ready**. Publikasikan `ads.txt` di `https://muis.life/ads.txt`.
+- [ ] Daftarkan `ilyasistiqama.id` ke AdSense, verifikasi dengan meta tag di situs profil, dan tunggu
+      status **Ready**. Publikasikan `ads.txt` di `https://ilyasistiqama.id/ads.txt`.
 - [ ] Biarkan Auto ads mati. Setelah **Ready**, isi `VITE_ADSENSE_CLIENT`,
       `VITE_ADSENSE_SLOT_CONTENT`, dan `VITE_ADSENSE_CMP_SCRIPT` hanya di repo PDFKit. Ikuti
       [panduan AdSense untuk PDFKit di subdomain](panduan-pasca-deploy.md#adsense-untuk-pdfkit-di-subdomain).

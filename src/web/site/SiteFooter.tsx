@@ -101,7 +101,7 @@ export function SiteFooter() {
             <p className="mt-1">
               Dibuat oleh{' '}
               <a
-                href="https://muis.life/"
+                href="https://ilyasistiqama.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="rounded-sm font-medium text-ink-soft underline-offset-4 transition-colors hover:text-gold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"

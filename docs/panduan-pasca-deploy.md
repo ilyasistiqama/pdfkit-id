@@ -215,26 +215,26 @@ AdSense menerima pengajuan untuk alamat `ilyasistiqama.github.io` tanpa path `/p
 
 ### AdSense untuk PDFKit di subdomain
 
-Setelah domain tersedia, gunakan `muis.life` untuk situs profil bebas iklan dan
-`pdfkit.muis.life` untuk PDFKit dengan unit iklan manual.
+Setelah domain tersedia, gunakan `ilyasistiqama.id` untuk situs profil bebas iklan dan
+`pdfkit.ilyasistiqama.id` untuk PDFKit dengan unit iklan manual.
 
-1. Arahkan `pdfkit.muis.life` ke deployment PDFKit. Di repo PDFKit, set variabel GitHub
-   Actions `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.muis.life`, lalu deploy ulang.
-2. Di **AdSense → Sites → New site**, daftarkan domain utama `muis.life`. Pilih verifikasi
-   **meta tag** dan pasang tag dari AdSense di `<head>` halaman profil `muis.life`. Gunakan
+1. Arahkan `pdfkit.ilyasistiqama.id` ke deployment PDFKit. Di repo PDFKit, set variabel GitHub
+   Actions `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.ilyasistiqama.id`, lalu deploy ulang.
+2. Di **AdSense → Sites → New site**, daftarkan domain utama `ilyasistiqama.id`. Pilih verifikasi
+   **meta tag** dan pasang tag dari AdSense di `<head>` halaman profil `ilyasistiqama.id`. Gunakan
    tag verifikasi saja di profil. Ajukan peninjauan dan tunggu status **Ready**.
    [Aturan situs dan subdomain](https://support.google.com/adsense/answer/12170421) ·
    [Panduan verifikasi dan peninjauan](https://support.google.com/adsense/answer/12169212)
-3. Publikasikan baris `ads.txt` dari AdSense di `https://muis.life/ads.txt`. Build PDFKit
-   dapat menghasilkan file yang sama di `https://pdfkit.muis.life/ads.txt`. Crawler
-   AdSense mulai dari domain utama, jadi pastikan file di `muis.life` dapat diakses publik.
+3. Publikasikan baris `ads.txt` dari AdSense di `https://ilyasistiqama.id/ads.txt`. Build PDFKit
+   dapat menghasilkan file yang sama di `https://pdfkit.ilyasistiqama.id/ads.txt`. Crawler
+   AdSense mulai dari domain utama, jadi pastikan file di `ilyasistiqama.id` dapat diakses publik.
    [Panduan crawling ads.txt](https://support.google.com/adsense/answer/7679060)
 4. Biarkan **Auto ads** mati. Pasang CMP TCF yang tersertifikasi Google dan mendukung pemasangan skrip mandiri, lalu isi `VITE_ADSENSE_CMP_SCRIPT` dengan URL HTTPS dari penyedia. Setelah situs **Ready**, isi ID publisher dan unit hanya di repo PDFKit. ID saja tidak mengaktifkan iklan. Unit hanya dicoba pada katalog dan panduan setelah persetujuan pengunjung dan sinyal CMP. [Persyaratan CMP Google](https://support.google.com/adsense/answer/13554116)
 5. Verifikasi permintaan jaringan pada kunjungan baru, penolakan, persetujuan, dan pencabutan. Uji juga pembukaan alat dari panduan dan pastikan dokumen dibuka pada halaman baru tanpa skrip iklan.
 
 ### Privasi dan penyimpanan browser
 
-Gambar tanda tangan, preset workflow, dan template bisa dipakai dalam tab berjalan. Untuk mengizinkan penyimpanan antarsesi pada origin HTTPS khusus, set `BASE_PATH=/` dan `VITE_SIGNATURE_STORAGE_ORIGIN` dengan origin tanpa path, misalnya `https://pdfkit.muis.life`. Jangan set variabel ini untuk host yang juga dipakai proyek lain. Penyimpanan gambar tetap harus dipilih pengguna dan penyimpanan data sensitif dibatasi ke tab jika iklan dikonfigurasi. Salinan lama bisa ditinjau dan dihapus lewat halaman Privasi.
+Gambar tanda tangan, preset workflow, dan template bisa dipakai dalam tab berjalan. Untuk mengizinkan penyimpanan antarsesi pada origin HTTPS khusus, set `BASE_PATH=/` dan `VITE_SIGNATURE_STORAGE_ORIGIN` dengan origin tanpa path, misalnya `https://pdfkit.ilyasistiqama.id`. Jangan set variabel ini untuk host yang juga dipakai proyek lain. Penyimpanan gambar tetap harus dipilih pengguna dan penyimpanan data sensitif dibatasi ke tab jika iklan dikonfigurasi. Salinan lama bisa ditinjau dan dihapus lewat halaman Privasi.
 
 Analitik dan iklan punya pilihan terpisah. Uji pengiriman dan pencabutan analitik dengan penyedia pilihan sebelum produksi. Saat izin analitik dicabut, frame terisolasi ditutup tanpa memuat ulang alat.
 
