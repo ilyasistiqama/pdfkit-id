@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Plus, Trash2 } from 'lucide-react'
+import { t } from '../../i18n'
 import type { SignatureImage } from '../../core/image'
 import { markColors } from '../../core/marks'
 import { makeTextStamp, stampPresets } from '../../core/stamp'
@@ -38,22 +39,22 @@ export function StampPanel(props: Props) {
 }
 
 function NewStamp({ activePage, onAdd, onCancel }: Pick<Props, 'activePage' | 'onAdd'> & { onCancel?: () => void }) {
-  const [tab, setTab] = useState<'teks' | 'gambar'>('teks')
-  const [title, setTitle] = useState('LUNAS')
+  const [tab, setTab] = useState<'text' | 'image'>('text')
+  const [title, setTitle] = useState(t('LUNAS', 'PAID'))
   const [note, setNote] = useState('')
-  const [color, setColor] = useState<MarkColor>('merah')
-  const place = `Tempel di halaman ${activePage}`
+  const [color, setColor] = useState<MarkColor>('red')
+  const place = t(`Tempel di halaman ${activePage}`, `Place on page ${activePage}`)
 
   return (
     <div>
       <div className="mb-3 flex gap-1 rounded-xl bg-sunken p-1">
-        {([['teks', 'Buat tulisan'], ['gambar', 'Pakai foto']] as const).map(([id, label]) => (
+        {([['text', t('Buat tulisan', 'Type a stamp')], ['image', t('Pakai foto', 'Use a photo')]] as const).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={tab === id} onClick={() => setTab(id)}
             className={cx('h-11 flex-1 rounded-lg text-sm font-medium', tab === id ? 'bg-surface text-ink shadow-sm ring-1 ring-line' : 'text-ink-soft')}>{label}</button>
         ))}
       </div>
 
-      {tab === 'gambar' ? <SignatureUpload noun="stempel" saveLabel={place} onSave={(image) => onAdd(image, true)} /> : (
+      {tab === 'image' ? <SignatureUpload noun={t('stempel', 'stamp')} saveLabel={place} onSave={(image) => onAdd(image, true)} /> : (
         <div className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {stampPresets.map((preset) => (
@@ -61,11 +62,11 @@ function NewStamp({ activePage, onAdd, onCancel }: Pick<Props, 'activePage' | 'o
                 className={cx('h-10 rounded-full px-3.5 text-sm font-medium', title === preset ? 'bg-ink text-on-ink' : 'bg-sunken text-ink-soft')}>{preset}</button>
             ))}
           </div>
-          <input value={title} maxLength={24} aria-label="Tulisan stempel" onChange={(event) => setTitle(event.target.value)} className={stampInput} />
-          <input value={note} maxLength={40} aria-label="Keterangan stempel" placeholder="Baris kedua, misalnya tanggal" onChange={(event) => setNote(event.target.value)} className={stampInput} />
-          <div className="flex items-center gap-2.5" role="group" aria-label="Warna stempel">
+          <input value={title} maxLength={24} aria-label={t('Tulisan stempel', 'Stamp text')} onChange={(event) => setTitle(event.target.value)} className={stampInput} />
+          <input value={note} maxLength={40} aria-label={t('Keterangan stempel', 'Stamp note')} placeholder={t('Baris kedua, misalnya tanggal', 'Second line, such as a date')} onChange={(event) => setNote(event.target.value)} className={stampInput} />
+          <div className="flex items-center gap-2.5" role="group" aria-label={t('Warna stempel', 'Stamp color')}>
             {(Object.keys(markColors) as MarkColor[]).map((item) => (
-              <button key={item} type="button" aria-label={`Stempel ${markColors[item].label.toLowerCase()}`} aria-pressed={color === item} onClick={() => setColor(item)}
+              <button key={item} type="button" aria-label={t(`Stempel ${markColors[item].label.toLowerCase()}`, `${markColors[item].label} stamp`)} aria-pressed={color === item} onClick={() => setColor(item)}
                 className={cx('size-9 rounded-full ring-offset-2 ring-offset-surface', color === item ? 'ring-2 ring-ink' : 'ring-1 ring-line')}
                 style={{ backgroundColor: markColors[item].hex }} />
             ))}
@@ -75,9 +76,9 @@ function NewStamp({ activePage, onAdd, onCancel }: Pick<Props, 'activePage' | 'o
       )}
 
       {onCancel && (
-        <button type="button" onClick={onCancel} className="mt-1 h-11 w-full rounded-xl text-sm font-medium text-ink-soft hover:bg-sunken">Batal</button>
+        <button type="button" onClick={onCancel} className="mt-1 h-11 w-full rounded-xl text-sm font-medium text-ink-soft hover:bg-sunken">{t('Batal', 'Cancel')}</button>
       )}
-      <p className="mt-3 text-sm leading-relaxed text-muted">Pakai stempel milik Anda, atau yang sudah diizinkan pemiliknya.</p>
+      <p className="mt-3 text-sm leading-relaxed text-muted">{t('Pakai stempel milik Anda, atau yang sudah diizinkan pemiliknya.', 'Use your own stamp, or one its owner has allowed you to use.')}</p>
     </div>
   )
 }
@@ -88,11 +89,11 @@ function SavedStamps({ stamps, selectedId, activePage, settings, onSettings, onS
       <ul className="grid grid-cols-2 gap-3">
         {stamps.map((stamp) => (
           <li key={stamp.id} className="relative">
-            <button type="button" aria-label="Pilih stempel" aria-pressed={selectedId === stamp.id} onClick={() => onSelect(stamp.id)}
+            <button type="button" aria-label={t('Pilih stempel', 'Choose stamp')} aria-pressed={selectedId === stamp.id} onClick={() => onSelect(stamp.id)}
               className={cx('checker grid h-20 w-full place-items-center rounded-xl p-2', selectedId === stamp.id ? 'ring-2 ring-ink' : 'ring-1 ring-line')}>
-              <img src={stamp.dataUrl} alt="Stempel tersimpan" className="max-h-full max-w-full" />
+              <img src={stamp.dataUrl} alt={t('Stempel tersimpan', 'Saved stamp')} className="max-h-full max-w-full" />
             </button>
-            <button type="button" onClick={() => onRemove(stamp.id)} aria-label="Hapus stempel tersimpan"
+            <button type="button" onClick={() => onRemove(stamp.id)} aria-label={t('Hapus stempel tersimpan', 'Delete saved stamp')}
               className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line hover:text-loss">
               <Trash2 className="size-4" strokeWidth={1.8} />
             </button>
@@ -101,23 +102,23 @@ function SavedStamps({ stamps, selectedId, activePage, settings, onSettings, onS
         <li>
           <button type="button" onClick={onCreate}
             className="flex h-20 w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gold/35 text-sm font-medium text-gold hover:bg-gold-soft">
-            <Plus className="size-5" strokeWidth={2} /> Buat baru
+            <Plus className="size-5" strokeWidth={2} />{t(' Buat baru', ' Create new')}
           </button>
         </li>
       </ul>
 
       <button type="button" onClick={onPlace} disabled={!selectedId} className={cx(btnPrimary, 'mt-4 w-full')}>
-        Tempel di halaman {activePage}
+        {t('Tempel di halaman ', 'Place on page ')}{activePage}
       </button>
 
       <label className="mt-4 block text-sm text-ink-soft">
-        Lebar di kertas: {Math.round(settings.widthMm)} mm
-        <input type="range" min={15} max={100} value={Math.round(settings.widthMm)} aria-label="Lebar stempel"
+        {t('Lebar di kertas: ', 'Width on paper: ')}{Math.round(settings.widthMm)} mm
+        <input type="range" min={15} max={100} value={Math.round(settings.widthMm)} aria-label={t('Lebar stempel', 'Stamp width')}
           onChange={(event) => onSettings({ ...settings, widthMm: Number(event.target.value) })} className="mt-1 w-full accent-[var(--gold)]" />
       </label>
       <label className="mt-3 block text-sm text-ink-soft">
-        Kepekatan tinta: {Math.round(settings.opacity * 100)}%
-        <input type="range" min={20} max={100} step={5} value={Math.round(settings.opacity * 100)} aria-label="Kepekatan stempel"
+        {t('Kepekatan tinta: ', 'Ink strength: ')}{Math.round(settings.opacity * 100)}%
+        <input type="range" min={20} max={100} step={5} value={Math.round(settings.opacity * 100)} aria-label={t('Kepekatan stempel', 'Stamp strength')}
           onChange={(event) => onSettings({ ...settings, opacity: Number(event.target.value) / 100 })} className="mt-1 w-full accent-[var(--gold)]" />
       </label>
     </div>

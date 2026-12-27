@@ -1,12 +1,18 @@
 import { StrictMode } from 'react'
 import { createRoot, hydrateRoot } from 'react-dom/client'
 import './index.css'
+import { LANG } from './i18n'
 import App from './App.tsx'
+
+// 404.html ditulis dalam bahasa Indonesia; samakan dengan alamatnya.
+document.documentElement.lang = LANG
 
 const container = document.getElementById('root')!
 
-// HTML hasil prerender sudah punya markup; hidrasikan agar tidak dirender ulang.
-if (container.firstElementChild) {
+// Prerender mencatat alamat asal markup. 404.html dan halaman luring disajikan di alamat lain,
+// jadi isinya dibuang dan dirender sesuai alamat yang sebenarnya.
+const path = window.location.pathname.replace(/index\.html$/, '').replace(/\/*$/, '/')
+if (container.firstElementChild && container.dataset.path === path) {
   hydrateRoot(
     container,
     <StrictMode>
@@ -14,6 +20,7 @@ if (container.firstElementChild) {
     </StrictMode>,
   )
 } else {
+  container.replaceChildren()
   createRoot(container).render(
     <StrictMode>
       <App />

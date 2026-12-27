@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { plural, t } from '../../i18n'
 import type { SignatureImage } from '../../core/image'
 import { clamp, cornerRect, type SignRect } from '../../core/geometry'
 import { newId } from '../../core/id'
@@ -21,18 +22,18 @@ import { useHistory } from '../useHistory'
 import { btnGhost, btnPrimary, cx } from '../ui'
 import { trackDownload } from '../../site/analytics'
 
-const RESTRICTED = 'PDF ini dibatasi pemiliknya. Lepas batasannya dengan kata sandi pemilik lewat alat Buka Kunci PDF.'
+const RESTRICTED = t('PDF ini dibatasi pemiliknya. Lepas batasannya dengan kata sandi pemilik lewat alat Buka Kunci PDF.', 'The owner has restricted this PDF. Remove the restrictions with the owner password in Unlock PDF.')
 const POINTS_PER_MM = 72 / 25.4
 
 const readError = (error: unknown) => {
   const message = (error as { message?: string } | null)?.message ?? ''
-  if (message === 'password-dibatalkan') return ''
+  if (message === 'password-cancelled') return ''
   const name = (error as { name?: string } | null)?.name ?? ''
   if (name === 'PasswordException' || message === 'PasswordException') {
-    return 'PDF ini dikunci kata sandi. Buka kuncinya dulu, lalu coba lagi.'
+    return t('PDF ini dikunci kata sandi. Buka kuncinya dulu, lalu coba lagi.', 'This PDF is locked with a password. Unlock it first, then try again.')
   }
   if (message === RESTRICTED) return message
-  return 'PDF tidak bisa dibuka. Pastikan berkasnya utuh.'
+  return t('PDF tidak bisa dibuka. Pastikan berkasnya utuh.', 'This PDF could not be opened. Make sure the file is complete.')
 }
 
 type PageSize = { w: number; h: number }
@@ -44,27 +45,27 @@ interface Props {
   mode?: PanelTab
 }
 
-const PLACED = 'Sudah ditempel. Geser untuk memindahkan, tarik titik emas untuk mengubah ukuran.'
+const PLACED = t('Sudah ditempel. Geser untuk memindahkan, tarik titik emas untuk mengubah ukuran.', 'Placed. Drag to move it, pull the gold dots to resize.')
 
-export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props) {
+export default function SignWorkspace({ onImmersiveChange, mode = 'signature' }: Props) {
   const [stored] = useState(loadSignatures)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
   const [bytes, setBytes] = useState<Uint8Array | null>(null)
-  const [fileName, setFileName] = useState('dokumen.pdf')
+  const [fileName, setFileName] = useState(t('dokumen.pdf', 'document.pdf'))
   const [loading, setLoading] = useState(false)
 
   const [signatures, setSignatures] = useState<Signature[]>(stored.signatures)
   const [persistSignatures, setPersistSignatures] = useState(stored.enabled)
   const [savedCopyNeedsReview, setSavedCopyNeedsReview] = useState(stored.needsReview)
   const [selectedSignatureId, setSelectedSignatureId] = useState<string | null>(
-    stored.signatures.findLast(({ kind }) => kind !== 'stempel')?.id ?? null,
+    stored.signatures.findLast(({ kind }) => kind !== 'stamp')?.id ?? null,
   )
   const [selectedStampId, setSelectedStampId] = useState<string | null>(
-    stored.signatures.findLast(({ kind }) => kind === 'stempel')?.id ?? null,
+    stored.signatures.findLast(({ kind }) => kind === 'stamp')?.id ?? null,
   )
   const [tab, setTab] = useState<PanelTab>(mode)
   const [armed, setArmed] = useState<Mark | null>(null)
-  const [markDefaults, setMarkDefaults] = useState<MarkSettings>({ color: 'hitam', bold: false, size: 11 })
+  const [markDefaults, setMarkDefaults] = useState<MarkSettings>({ color: 'black', bold: false, size: 11 })
   const [stampDefaults, setStampDefaults] = useState<StampSettings>({ widthMm: 45, opacity: 0.85 })
   const [applyingInitials, setApplyingInitials] = useState(false)
   const history = useHistory<Placement[]>([])
@@ -110,7 +111,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     const ok = saveSignatures(persistSignatures, signatures)
     if (!ok && persistSignatures) {
       setPersistSignatures(false)
-      setNotice('Penyimpanan browser gagal. Gambar tetap tersedia di tab ini.')
+      setNotice(t('Penyimpanan browser gagal. Gambar tetap tersedia di tab ini.', 'The browser could not save it. The image is still available in this tab.'))
     } else if (persistSignatures) {
       setSavedCopyNeedsReview(false)
     }
@@ -138,7 +139,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     } else {
       setPersistSignatures(false)
       setSavedCopyNeedsReview(true)
-      setNotice('Salinan tersimpan belum bisa dihapus. Coba lagi dari pengaturan browser.')
+      setNotice(t('Salinan tersimpan belum bisa dihapus. Coba lagi dari pengaturan browser.', 'The saved copy could not be deleted. Try again from your browser settings.'))
     }
   }
 
@@ -147,7 +148,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
       new Promise<string | null>((resolve) => {
         passwordResolver.current = resolve
         setPasswordValue('')
-        setPasswordError(retry ? 'Kata sandi salah, coba lagi.' : '')
+        setPasswordError(retry ? t('Kata sandi salah, coba lagi.', 'Wrong password, try again.') : '')
         setPasswordOpen(true)
       }),
     [],
@@ -157,7 +158,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     async (file: File | undefined) => {
       if (!file) return
       if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        setNotice('Berkas itu bukan PDF. Pilih berkas berakhiran .pdf.')
+        setNotice(t('Berkas itu bukan PDF. Pilih berkas berakhiran .pdf.', 'That file is not a PDF. Choose a file that ends in .pdf.'))
         return
       }
       setLoading(true)
@@ -174,13 +175,15 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           const { unlockPdf } = await import('../../core/pdfLock')
           data = new Uint8Array(await unlockPdf(data, password))
           session = await loadPdf(data)
-          setNotice('PDF terbuka. Hasil unduhan tidak lagi berkata sandi; pasang kembali lewat Kunci PDF bila perlu.')
+          setNotice(t('PDF terbuka. Hasil unduhan tidak lagi berkata sandi; pasang kembali lewat Kunci PDF bila perlu.', 'PDF opened. The downloaded result will no longer have a password. Add it again with Lock PDF if you need it.'))
         }
         await destroyRef.current?.()
         destroyRef.current = session.destroy
         pageSizes.current.clear()
         setDoc(session.doc)
         setBytes(data)
+        // Diambil sekarang supaya hasilnya tetap bisa diunduh walau internet putus di tengah jalan.
+        void import('../../core/exportPdf').catch(() => {})
         setFileName(file.name)
         history.reset([])
         setSelectedPlacementId(null)
@@ -265,7 +268,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     setSignatures((prev) => [...prev, signature])
     setSelectedSignatureId(signature.id)
     if (place) void placeSignature(signature)
-    else setNotice('Tanda tangan disimpan. Buka halaman tujuan, lalu tekan “Tempel di halaman”.')
+    else setNotice(t('Tanda tangan disimpan. Buka halaman tujuan, lalu tekan “Tempel di halaman”.', 'Signature saved. Open the page you want, then tap “Place on page”.'))
   }
 
   /** Tinggi penempatan sebagai pecahan halaman; ukuran halamannya selalu sudah pernah dibaca saat menempel. */
@@ -304,7 +307,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
   const placeMarkAt = async (pageIndex: number, x: number, y: number) => {
     const size = await pageSize(pageIndex)
     if (!armed || !size) return
-    const text = armed.kind === 'teks'
+    const text = armed.kind === 'text'
     const w = Math.min(1, ((text ? armed.unit : 1) * markDefaults.size) / size.w)
     const h = (w * size.w) / markAspect(armed) / size.h
     const placement: Placement = {
@@ -321,7 +324,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
 
   const selectedPlacement = placements.find((item) => item.id === selectedPlacementId)
   const selectedMark = selectedPlacement?.mark
-  const selectedStamp = signatures.find((item) => item.id === selectedPlacement?.signatureId && item.kind === 'stempel')
+  const selectedStamp = signatures.find((item) => item.id === selectedPlacement?.signatureId && item.kind === 'stamp')
   const selectedPage = selectedPlacement && pageSizes.current.get(selectedPlacement.pageIndex)
 
   const arm = (mark: Mark | null) => {
@@ -333,8 +336,8 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     setSelectedPlacementId(id)
     const placement = placements.find((item) => item.id === id)
     if (!placement) return
-    if (placement.mark) setTab('teks')
-    else setTab(signatures.find((item) => item.id === placement.signatureId)?.kind === 'stempel' ? 'stempel' : 'ttd')
+    if (placement.mark) setTab('text')
+    else setTab(signatures.find((item) => item.id === placement.signatureId)?.kind === 'stamp' ? 'stamp' : 'signature')
   }
 
   /** Gerakan slider yang beruntun dihitung sebagai satu langkah Urungkan. */
@@ -350,24 +353,24 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
   const restyle = (list: Placement[], mark: Mark, size: number) => list.map((item) => {
     const page = pageSizes.current.get(item.pageIndex)
     if (item.id !== selectedPlacementId || !page) return item
-    const w = Math.min(1, ((mark.kind === 'teks' ? mark.unit : 1) * size) / page.w)
+    const w = Math.min(1, ((mark.kind === 'text' ? mark.unit : 1) * size) / page.w)
     return { ...item, mark, rect: { ...item.rect, w, x: clamp(item.rect.x, 0, 1 - w) } }
   })
 
   const markSettings: MarkSettings = selectedMark && selectedPlacement && selectedPage ? {
-    color: selectedMark.color, bold: selectedMark.kind === 'teks' && selectedMark.bold,
-    size: (selectedPlacement.rect.w * selectedPage.w) / (selectedMark.kind === 'teks' ? selectedMark.unit : 1),
+    color: selectedMark.color, bold: selectedMark.kind === 'text' && selectedMark.bold,
+    size: (selectedPlacement.rect.w * selectedPage.w) / (selectedMark.kind === 'text' ? selectedMark.unit : 1),
   } : markDefaults
 
   const changeMarkSettings = (next: MarkSettings) => {
     setMarkDefaults(next)
-    const apply = (mark: Mark): Mark => mark.kind === 'teks' ? textMark(mark.text, next.color, next.bold) : { ...mark, color: next.color }
+    const apply = (mark: Mark): Mark => mark.kind === 'text' ? textMark(mark.text, next.color, next.bold) : { ...mark, color: next.color }
     if (armed) setArmed(apply(armed))
     if (selectedMark) tweak(`gaya:${selectedPlacementId}`, (prev) => restyle(prev, apply(selectedMark), next.size))
   }
 
   const editText = (text: string) => {
-    if (selectedMark?.kind !== 'teks') return
+    if (selectedMark?.kind !== 'text') return
     history.replace((prev) => restyle(prev, textMark(text, selectedMark.color, selectedMark.bold), markSettings.size))
   }
 
@@ -378,7 +381,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
   const changeStampSettings = (next: StampSettings) => {
     setStampDefaults(next)
     if (!selectedStamp || !selectedPage) return
-    tweak(`stempel:${selectedPlacementId}`, (prev) => prev.map((item) => item.id === selectedPlacementId ? {
+    tweak(`stamp:${selectedPlacementId}`, (prev) => prev.map((item) => item.id === selectedPlacementId ? {
       ...item, opacity: next.opacity,
       rect: { ...item.rect, w: Math.min(1 - item.rect.x, (next.widthMm * POINTS_PER_MM) / selectedPage.w) },
     } : item))
@@ -399,7 +402,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
   }
 
   const addStamp = (image: SignatureImage, place: boolean) => {
-    const stamp: Signature = { id: newId(), ...image, kind: 'stempel' }
+    const stamp: Signature = { id: newId(), ...image, kind: 'stamp' }
     setSignatures((prev) => [...prev, stamp])
     setSelectedStampId(stamp.id)
     if (place) void placeStamp(stamp)
@@ -410,10 +413,10 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     if (!doc || !signature || applyingInitials) return
     setApplyingInitials(true)
     try {
-      const group = `paraf:${signature.id}`
+      const group = `initials:${signature.id}`
       const kept = placements.filter((item) => item.group !== group)
       const signed = new Set(kept.filter((item) => !item.mark && !item.group &&
-        signatures.find(({ id }) => id === item.signatureId)?.kind !== 'stempel').map((item) => item.pageIndex))
+        signatures.find(({ id }) => id === item.signatureId)?.kind !== 'stamp').map((item) => item.pageIndex))
       const added: Placement[] = []
       for (let pageIndex = 0; pageIndex < doc.numPages; pageIndex++) {
         if (skipSigned && signed.has(pageIndex)) continue
@@ -423,7 +426,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
       }
       history.set((prev) => [...prev.filter((item) => item.group !== group), ...added])
       setSelectedPlacementId(added.find((item) => item.pageIndex === activePage)?.id ?? null)
-      setNotice(added.length ? `Paraf ditempel di ${added.length} halaman. Geser satu, yang lain ikut.` : 'Semua halaman sudah ditandatangani, jadi tidak ada paraf yang ditambahkan.')
+      setNotice(added.length ? t(`Paraf ditempel di ${added.length} halaman. Geser satu, yang lain ikut.`, `Initials placed on ${added.length} ${plural(added.length, 'page')}. Move one and the others follow.`) : t('Semua halaman sudah ditandatangani, jadi tidak ada paraf yang ditambahkan.', 'Every page is already signed, so no initials were added.'))
     } finally {
       setApplyingInitials(false)
     }
@@ -459,13 +462,13 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
         signatures,
         fileName.replace(/\.pdf$/i, ''),
       )
-      const signed = placements.some((item) => signatures.some(({ id, kind }) => id === item.signatureId && kind !== 'stempel'))
-      const suffix = signed ? 'ttd' : placements.some((item) => !item.mark) ? 'stempel' : 'terisi'
+      const signed = placements.some((item) => signatures.some(({ id, kind }) => id === item.signatureId && kind !== 'stamp'))
+      const suffix = signed ? t('ttd', 'signed') : placements.some((item) => !item.mark) ? t('stempel', 'stamped') : t('terisi', 'filled')
       downloadBlob(pdfBlob(output), `${fileName.replace(/\.pdf$/i, '')}-${suffix}.pdf`)
-      trackDownload(mode === 'teks' ? 'tulis-di-pdf' : mode === 'stempel' ? 'stempel-pdf' : 'tanda-tangan-pdf')
+      trackDownload(mode === 'text' ? 'write-on-pdf' : mode === 'stamp' ? 'stamp-pdf' : 'sign-pdf')
       setNotice('')
     } catch {
-      setNotice('Gagal membuat PDF. Coba lagi dengan file lain.')
+      setNotice(t('Gagal membuat PDF. Coba lagi dengan file lain.', 'The PDF could not be created. Try again with another file.'))
     } finally {
       setExporting(false)
     }
@@ -607,7 +610,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           onUndo={history.undo}
           onRedo={history.redo}
         />
-      ) : mode === 'ttd' ? (
+      ) : mode === 'signature' ? (
         <Landing onFile={requestFile} loading={loading} />
       ) : (
         <FileDrop onFile={requestFile} loading={loading} />
@@ -616,8 +619,8 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
       {dropActive && (
         <div className="pointer-events-none fixed inset-0 z-40 grid place-items-center bg-ink/30 p-6">
           <div className="rounded-[22px] bg-surface px-6 py-5 text-center shadow-2xl">
-            <p className="font-serif text-lg">Lepas untuk membuka PDF baru</p>
-            <p className="mt-1 text-xs text-muted">Dokumen yang sedang dikerjakan akan ditutup.</p>
+            <p className="font-serif text-lg">{t('Lepas untuk membuka PDF baru', 'Drop to open a new PDF')}</p>
+            <p className="mt-1 text-xs text-muted">{t('Dokumen yang sedang dikerjakan akan ditutup.', 'The document you are working on will be closed.')}</p>
           </div>
         </div>
       )}
@@ -634,9 +637,9 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
 
       <ConfirmDialog
         open={pendingFile !== null}
-        title="Ganti dokumen?"
-        body="Semua yang sudah ditempel di dokumen ini akan hilang. Gambar tanda tangan dan stempel tetap tersedia."
-        confirmLabel="Buka dokumen baru"
+        title={t('Ganti dokumen?', 'Replace this document?')}
+        body={t('Semua yang sudah ditempel di dokumen ini akan hilang. Gambar tanda tangan dan stempel tetap tersedia.', 'Everything you placed on this document will be lost. Your signature and stamp images stay available.')}
+        confirmLabel={t('Buka dokumen baru', 'Open new document')}
         onConfirm={() => {
           const file = pendingFile
           setPendingFile(null)
@@ -647,10 +650,10 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
 
       <Modal open={passwordOpen} onClose={cancelPassword} labelledBy="password-title">
         <h2 id="password-title" className="font-serif text-xl tracking-tight">
-          PDF terkunci
+          {t('PDF terkunci', 'This PDF is locked')}
         </h2>
         <p className="mt-2 text-sm leading-relaxed text-muted">
-          Masukkan kata sandi dokumen untuk membukanya. Kata sandi tidak disimpan.
+          {t('Masukkan kata sandi dokumen untuk membukanya. Kata sandi tidak disimpan.', 'Enter the document password to open it. The password is not saved.')}
         </p>
         <form
           onSubmit={(event) => {
@@ -660,7 +663,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           className="mt-4"
         >
           <label className="block">
-            <span className="mb-1 block text-xs font-medium text-muted">Kata sandi</span>
+            <span className="mb-1 block text-xs font-medium text-muted">{t('Kata sandi', 'Password')}</span>
             <input
               type="password"
               value={passwordValue}
@@ -672,10 +675,10 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           {passwordError && <p className="mt-2 text-xs text-loss">{passwordError}</p>}
           <div className="mt-4 flex gap-2">
             <button type="button" onClick={cancelPassword} className={cx(btnGhost, 'flex-1 ring-1 ring-line')}>
-              Batal
+              {t('Batal', 'Cancel')}
             </button>
             <button type="submit" className={cx(btnPrimary, 'flex-1')}>
-              Buka
+              {t('Buka', 'Open')}
             </button>
           </div>
         </form>

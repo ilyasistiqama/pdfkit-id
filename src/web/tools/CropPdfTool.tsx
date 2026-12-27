@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { pagesText, t } from '../../i18n'
 import { commonMargins, contentMargins, cropPdf, MIN_REMAINING, NO_MARGINS, type Margins } from '../../core/cropPdf'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { renderPdfCanvas } from '../../core/pdfCanvas'
@@ -11,10 +12,10 @@ import { cx } from '../ui'
 
 type Side = keyof Margins
 const SIDES: Record<Side, { label: string; handle: string }> = {
-  top: { label: 'Atas', handle: 'inset-x-0 top-0 h-6 -translate-y-1/2 cursor-ns-resize' },
-  bottom: { label: 'Bawah', handle: 'inset-x-0 bottom-0 h-6 translate-y-1/2 cursor-ns-resize' },
-  left: { label: 'Kiri', handle: 'inset-y-0 left-0 w-6 -translate-x-1/2 cursor-ew-resize' },
-  right: { label: 'Kanan', handle: 'inset-y-0 right-0 w-6 translate-x-1/2 cursor-ew-resize' },
+  top: { label: t('Atas', 'Top'), handle: 'inset-x-0 top-0 h-6 -translate-y-1/2 cursor-ns-resize' },
+  bottom: { label: t('Bawah', 'Bottom'), handle: 'inset-x-0 bottom-0 h-6 translate-y-1/2 cursor-ns-resize' },
+  left: { label: t('Kiri', 'Left'), handle: 'inset-y-0 left-0 w-6 -translate-x-1/2 cursor-ew-resize' },
+  right: { label: t('Kanan', 'Right'), handle: 'inset-y-0 right-0 w-6 translate-x-1/2 cursor-ew-resize' },
 }
 const OPPOSITE: Record<Side, Side> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 
@@ -22,9 +23,9 @@ export default function CropPdfTool() {
   const { selected, opening, error: openError, open, clear } = useToolPdf()
   const [page, setPage] = useState(1)
   const [margins, setMargins] = useState<Margins>(NO_MARGINS)
-  const [scope, setScope] = useState<'semua' | 'ini'>('semua')
+  const [scope, setScope] = useState<'all' | 'current'>('all')
   const [ratio, setRatio] = useState<number | null>(null)
-  const [busy, setBusy] = useState<'cari' | 'simpan' | null>(null)
+  const [busy, setBusy] = useState<'detecting' | 'saving' | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const drag = useRef<Side | null>(null)
@@ -50,13 +51,13 @@ export default function CropPdfTool() {
     if (!selected || job.current) return
     const controller = new AbortController()
     job.current = controller
-    setBusy('cari')
+    setBusy('detecting')
     setError('')
     setMessage('')
     try {
       const { doc } = selected.session
       const found: Margins[] = []
-      const pages = scope === 'ini' ? [page] : Array.from({ length: total }, (_, index) => index + 1)
+      const pages = scope === 'current' ? [page] : Array.from({ length: total }, (_, index) => index + 1)
       for (const number of pages) {
         const { canvas } = await renderPdfCanvas(await doc.getPage(number), 700, controller.signal)
         const image = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height)
@@ -65,16 +66,16 @@ export default function CropPdfTool() {
         canvas.width = 0
         canvas.height = 0
       }
-      if (!found.length) setMessage('Halaman ini kosong, jadi tidak ada margin yang bisa dikenali.')
+      if (!found.length) setMessage(t('Halaman ini kosong, jadi tidak ada margin yang bisa dikenali.', 'This page is empty, so there are no margins to detect.'))
       else {
         const next = commonMargins(found)
         setMargins(next)
         setMessage(Object.values(next).some((value) => value > 0.005)
-          ? scope === 'ini' ? 'Margin halaman ini sudah dikenali.' : 'Potongan disetel ke batas yang aman untuk isi semua halaman.'
-          : 'Isi halaman sudah sampai ke tepi. Tidak ada margin kosong yang bisa dipotong.')
+          ? scope === 'current' ? t('Margin halaman ini sudah dikenali.', 'The margins of this page have been detected.') : t('Potongan disetel ke batas yang aman untuk isi semua halaman.', 'The crop is set to a limit that is safe for the content of every page.')
+          : t('Isi halaman sudah sampai ke tepi. Tidak ada margin kosong yang bisa dipotong.', 'The content already reaches the edges. There are no empty margins to crop.'))
       }
     } catch {
-      if (!controller.signal.aborted) setError('Margin belum bisa dikenali. Atur garisnya secara manual.')
+      if (!controller.signal.aborted) setError(t('Margin belum bisa dikenali. Atur garisnya secara manual.', 'The margins could not be detected. Set the lines by hand.'))
     } finally {
       job.current = null
       setBusy(null)
@@ -83,16 +84,16 @@ export default function CropPdfTool() {
 
   const save = async () => {
     if (!selected || !cropped) return
-    setBusy('simpan')
+    setBusy('saving')
     setError('')
     try {
       if (!await confirmSignedPdfChange(selected.file)) return
-      const targets = scope === 'ini' ? [page - 1] : Array.from({ length: total }, (_, index) => index)
+      const targets = scope === 'current' ? [page - 1] : Array.from({ length: total }, (_, index) => index)
       const output = await cropPdf(selected.bytes, new Map(targets.map((index) => [index, margins])))
-      downloadBlob(pdfBlob(output), `${baseName(selected.file.name)}-dipotong.pdf`)
-      trackDownload('potong-margin-pdf')
+      downloadBlob(pdfBlob(output), `${baseName(selected.file.name)}-${t('dipotong', 'cropped')}.pdf`)
+      trackDownload('crop-pdf')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'PDF belum bisa dipotong.')
+      setError(cause instanceof Error ? cause.message : t('PDF belum bisa dipotong.', 'The PDF could not be cropped.'))
     } finally {
       setBusy(null)
     }
@@ -100,31 +101,31 @@ export default function CropPdfTool() {
 
   return (
     <ToolBody>
-      {!selected && !opening && <DropZone accept="application/pdf,.pdf" label="Pilih PDF" onFiles={(files) => void open(files)} />}
-      {opening && <Status tone="info">Membuka PDF…</Status>}
+      {!selected && !opening && <DropZone accept="application/pdf,.pdf" label={t('Pilih PDF', 'Choose PDF')} onFiles={(files) => void open(files)} />}
+      {opening && <Status tone="info">{t('Membuka PDF…', 'Opening PDF…')}</Status>}
       {selected && (
         <>
-          <PickedFile file={selected.file} detail={`${total} halaman`} disabled={!!busy} onChange={() => { clear(); setPage(1); setMargins(NO_MARGINS); setMessage(''); setError('') }} />
+          <PickedFile file={selected.file} detail={pagesText(total)} disabled={!!busy} onChange={() => { clear(); setPage(1); setMargins(NO_MARGINS); setMessage(''); setError('') }} />
           <SignedPdfNotice source={selected.file} />
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Halaman yang dilihat">
+            <Field label={t('Halaman yang dilihat', 'Page shown')}>
               <select className={inputClass} value={page} onChange={(event) => setPage(Number(event.target.value))}>
-                {Array.from({ length: total }, (_, index) => <option key={index} value={index + 1}>Halaman {index + 1}</option>)}
+                {Array.from({ length: total }, (_, index) => <option key={index} value={index + 1}>{t('Halaman ', 'Page ')}{index + 1}</option>)}
               </select>
             </Field>
             <div>
-              <p className="mb-1 text-xs font-medium text-muted">Terapkan ke</p>
-              <Choice value={scope} options={[['semua', 'Semua halaman'], ['ini', 'Halaman ini']]} onChange={setScope} />
+              <p className="mb-1 text-xs font-medium text-muted">{t('Terapkan ke', 'Apply to')}</p>
+              <Choice value={scope} options={[['all', t('Semua halaman', 'All pages')], ['current', t('Halaman ini', 'This page')]]} onChange={setScope} />
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" disabled={!!busy} onClick={() => void detect()} className="h-10 rounded-xl bg-gold-soft px-4 text-sm font-semibold text-gold disabled:opacity-40">
-              {busy === 'cari' ? 'Mencari margin…' : 'Kenali margin otomatis'}
+              {busy === 'detecting' ? t('Mencari margin…', 'Looking for margins…') : t('Kenali margin otomatis', 'Detect margins automatically')}
             </button>
-            <button type="button" disabled={!cropped} onClick={() => { setMargins(NO_MARGINS); setMessage('') }} className="h-10 rounded-xl px-4 text-sm text-ink-soft ring-1 ring-line disabled:opacity-40">Atur ulang</button>
+            <button type="button" disabled={!cropped} onClick={() => { setMargins(NO_MARGINS); setMessage('') }} className="h-10 rounded-xl px-4 text-sm text-ink-soft ring-1 ring-line disabled:opacity-40">{t('Atur ulang', 'Reset')}</button>
           </div>
           {message && <Status tone="info">{message}</Status>}
-          <div aria-label="Area potong" className="relative mx-auto w-full max-w-xl select-none bg-white ring-1 ring-line"
+          <div aria-label={t('Area potong', 'Crop area')} className="relative mx-auto w-full max-w-xl select-none bg-white ring-1 ring-line"
             style={ratio ? { maxWidth: `min(100%, 36rem, ${ratio * 70}dvh)` } : undefined}
             onPointerMove={move} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}>
             <PdfToolPreview key={page} doc={selected.session.doc} number={page} onRatio={setRatio} />
@@ -151,8 +152,8 @@ export default function CropPdfTool() {
               </Field>
             ))}
           </div>
-          <Status tone="info">Bagian yang dipotong hanya disembunyikan dan masih tersimpan di dalam berkas. Untuk data rahasia, gunakan Sensor PDF.</Status>
-          <ActionButton busy={busy === 'simpan'} busyLabel="Memotong…" disabled={!cropped || busy === 'cari'} onClick={() => void save()}>Potong dan unduh PDF</ActionButton>
+          <Status tone="info">{t('Bagian yang dipotong hanya disembunyikan dan masih tersimpan di dalam berkas. Untuk data rahasia, gunakan Sensor PDF.', 'Cropped parts are only hidden and still stored in the file. For private information, use Redact PDF.')}</Status>
+          <ActionButton busy={busy === 'saving'} busyLabel={t('Memotong…', 'Cropping…')} disabled={!cropped || busy === 'detecting'} onClick={() => void save()}>{t('Potong dan unduh PDF', 'Crop and download PDF')}</ActionButton>
         </>
       )}
       {(error || openError) && <Status tone="error">{error || openError}</Status>}

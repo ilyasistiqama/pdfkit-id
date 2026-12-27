@@ -6,9 +6,9 @@ export type Rule = { x0: number; x1: number; y0: number; y1: number }
 export type WordRow = { runs: WordRun[]; x: number; right: number; y: number; size: number }
 
 export type WordTextBlock = {
-  kind: 'paragraf'
+  kind: 'paragraph'
   rows: WordRow[]
-  align: 'kiri' | 'tengah' | 'kanan' | 'rata'
+  align: 'left' | 'center' | 'right' | 'justify'
   /** jarak antarbaris dalam paragraf */
   pitch: number
   top: number
@@ -19,7 +19,7 @@ export type WordTextBlock = {
 }
 export type WordCell = { rows: WordRow[]; span: number }
 export type WordTableBlock = {
-  kind: 'tabel'
+  kind: 'table'
   columns: number[]
   rows: { cells: WordCell[]; height: number }[]
   bordered: boolean
@@ -153,7 +153,7 @@ export function ruledTables(rules: Rule[], runs: WordRun[]): { tables: WordTable
     })
     group.forEach((rule) => usedRules.add(rule))
     tables.push({
-      kind: 'tabel', bordered: true, rows, x: xs[0], top: ys[0], bottom: ys[ys.length - 1],
+      kind: 'table', bordered: true, rows, x: xs[0], top: ys[0], bottom: ys[ys.length - 1],
       columns: xs.slice(1).map((x, index) => x - xs[index]),
     })
   }
@@ -172,7 +172,7 @@ function alignedTable(rows: WordRow[], right: number): WordTableBlock | null {
   if (starts.some((_, index) => split.filter((cells) => cells.some((cell) => column(cell) === index)).length < 2)) return null
   const edges = [...starts, Math.max(right, ...rows.map((row) => row.right))]
   return {
-    kind: 'tabel', bordered: false, x: starts[0], top: rows[0].y - rows[0].size, bottom: rows[rows.length - 1].y + rows[rows.length - 1].size * 0.25,
+    kind: 'table', bordered: false, x: starts[0], top: rows[0].y - rows[0].size, bottom: rows[rows.length - 1].y + rows[rows.length - 1].size * 0.25,
     columns: starts.map((start, index) => edges[index + 1] - start),
     rows: split.map((cells, index) => ({
       height: index + 1 < rows.length ? rows[index + 1].y - rows[index].y : rows[index].size * 1.3,
@@ -189,19 +189,19 @@ function paragraphs(rows: WordRow[], left: number, right: number): WordTextBlock
   const alignOf = (row: WordRow): WordTextBlock['align'] => {
     const before = row.x - left
     const after = right - row.right
-    if (before > width * 0.06 && Math.abs(before - after) < width * 0.03) return 'tengah'
-    if (before > width * 0.4 && after < width * 0.015) return 'kanan'
-    return 'kiri'
+    if (before > width * 0.06 && Math.abs(before - after) < width * 0.03) return 'center'
+    if (before > width * 0.4 && after < width * 0.015) return 'right'
+    return 'left'
   }
   for (const row of rows) {
     const block = blocks.at(-1)
     const previous = block?.rows.at(-1)
     const cells = splitCells(row)
-    const align = cells.length > 1 ? 'kiri' : alignOf(row)
+    const align = cells.length > 1 ? 'left' : alignOf(row)
     const pitch = previous ? row.y - previous.y : 0
     const text = rowText(row)
     const word = (row.right - row.x) * (text.split(/\s/)[0].length / Math.max(1, text.length))
-    const continues = block && previous && align === 'kiri' && block.align === 'kiri' && !block.tabs.length && cells.length === 1 &&
+    const continues = block && previous && align === 'left' && block.align === 'left' && !block.tabs.length && cells.length === 1 &&
       Math.abs(row.size - previous.size) < previous.size * 0.08 && pitch > 0 && pitch < row.size * 2.1 &&
       (block.rows.length < 2 || Math.abs(pitch - block.pitch) < row.size * 0.25) &&
       !LIST_START.test(text) &&
@@ -214,12 +214,12 @@ function paragraphs(rows: WordRow[], left: number, right: number): WordTextBlock
       block.bottom = row.y + row.size * 0.25
       continue
     }
-    blocks.push({ kind: 'paragraf', rows: [row], align, pitch: row.size * 1.2, top: row.y - row.size, bottom: row.y + row.size * 0.25, tabs: cells.slice(1).map(({ x }) => x) })
+    blocks.push({ kind: 'paragraph', rows: [row], align, pitch: row.size * 1.2, top: row.y - row.size, bottom: row.y + row.size * 0.25, tabs: cells.slice(1).map(({ x }) => x) })
   }
   for (const block of blocks) {
-    if (block.align !== 'kiri' || block.rows.length < 3) continue
+    if (block.align !== 'left' || block.rows.length < 3) continue
     const ends = block.rows.slice(0, -1).map((row) => row.right)
-    if (Math.max(...ends) - Math.min(...ends) < block.rows[0].size * 0.3) block.align = 'rata'
+    if (Math.max(...ends) - Math.min(...ends) < block.rows[0].size * 0.3) block.align = 'justify'
   }
   return blocks
 }
@@ -288,7 +288,7 @@ export function wordSegments(runs: WordRun[], rules: Rule[], pageWidth: number):
   // Garis lepas (mis. di bawah kop surat) menempel pada paragraf tepat di atasnya.
   for (const rule of rules) {
     if (usedRules.has(rule) || rule.y1 - rule.y0 > 5 || rule.x1 - rule.x0 < (right - left) * 0.6) continue
-    const above = blocks.filter((block): block is WordTextBlock => block.kind === 'paragraf' && block.rows[block.rows.length - 1].y < rule.y1)
+    const above = blocks.filter((block): block is WordTextBlock => block.kind === 'paragraph' && block.rows[block.rows.length - 1].y < rule.y1)
       .sort((a, b) => b.bottom - a.bottom)[0]
     if (above && rule.y0 - above.bottom < 40) above.ruleBelow = true
   }

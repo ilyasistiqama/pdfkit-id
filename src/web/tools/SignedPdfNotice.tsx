@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
+import { t } from '../../i18n'
 import { Status } from './ToolUi'
 
 type PdfSource = File | Uint8Array
 type Source = PdfSource | PdfSource[]
 const checks = new WeakMap<PdfSource, Promise<boolean>>()
-const warning = 'Tanda tangan digital terdeteksi. Mengedit atau mengekspor ulang PDF dapat membatalkannya pada salinan hasil. Simpan PDF asli.'
+const warning = t('Tanda tangan digital terdeteksi. Mengedit atau mengekspor ulang PDF dapat membatalkannya pada salinan hasil. Simpan PDF asli.', 'A digital signature was found. Editing or exporting this PDF again can invalidate it in the new copy. Keep the original PDF.')
 
 function check(source: PdfSource) {
   const cached = checks.get(source)
@@ -28,7 +29,9 @@ async function containsSignedPdf(source: Source, signal?: AbortSignal) {
 
 export async function confirmSignedPdfChange(source: Source, signal?: AbortSignal) {
   const detected = await containsSignedPdf(source, signal)
-  return !signal?.aborted && (!detected || window.confirm(`${warning}\n\nLanjutkan dengan salinan?`))
+  return !signal?.aborted && (!detected || window.confirm(t(`${warning}\n\nLanjutkan dengan salinan?`, `${warning}
+
+Continue with a copy?`)))
 }
 
 export function SignedPdfNotice({ source }: { source: Source | null }) {

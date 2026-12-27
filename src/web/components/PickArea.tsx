@@ -1,5 +1,6 @@
 import { useState, type DragEvent, type ReactNode } from 'react'
 import { FileUp, Loader2, ShieldCheck } from 'lucide-react'
+import { t } from '../../i18n'
 import { cx } from '../ui'
 
 /** Isi area pilih berkas. Bentuknya tombol sungguhan supaya jelas harus ditekan. */
@@ -13,7 +14,7 @@ export function PickContent({ label, hint, loading, compact }: { label: string; 
         <Icon className={cx('size-5 shrink-0', loading && 'animate-spin')} strokeWidth={1.9} />
         {label}
       </span>
-      <span className="text-sm text-muted pointer-coarse:hidden">atau seret ke kotak ini</span>
+      <span className="text-sm text-muted pointer-coarse:hidden">{t('atau seret ke kotak ini', 'or drop it in this box')}</span>
       {hint && <span className="text-sm leading-relaxed text-muted">{hint}</span>}
     </>
   )
@@ -23,7 +24,7 @@ export function PrivacyLine({ className }: { className?: string }) {
   return (
     <p className={cx('flex items-start gap-2 text-sm leading-relaxed text-muted', className)}>
       <ShieldCheck className="mt-0.5 size-4.5 shrink-0 text-ok" strokeWidth={1.8} aria-hidden />
-      Diproses di perangkat Anda, tidak dikirim ke server.
+      {t('Diproses di perangkat Anda, tidak dikirim ke server.', 'Processed on your device, not sent to a server.')}
     </p>
   )
 }

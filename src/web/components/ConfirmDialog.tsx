@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { Modal } from './Modal'
 import { btnGhost, btnPrimary, cx } from '../ui'
 
@@ -16,8 +17,8 @@ export function ConfirmDialog({
   open,
   title,
   body,
-  confirmLabel = 'Ya, lanjutkan',
-  cancelLabel = 'Batal',
+  confirmLabel = t('Ya, lanjutkan', 'Yes, continue'),
+  cancelLabel = t('Batal', 'Cancel'),
   danger,
   onConfirm,
   onCancel,

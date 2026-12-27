@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { detectPaper, enhanceScan, straighten, type Quad, type ScanFilter } from './docScan'
 import { normalizePhotoFile, withPhotoImage } from './photoInput'
 
@@ -6,7 +7,7 @@ export const FULL_PHOTO: Quad = [{ x: 0, y: 0 }, { x: 1, y: 0 }, { x: 1, y: 1 },
 
 const jpeg = async (canvas: HTMLCanvasElement, quality: number) => {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
-  if (!blob) throw new Error('Foto belum bisa disimpan. Tutup beberapa tab lalu coba lagi.')
+  if (!blob) throw new Error(t('Foto belum bisa disimpan. Tutup beberapa tab lalu coba lagi.', 'The photo could not be saved. Close a few tabs and try again.'))
   return blob
 }
 
@@ -16,7 +17,7 @@ function draw(source: CanvasImageSource, width: number, height: number, edge: nu
   canvas.width = Math.max(1, Math.round(width * scale))
   canvas.height = Math.max(1, Math.round(height * scale))
   const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) throw new Error('Browser tidak bisa memproses foto ini.')
+  if (!context) throw new Error(t('Browser tidak bisa memproses foto ini.', 'The browser could not process this photo.'))
   context.fillStyle = '#fff'
   context.fillRect(0, 0, canvas.width, canvas.height)
   context.imageSmoothingQuality = 'high'

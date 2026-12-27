@@ -1,4 +1,5 @@
 import createModule from '@neslinesli93/qpdf-wasm'
+import { engineError } from './online'
 import wasmUrl from '@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url'
 
 type QpdfModule = {
@@ -7,8 +8,8 @@ type QpdfModule = {
 }
 type Factory = (options: Record<string, unknown>) => Promise<QpdfModule>
 
-export const INPUT = '/masuk.pdf'
-export const OUTPUT = '/keluar.pdf'
+export const INPUT = '/input.pdf'
+export const OUTPUT = '/output.pdf'
 
 /**
  * Jalankan qpdf (WebAssembly) sekali di memori browser. Modul selalu dibuat
@@ -16,7 +17,7 @@ export const OUTPUT = '/keluar.pdf'
  * Hasil `null` berarti berkas gagal dibuka atau diproses.
  */
 export async function runQpdf(bytes: Uint8Array, args: string[]): Promise<Uint8Array | null> {
-  const qpdf = await (createModule as unknown as Factory)({ locateFile: () => wasmUrl, noInitialRun: true })
+  const qpdf = await (createModule as unknown as Factory)({ locateFile: () => wasmUrl, noInitialRun: true }).catch(() => { throw engineError() })
   qpdf.FS.writeFile(INPUT, bytes)
   const code = qpdf.callMain(args)
   // Kode 3 berarti selesai dengan peringatan; hasilnya tetap bisa dipakai.

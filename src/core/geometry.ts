@@ -1,3 +1,5 @@
+import { t } from '../i18n'
+
 /**
  * Semua posisi tanda tangan disimpan sebagai pecahan (0..1) dari ukuran halaman
  * yang *terlihat*. Dengan begitu posisi tetap benar saat zoom berubah, dan bisa
@@ -128,8 +130,8 @@ export function toPageBox(
 }
 
 export const cornerNames = {
-  'kiri-bawah': 'Kiri bawah', 'kanan-bawah': 'Kanan bawah', tengah: 'Tengah bawah',
-  'kiri-atas': 'Kiri atas', 'kanan-atas': 'Kanan atas',
+  'bottom-left': t('Kiri bawah', 'Bottom left'), 'bottom-right': t('Kanan bawah', 'Bottom right'), 'bottom-center': t('Tengah bawah', 'Bottom center'),
+  'top-left': t('Kiri atas', 'Top left'), 'top-right': t('Kanan atas', 'Top right'),
 }
 export type Corner = keyof typeof cornerNames
 
@@ -137,8 +139,8 @@ export type Corner = keyof typeof cornerNames
 export function cornerRect(corner: Corner, wanted: number, aspect: number, visW: number, visH: number): SignRect {
   const width = Math.min(wanted, (0.83 * visH * aspect) / visW)
   const height = (width * visW) / aspect / visH
-  const x = corner.startsWith('kiri') ? 0.06 : corner.startsWith('kanan') ? 0.94 - width : (1 - width) / 2
-  return { x, y: corner.endsWith('atas') ? 0.07 : 0.9 - height, w: width, tilt: 0 }
+  const x = corner.endsWith('left') ? 0.06 : corner.endsWith('right') ? 0.94 - width : (1 - width) / 2
+  return { x, y: corner.startsWith('top') ? 0.07 : 0.9 - height, w: width, tilt: 0 }
 }
 
 const MARGIN = 0.06

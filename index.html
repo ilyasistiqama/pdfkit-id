@@ -13,6 +13,14 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#f5f2ec" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#11100e" media="(prefers-color-scheme: dark)" />
+    <script>
+      // Dijalankan sebelum halaman digambar supaya tema dan bahasa tidak berkedip.
+      try {
+        var theme = localStorage.getItem('ttd-pdf:theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+        if (location.pathname === '%BASE_URL%' && localStorage.getItem('ttd-pdf:lang') === 'en') location.replace('%BASE_URL%en/')
+      } catch (error) {}
+    </script>
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="UrusPDF" />
@@ -24,6 +32,12 @@
     -->
   </head>
   <body>
+    <noscript>
+      <p style="padding: 1.25rem; text-align: center">
+        UrusPDF memerlukan JavaScript. Aktifkan JavaScript di browser, lalu muat ulang halaman ini.<br />
+        UrusPDF needs JavaScript. Turn it on in your browser, then reload this page.
+      </p>
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

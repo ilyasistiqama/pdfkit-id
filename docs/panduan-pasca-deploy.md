@@ -91,7 +91,7 @@ di komputer dan satu kali di HP sebelum membagikan situs secara luas.
 Contoh URL untuk tes refresh langsung:
 
 ```text
-https://ilyasistiqama.github.io/pdfkit-id/alat/gabung-pdf/
+https://ilyasistiqama.github.io/pdfkit-id/tools/merge-pdf/
 https://ilyasistiqama.github.io/pdfkit-id/faq/
 ```
 

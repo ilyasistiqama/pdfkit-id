@@ -5,10 +5,11 @@ import {
   type PDFDocumentProxy,
 } from 'pdfjs-dist'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
+import { t } from '../i18n'
 
 GlobalWorkerOptions.workerSrc = workerUrl
 
-export const PASSWORD_CANCELLED = 'password-dibatalkan'
+export const PASSWORD_CANCELLED = 'password-cancelled'
 
 export type PdfSession = {
   doc: PDFDocumentProxy
@@ -40,7 +41,7 @@ export async function loadPdf(
   }
 }
 
-export const LOCKED_MESSAGE = 'PDF ini dikunci kata sandi. Buka dulu lewat alat Buka Kunci PDF, lalu pilih salinannya di sini.'
+export const LOCKED_MESSAGE = t('PDF ini dikunci kata sandi. Buka dulu lewat alat Buka Kunci PDF, lalu pilih salinannya di sini.', 'This PDF is locked with a password. Open it with Unlock PDF first, then choose the unlocked copy here.')
 
 export const isPasswordError = (error: unknown) =>
   (error as { name?: string } | null)?.name === 'PasswordException'

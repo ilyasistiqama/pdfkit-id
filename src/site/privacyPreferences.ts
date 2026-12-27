@@ -1,6 +1,6 @@
 const key = 'ttd-pdf:privacy-preferences:v2'
-export const OPEN_PRIVACY_SETTINGS = 'ttd:open-cookie-settings'
-const changedEvent = 'ttd:consent'
+export const OPEN_PRIVACY_SETTINGS = 'app:open-privacy-settings'
+const changedEvent = 'app:consent'
 
 export type Consent = { analytics: boolean; ads: boolean }
 export const noConsent: Consent = { analytics: false, ads: false }

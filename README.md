@@ -164,7 +164,7 @@ npm test                            # unit tests
 npm run test:dev                     # dev routes and Vite bootstrap modules
 npm run build && npm run test:e2e        # signing flow in headless Chrome
 npm run build && node scripts/e2e-tools.mjs   # every PDF tool in headless Chrome
-npm run build && npm run test:fitur      # marks, stamps, lock, Word/text export, and scanning
+npm run build && npm run test:features    # marks, stamps, lock, Word/text export, and scanning
 npm run test:ocr                     # OCR accuracy on degraded photos (fails below 99%)
 ```
 
@@ -235,7 +235,7 @@ scripts/
   prerender.mjs     writes per-route HTML, sitemap, robots, 404, ads.txt
   e2e.mjs           signing flow e2e
   e2e-tools.mjs     every tool e2e
-  e2e-fitur.mjs     text, stamps, lock, share, Word/text, and scan e2e
+  e2e-features.mjs  text, stamps, lock, share, Word/text, and scan e2e
   ocr-bench.mjs     OCR accuracy benchmark on degraded photos
 docs/
   rencana-monetisasi-iklan.md   monetisation plan

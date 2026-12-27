@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { plural, t } from '../../i18n'
 import { fillFormPdf, readFormFields, type FormField, type FormValue } from '../../core/pdfOps'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { Link } from '../../router'
@@ -26,7 +27,7 @@ export function FillFormTool() {
       setFields(list)
       setValues(Object.fromEntries(list.map((field) => [field.name, field.kind === 'checkbox' ? field.checked : field.value ?? ''])))
     } catch {
-      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
+      setError(t('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.', 'This PDF could not be read. If it is locked, remove the password with Unlock PDF first.'))
     } finally {
       setLoading(false)
     }
@@ -50,11 +51,11 @@ export function FillFormTool() {
         const { flattenPdf } = await import('../../core/flattenPdf')
         output = await flattenPdf(output)
       }
-      downloadBlob(pdfBlob(output), `${file.name.replace(/\.pdf$/i, '')}-terisi.pdf`)
-      trackDownload('isi-formulir-pdf')
-      setDone('PDF terisi sudah diunduh. Buka hasilnya untuk memeriksa isian.')
+      downloadBlob(pdfBlob(output), `${file.name.replace(/\.pdf$/i, '')}-${t('terisi', 'filled')}.pdf`)
+      trackDownload('fill-pdf-form')
+      setDone(t('PDF terisi sudah diunduh. Buka hasilnya untuk memeriksa isian.', 'Your filled-in PDF is downloaded. Open it to check your answers.'))
     } catch (error) {
-      setError(error instanceof Error && error.cause ? error.message : 'Gagal menyimpan isian. Coba lagi dengan berkas lain.')
+      setError(error instanceof Error && error.cause ? error.message : t('Gagal menyimpan isian. Coba lagi dengan berkas lain.', 'Your answers could not be saved. Try again with another file.'))
     } finally {
       setBusy(false)
     }
@@ -66,24 +67,23 @@ export function FillFormTool() {
   return (
     <ToolBody>
       {!file ? (
-        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label="Pilih PDF berformulir" />
+        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label={t('Pilih PDF berformulir', 'Choose a PDF form')} />
       ) : loading ? (
-        <Status tone="info">Membaca kolom formulir…</Status>
+        <Status tone="info">{t('Membaca kolom formulir…', 'Reading form fields…')}</Status>
       ) : fields.length === 0 ? (
         <>
           <Status tone="info">
-            Berkas ini tidak punya kolom isian, biasanya karena hasil scan. Tulis langsung di atas halamannya
-            lewat <Link to="/alat/tulis-di-pdf" className="font-medium text-gold underline">Tulis di PDF</Link>.
+            {t('Berkas ini tidak punya kolom isian, biasanya karena hasil scan. Tulis langsung di atas halamannya lewat ', 'This file has no form fields, usually because it is a scan. Write straight on its pages with ')}<Link to="/tools/write-on-pdf" className="font-medium text-gold underline">{t('Tulis di PDF', 'Write on PDF')}</Link>.
           </Status>
           <button type="button" onClick={clear} className="min-h-10 text-sm font-medium text-gold hover:underline">
-            Ganti berkas
+            {t('Ganti berkas', 'Change file')}
           </button>
         </>
       ) : (
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-xs text-muted">{fields.length} kolom terdeteksi</p>
+            <p className="text-xs text-muted">{fields.length}{t(' kolom terdeteksi', ` ${plural(fields.length, 'field')} found`)}</p>
           </div>
 
           <SignedPdfNotice source={file} />
@@ -147,7 +147,7 @@ export function FillFormTool() {
                     onChange={(event) => setField(field.name, event.target.value)}
                     className={inputClass}
                   >
-                    <option value="">— pilih —</option>
+                    <option value="">{t('— pilih —', '— choose —')}</option>
                     {field.options.map((option) => (
                       <option key={option} value={option}>
                         {option}
@@ -164,14 +164,14 @@ export function FillFormTool() {
 
           <label className="flex items-center gap-2.5 text-sm text-ink-soft">
             <input type="checkbox" checked={flatten} onChange={(event) => setFlatten(event.target.checked)} className="size-4 accent-[var(--gold)]" />
-            Ratakan isian supaya tidak bisa diubah lagi
+            {t('Ratakan isian supaya tidak bisa diubah lagi', 'Flatten the answers so they can no longer be changed')}
           </label>
 
-          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menyimpan…">
-            Simpan dan unduh PDF terisi
+          <ActionButton busy={busy} onClick={() => void run()} busyLabel={t('Menyimpan…', 'Saving…')}>
+            {t('Simpan dan unduh PDF terisi', 'Save and download filled-in PDF')}
           </ActionButton>
           <button type="button" onClick={clear} className="min-h-10 text-sm font-medium text-gold hover:underline">
-            Ganti berkas
+            {t('Ganti berkas', 'Change file')}
           </button>
         </>
       )}

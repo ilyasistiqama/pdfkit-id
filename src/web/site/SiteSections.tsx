@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronRight, Search, X } from 'lucide-react'
+import { plural, t } from '../../i18n'
 import { Link } from '../../router'
 import { ARTICLES, ARTICLES_INDEX, searchTools, TOOL_GROUPS, TOOLS, type ToolGroup, type ToolMeta } from '../../site/routes'
 import { AdSlot } from './AdSlot'
@@ -7,7 +8,7 @@ import { FAQ_ITEMS_EXPORT } from './InfoPages'
 import { InstallCard } from './InstallCard'
 import { ToolIcon } from './ToolIcon'
 
-const HOME_QUESTIONS = ['Saat saya memilih PDF', 'Apakah tanda tangan ini sah', 'Apakah saya perlu akun']
+const HOME_QUESTIONS = [t('Saat saya memilih PDF', 'When I choose a PDF'), t('Apakah tanda tangan ini sah', 'Is this signature legally'), t('Apakah saya perlu akun', 'Do I need an account')]
 
 function MoreLink({ to, children }: { to: string; children: string }) {
   return (
@@ -23,8 +24,8 @@ export function HomeExtras() {
     <>
       <InstallCard />
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 pt-16 lg:grid-cols-2 lg:gap-16">
-        <section aria-labelledby="sering-ditanya">
-          <h2 id="sering-ditanya" className="font-serif text-2xl tracking-tight">Yang sering ditanyakan</h2>
+        <section aria-labelledby="common-questions">
+          <h2 id="common-questions" className="font-serif text-2xl tracking-tight">{t('Yang sering ditanyakan', 'Common questions')}</h2>
           <dl className="mt-4 divide-y divide-line border-y border-line">
             {FAQ_ITEMS_EXPORT.filter(({ q }) => HOME_QUESTIONS.some((start) => q.startsWith(start))).map(({ q, a }) => (
               <div key={q} className="py-4">
@@ -33,22 +34,22 @@ export function HomeExtras() {
               </div>
             ))}
           </dl>
-          <MoreLink to="/faq">Buka halaman Bantuan</MoreLink>
+          <MoreLink to="/faq">{t('Buka halaman Bantuan', 'Open the Help page')}</MoreLink>
         </section>
 
-        <section aria-labelledby="panduan-singkat">
-          <h2 id="panduan-singkat" className="font-serif text-2xl tracking-tight">Panduan singkat</h2>
+        <section aria-labelledby="short-guides">
+          <h2 id="short-guides" className="font-serif text-2xl tracking-tight">{t('Panduan singkat', 'Short guides')}</h2>
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {ARTICLES.slice(0, 5).map((article) => (
               <li key={article.slug}>
-                <Link to={`/artikel/${article.slug}`} className="group flex min-h-14 items-center gap-3 py-3.5 font-medium hover:text-gold">
+                <Link to={`/guides/${article.slug}`} className="group flex min-h-14 items-center gap-3 py-3.5 font-medium hover:text-gold">
                   {article.title}
                   <ChevronRight className="ml-auto size-4.5 shrink-0 text-muted" aria-hidden />
                 </Link>
               </li>
             ))}
           </ul>
-          <MoreLink to="/artikel">Lihat semua panduan</MoreLink>
+          <MoreLink to="/guides">{t('Lihat semua panduan', 'See all guides')}</MoreLink>
         </section>
       </div>
     </>
@@ -57,7 +58,7 @@ export function HomeExtras() {
 
 function ToolCard({ tool }: { tool: ToolMeta }) {
   return (
-    <Link to={`/alat/${tool.slug}`} className="group flex h-full gap-3.5 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-gold/60">
+    <Link to={`/tools/${tool.slug}`} className="group flex h-full gap-3.5 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-gold/60">
       <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold"><ToolIcon name={tool.icon} /></span>
       <span className="min-w-0">
         <span className="block font-medium group-hover:text-gold">{tool.name}</span>
@@ -74,18 +75,18 @@ export function ToolsIndex() {
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pt-8 pb-4 sm:pt-12">
-      <h1 className="font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">Mau urus PDF apa?</h1>
+      <h1 className="font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">{t('Mau urus PDF apa?', 'What do you need to do with a PDF?')}</h1>
       <p className="mt-2 max-w-2xl leading-relaxed text-ink-soft">
-        Ada {TOOLS.length} alat, semuanya gratis. Dokumen diproses di perangkat Anda, tidak dikirim ke server.
+        {t('Ada ', 'There are ')}{TOOLS.length}{t(' alat, semuanya gratis. Dokumen diproses di perangkat Anda, tidak dikirim ke server.', ' tools, all free. Documents are processed on your device, not sent to a server.')}
       </p>
 
       <div className="relative mt-5 max-w-2xl">
         <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" aria-hidden />
-        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Cari alat"
-          placeholder="Cari, misalnya: kecilkan" autoComplete="off"
+        <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t('Cari alat', 'Search tools')}
+          placeholder={t('Cari, misalnya: kecilkan', 'Search, for example: shrink')} autoComplete="off"
           className="h-14 w-full appearance-none rounded-2xl bg-surface pr-12 pl-12 text-base outline-none ring-1 ring-line placeholder:text-muted focus:ring-2 focus:ring-gold/60 [&::-webkit-search-cancel-button]:hidden" />
         {searching && (
-          <button type="button" onClick={() => setQuery('')} aria-label="Hapus pencarian"
+          <button type="button" onClick={() => setQuery('')} aria-label={t('Hapus pencarian', 'Clear search')}
             className="absolute top-1/2 right-2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-sunken">
             <X className="size-5" />
           </button>
@@ -96,14 +97,14 @@ export function ToolsIndex() {
         <section aria-live="polite" className="mt-6">
           {found.length ? (
             <>
-              <h2 className="text-sm text-muted">{found.length} alat cocok</h2>
+              <h2 className="text-sm text-muted">{found.length}{t(' alat cocok', ` ${plural(found.length, 'tool matches', 'tools match')}`)}</h2>
               <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {found.map((tool) => <li key={tool.slug}><ToolCard tool={tool} /></li>)}
               </ul>
             </>
           ) : (
             <p className="rounded-2xl bg-sunken p-5 leading-relaxed">
-              Tidak ada alat yang cocok dengan “{query.trim()}”. Coba kata lain seperti gabung, foto, atau word.
+              {t('Tidak ada alat yang cocok dengan “', 'No tool matches “')}{query.trim()}{t('”. Coba kata lain seperti gabung, foto, atau word.', '”. Try another word, such as merge, photo, or word.')}
             </p>
           )}
         </section>
@@ -132,10 +133,10 @@ export function ArticlesIndex() {
       <ul className="mt-6 divide-y divide-line border-y border-line">
         {ARTICLES.map((article) => (
           <li key={article.slug}>
-            <Link to={`/artikel/${article.slug}`} className="group block py-5">
+            <Link to={`/guides/${article.slug}`} className="group block py-5">
               <h2 className="font-serif text-xl leading-snug tracking-tight group-hover:text-gold">{article.title}</h2>
               <p className="mt-1.5 leading-relaxed text-ink-soft">{article.description}</p>
-              <p className="mt-1.5 text-sm text-muted">{article.readingMinutes} menit baca</p>
+              <p className="mt-1.5 text-sm text-muted">{article.readingMinutes}{t(' menit baca', ' min read')}</p>
             </Link>
           </li>
         ))}

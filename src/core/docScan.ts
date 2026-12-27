@@ -252,7 +252,7 @@ export function unitToQuad([a, b, c, d]: Quad) {
   }
 }
 
-export type ScanFilter = 'bersih' | 'asli' | 'hitam-putih'
+export type ScanFilter = 'clean' | 'original' | 'black-white'
 
 /** Luruskan kertas. `quad` memakai pecahan 0..1. */
 export function straighten(source: Pixels, quad: Quad, maxEdge = 2200): Pixels {
@@ -291,7 +291,7 @@ export function straighten(source: Pixels, quad: Quad, maxEdge = 2200): Pixels {
 
 /** Ratakan bayangan dengan membagi tiap piksel dengan terang kertas di sekitarnya. */
 export function enhanceScan({ data, width, height }: Pixels, filter: ScanFilter) {
-  if (filter === 'asli') return
+  if (filter === 'original') return
   const cell = Math.max(8, Math.round(Math.max(width, height) / 48))
   const columns = Math.ceil(width / cell)
   const rows = Math.ceil(height / cell)
@@ -327,7 +327,7 @@ export function enhanceScan({ data, width, height }: Pixels, filter: ScanFilter)
         (light[below * columns + column] * (1 - fx) + light[below * columns + beside] * fx) * fy
       const at = (y * width + x) * 4
       const gain = 255 / Math.max(40, white)
-      if (filter === 'hitam-putih') {
+      if (filter === 'black-white') {
         const value = (0.299 * data[at] + 0.587 * data[at + 1] + 0.114 * data[at + 2]) * gain
         data[at] = data[at + 1] = data[at + 2] = value < 178 ? 0 : 255
         continue

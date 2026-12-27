@@ -1,8 +1,9 @@
+import { t } from '../i18n'
 import type { SignatureImage } from './image'
 import { markColors } from './marks'
 import type { MarkColor } from './types'
 
-export const stampPresets = ['LUNAS', 'DISETUJUI', 'DITERIMA', 'SALINAN', 'DRAF', 'DITOLAK']
+export const stampPresets = [t('LUNAS', 'PAID'), t('DISETUJUI', 'APPROVED'), t('DITERIMA', 'RECEIVED'), t('SALINAN', 'COPY'), t('DRAF', 'DRAFT'), t('DITOLAK', 'REJECTED')]
 
 export type StampText = { title: string; note: string; color: MarkColor }
 
@@ -10,7 +11,7 @@ export type StampText = { title: string; note: string; color: MarkColor }
 export function makeTextStamp({ title, note, color }: StampText): SignatureImage {
   const canvas = document.createElement('canvas')
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('Canvas tidak didukung browser ini.')
+  if (!context) throw new Error(t('Canvas tidak didukung browser ini.', 'This browser does not support canvas.'))
   const heading = title.trim().toUpperCase()
   const small = note.trim()
   const fontFor = (size: number, weight: number) => `${weight} ${size}px "Inter Variable", Arial, sans-serif`

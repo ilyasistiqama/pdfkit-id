@@ -1,7 +1,12 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { RouterProvider, usePath } from './router'
 import { ARTICLES_INDEX, matchRoute, HOME_SEO, STATIC_PAGES, TOOLS, TOOLS_INDEX, toolTitle, type Match, type ToolSlug } from './site/routes'
-import { CONTACT_EMAIL, SITE_NAME } from './site/site'
+import { SITE_NAME } from './site/site'
+import { useOnline } from './core/online'
+import { LOCALE, t } from './i18n'
+import { ErrorBoundary } from './web/site/ErrorBoundary'
+import { OfflineNotice } from './web/site/OfflineNotice'
+import { ProblemPage } from './web/site/ProblemPage'
 import { useSeo } from './site/useSeo'
 import { SiteHeader } from './web/site/SiteHeader'
 import { SiteFooter } from './web/site/SiteFooter'
@@ -14,7 +19,6 @@ import { AboutPage, FaqPage, PrivacyPage, TermsPage, FAQ_ITEMS_EXPORT } from './
 import { ArticlePage } from './web/site/ArticlePage'
 import { ResultBar } from './web/components/ResultBar'
 import type { PanelTab } from './web/components/Workspace'
-import { Link } from './router'
 
 const MergeTool = lazy(() =>
   import('./web/tools/BasicTools').then((module) => ({ default: module.MergeTool })),
@@ -59,33 +63,33 @@ const PdfToTextTool = lazy(() => import('./web/tools/PdfToTextTool'))
 const ScanTool = lazy(() => import('./web/tools/ScanTool'))
 
 /** Alat yang memakai lembar kerja tanda tangan dengan panel awal berbeda. */
-const WORKSPACE_MODES: Partial<Record<ToolSlug, PanelTab>> = { 'tulis-di-pdf': 'teks', 'stempel-pdf': 'stempel' }
+const WORKSPACE_MODES: Partial<Record<ToolSlug, PanelTab>> = { 'write-on-pdf': 'text', 'stamp-pdf': 'stamp' }
 
 const TOOL_COMPONENTS: Partial<Record<ToolSlug, LazyExoticComponent<ComponentType>>> = {
-  'kunci-pdf': LockTool,
-  'buka-kunci-pdf': UnlockTool,
-  'nomor-halaman-pdf': PageNumberTool,
-  'potong-margin-pdf': CropPdfTool,
-  'ratakan-pdf': FlattenPdfTool,
-  'pdf-ke-word': PdfToWordTool,
-  'pdf-ke-teks': PdfToTextTool,
-  'scan-dokumen': ScanTool,
-  'gabung-pdf': MergeTool,
-  'pisah-pdf': SplitTool,
-  'pdf-ke-jpg': PdfToJpgTool,
-  'foto-ke-pdf': JpgToPdfTool,
-  'foto-ke-word': PhotoToWordTool,
-  'pdf-bisa-dicari': SearchablePdfTool,
-  'susun-pdf': OrganizePdfTool,
-  'sensor-pdf': RedactPdfTool,
-  'workflow-pdf': WorkflowPdfTool,
-  'bandingkan-pdf': ComparePdfTool,
-  'kompres-pdf': CompressTool,
-  'kompres-jpg': CompressImageTool,
-  'putar-pdf': RotateTool,
+  'lock-pdf': LockTool,
+  'unlock-pdf': UnlockTool,
+  'page-numbers': PageNumberTool,
+  'crop-pdf': CropPdfTool,
+  'flatten-pdf': FlattenPdfTool,
+  'pdf-to-word': PdfToWordTool,
+  'pdf-to-text': PdfToTextTool,
+  'scan-document': ScanTool,
+  'merge-pdf': MergeTool,
+  'split-pdf': SplitTool,
+  'pdf-to-jpg': PdfToJpgTool,
+  'photo-to-pdf': JpgToPdfTool,
+  'photo-to-word': PhotoToWordTool,
+  'searchable-pdf': SearchablePdfTool,
+  'organize-pdf': OrganizePdfTool,
+  'redact-pdf': RedactPdfTool,
+  'pdf-workflow': WorkflowPdfTool,
+  'compare-pdf': ComparePdfTool,
+  'compress-pdf': CompressTool,
+  'compress-image': CompressImageTool,
+  'rotate-pdf': RotateTool,
   'watermark-pdf': WatermarkTool,
-  'isi-formulir-pdf': FillFormTool,
-  'tanda-tangan-massal': BatchSignTool,
+  'fill-pdf-form': FillFormTool,
+  'batch-sign': BatchSignTool,
 }
 
 /** Ringkasan <head> per rute, dipakai klien dan skrip prerender. */
@@ -110,12 +114,12 @@ export function headFor(match: Match) {
       }
     case 'tools':
       return {
-        path: '/alat',
+        path: '/tools',
         ...TOOLS_INDEX,
       }
     case 'tool':
       return {
-        path: `/alat/${match.tool.slug}`,
+        path: `/tools/${match.tool.slug}`,
         title: toolTitle(match.tool),
         description: match.tool.description,
         jsonLd: [
@@ -132,12 +136,12 @@ export function headFor(match: Match) {
       }
     case 'articles':
       return {
-        path: '/artikel',
+        path: '/guides',
         ...ARTICLES_INDEX,
       }
     case 'article':
       return {
-        path: `/artikel/${match.article.slug}`,
+        path: `/guides/${match.article.slug}`,
         title: match.article.title,
         description: match.article.description,
         type: 'article' as const,
@@ -152,7 +156,7 @@ export function headFor(match: Match) {
             dateModified: match.article.updated ?? match.article.date,
             author: { '@type': 'Organization', name: SITE_NAME },
             publisher: { '@type': 'Organization', name: SITE_NAME },
-            inLanguage: 'id-ID',
+            inLanguage: LOCALE,
           },
         ],
       }
@@ -178,11 +182,18 @@ export function headFor(match: Match) {
             : undefined,
       }
     }
+    case 'offline':
+      return {
+        path: '/offline',
+        title: t('Tidak ada internet', 'No internet connection'),
+        description: t('Halaman ini tampil saat perangkat tidak tersambung ke internet.', 'This page appears when your device is not connected to the internet.'),
+        noindex: true,
+      }
     default:
       return {
         path: '/404',
-        title: 'Halaman tidak ditemukan',
-        description: 'Halaman yang Anda cari tidak ada.',
+        title: t('Halaman tidak ditemukan', 'Page not found'),
+        description: t('Halaman yang Anda cari tidak ada.', 'The page you are looking for does not exist.'),
         noindex: true,
       }
   }
@@ -197,50 +208,28 @@ function PageChrome({ match }: { match: Match }) {
     case 'article':
       return <ArticlePage article={match.article} />
     case 'page':
-      return match.key === 'tentang' ? (
+      return match.key === 'about' ? (
         <AboutPage />
-      ) : match.key === 'privasi' ? (
+      ) : match.key === 'privacy' ? (
         <PrivacyPage />
-      ) : match.key === 'syarat' ? (
+      ) : match.key === 'terms' ? (
         <TermsPage />
       ) : (
         <FaqPage />
       )
+    case 'offline':
+      return <ProblemPage kind="offline" />
     default:
       return <NotFound />
   }
 }
 
+/** Service worker menyajikan halaman luring karena server tidak terjangkau, walau perangkat merasa tersambung. */
+const servedOffline = typeof document !== 'undefined' && document.getElementById('root')?.dataset.path?.endsWith('/offline/')
+
+/** Alamat tak dikenal. Saat luring, bisa jadi halamannya ada tetapi belum tersimpan. */
 function NotFound() {
-  return (
-    <div className="mx-auto w-full max-w-3xl px-5 pt-16 pb-4 text-center">
-      <h1 className="font-serif text-3xl tracking-tight">Halaman tidak ditemukan</h1>
-      <p className="mt-3 text-base leading-relaxed text-muted">
-        Alamatnya mungkin salah atau halaman sudah dipindahkan. Coba mulai dari beranda.
-      </p>
-      <div className="mt-6 flex flex-wrap justify-center gap-2">
-        <Link
-          to="/"
-          className="inline-flex h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-medium text-on-ink"
-        >
-          Buka alat tanda tangan
-        </Link>
-        <Link
-          to="/alat"
-          className="inline-flex h-11 items-center justify-center rounded-xl px-5 text-sm font-medium text-ink-soft ring-1 ring-line"
-        >
-          Lihat alat PDF
-        </Link>
-      </div>
-      <p className="mt-6 text-sm text-muted">
-        Menemukan tautan rusak? Kirim ke{' '}
-        <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-gold hover:underline">
-          {CONTACT_EMAIL}
-        </a>
-        .
-      </p>
-    </div>
-  )
+  return <ProblemPage kind={useOnline() && !servedOffline ? 'not-found' : 'offline'} />
 }
 
 function ToolsChrome({ slug, immersive, onImmersiveChange }: { slug: ToolSlug; immersive: boolean; onImmersiveChange: (value: boolean) => void }) {
@@ -292,29 +281,24 @@ function Routes() {
     setImmersive(false)
   }, [path])
 
-  if (match.kind === 'home') {
-    return (
-      <>
-        {!immersive && <SiteHeader />}
-        <main className={immersive ? '' : 'min-h-[60vh]'}>
-          <SignWorkspace onImmersiveChange={setImmersive} />
-          {!immersive && <HomeExtras />}
-        </main>
-        {!immersive && <SiteFooter />}
-        <ConsentNotice />
-      </>
-    )
-  }
-
+  const home = match.kind === 'home'
   return (
     <>
       {!immersive && <SiteHeader />}
-      <main className="min-h-[60vh]">
-        {match.kind === 'tool' ? (
-          <ToolsChrome slug={match.tool.slug} immersive={immersive} onImmersiveChange={setImmersive} />
-        ) : (
-          <PageChrome match={match} />
-        )}
+      {!immersive && <OfflineNotice />}
+      <main className={immersive ? '' : 'min-h-[60vh]'}>
+        <ErrorBoundary key={path}>
+          {home ? (
+            <>
+              <SignWorkspace onImmersiveChange={setImmersive} />
+              {!immersive && <HomeExtras />}
+            </>
+          ) : match.kind === 'tool' ? (
+            <ToolsChrome slug={match.tool.slug} immersive={immersive} onImmersiveChange={setImmersive} />
+          ) : (
+            <PageChrome match={match} />
+          )}
+        </ErrorBoundary>
       </main>
       {!immersive && <SiteFooter />}
       <ConsentNotice />

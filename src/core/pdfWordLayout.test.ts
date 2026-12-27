@@ -15,7 +15,7 @@ describe('tata letak PDF ke Word', () => {
     const blocks = segments[0].columns[0].blocks as WordTextBlock[]
     expect(blocks.map((block) => block.rows.length)).toEqual([3, 1])
     expect(texts(blocks[0])).toMatch(/tepi lalu selesai\.$/)
-    expect(blocks[0].align).toBe('rata')
+    expect(blocks[0].align).toBe('justify')
   })
 
   it('memisahkan butir daftar walau barisnya penuh', () => {
@@ -41,8 +41,8 @@ describe('tata letak PDF ke Word', () => {
 
   it('tabel tanpa garis dikenali, pasangan label dan isi tidak', () => {
     const table = [['No', 'Nama', 'Nilai'], ['1', 'Ani', '90'], ['2', 'Budi', '85']].flatMap((cells, row) => cells.map((cell, column) => run(cell, 50 + column * 150, 100 + row * 16)))
-    expect(wordSegments(table, [], 595).segments[0].columns[0].blocks[0].kind).toBe('tabel')
+    expect(wordSegments(table, [], 595).segments[0].columns[0].blocks[0].kind).toBe('table')
     const pairs = ['Nama', 'Alamat', 'Kota'].flatMap((label, row) => [run(label, 50, 100 + row * 16), run('isi', 200, 100 + row * 16)])
-    expect(wordSegments(pairs, [], 595).segments[0].columns[0].blocks.every(({ kind }) => kind === 'paragraf')).toBe(true)
+    expect(wordSegments(pairs, [], 595).segments[0].columns[0].blocks.every(({ kind }) => kind === 'paragraph')).toBe(true)
   })
 })

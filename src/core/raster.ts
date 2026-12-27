@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 import { loadPdf } from './pdf'
 
 export type PageImage = { page: number; blob: Blob; width: number; height: number; pageWidth: number; pageHeight: number }
@@ -48,7 +49,7 @@ export async function rasterizeDocument(
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, `image/${options.format}`, options.quality),
       )
-      if (!blob) throw new Error('Halaman PDF tidak bisa disimpan sebagai gambar.')
+      if (!blob) throw new Error(t('Halaman PDF tidak bisa disimpan sebagai gambar.', 'This PDF page could not be saved as an image.'))
       images.push({ page: index, blob, width: canvas.width, height: canvas.height,
         pageWidth: original.width, pageHeight: original.height })
       onProgress?.(index, doc.numPages)

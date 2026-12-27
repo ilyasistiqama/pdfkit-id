@@ -44,14 +44,14 @@ function analyticsDocument(config: NonNullable<typeof configured>, page: string)
       vendor.setAttribute('data-domain', config.id);
     }
     window.addEventListener('message', (event) => {
-      if (event.source !== parent || event.data?.type !== 'ttd:download') return;
+      if (event.source !== parent || event.data?.type !== 'app:download') return;
       const { tool, page, url } = event.data;
       if (config.provider === 'google') gtag('event', 'document_downloaded', { tool, page_location: url });
       else if (typeof window.plausible === 'function') window.plausible('document_downloaded', { u: url, props: { tool, page } });
       else if (typeof window.umami?.track === 'function') window.umami.track((properties) => ({ ...properties, name: 'document_downloaded', url: page, data: { tool } }));
     });
-    vendor.onload = () => parent.postMessage('ttd:analytics-ready', '*');
-    vendor.onerror = () => parent.postMessage('ttd:analytics-failed', '*');
+    vendor.onload = () => parent.postMessage('app:analytics-ready', '*');
+    vendor.onerror = () => parent.postMessage('app:analytics-failed', '*');
     document.head.appendChild(vendor);
   </script>`
 }
@@ -66,7 +66,7 @@ export function enableAnalytics() {
   if (active || !configured || !readConsent()?.analytics) return
   const frame = document.createElement('iframe')
   frame.hidden = true
-  frame.title = 'Analitik situs'
+  frame.title = 'Analytics'
   frame.referrerPolicy = 'no-referrer'
   frame.sandbox.add('allow-scripts')
   frame.srcdoc = analyticsDocument(configured, window.location.origin + window.location.pathname)
@@ -77,17 +77,17 @@ export function enableAnalytics() {
   const send = (details: Details) => {
     if (!readConsent()?.analytics || failed) return
     if (ready) {
-      frame.contentWindow?.postMessage({ type: 'ttd:download', ...details, url: window.location.origin + details.page }, '*')
+      frame.contentWindow?.postMessage({ type: 'app:download', ...details, url: window.location.origin + details.page }, '*')
     } else if (queue.length < 24) {
       queue.push(details)
     }
   }
   const fromFrame = (event: MessageEvent) => {
     if (event.source !== frame.contentWindow || event.origin !== 'null' || !readConsent()?.analytics) return
-    if (event.data === 'ttd:analytics-ready') {
+    if (event.data === 'app:analytics-ready') {
       ready = true
       queue.splice(0).forEach(send)
-    } else if (event.data === 'ttd:analytics-failed') {
+    } else if (event.data === 'app:analytics-failed') {
       failed = true
       queue.length = 0
     }

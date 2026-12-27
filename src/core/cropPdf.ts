@@ -1,4 +1,5 @@
 import { PDFDocument, type PDFPage } from 'pdf-lib'
+import { t } from '../i18n'
 import { visibleBox, visualSize, visualToPage, type Box } from './geometry'
 import { finishPdf } from './pdfOps'
 
@@ -26,7 +27,7 @@ export async function cropPdf(bytes: Uint8Array, crops: Map<number, Margins>): P
     const margins = crops.get(index)
     if (!margins) return
     if (margins.left + margins.right > 1 - MIN_REMAINING || margins.top + margins.bottom > 1 - MIN_REMAINING) {
-      throw new Error('Area yang disisakan terlalu kecil.')
+      throw new Error(t('Area yang disisakan terlalu kecil.', 'The area left over is too small.'))
     }
     const box = cropBoxFor(visibleBox(page.getCropBox(), page.getMediaBox()), page.getRotation().angle, margins)
     page.setCropBox(box.x, box.y, box.width, box.height)

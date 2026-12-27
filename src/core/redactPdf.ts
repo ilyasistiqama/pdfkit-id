@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 import { canvasPng, renderPdfCanvas } from './pdfCanvas'
 
 export type Redaction = { left: number; top: number; right: number; bottom: number }
@@ -11,7 +12,7 @@ export async function redactPdf(
   signal: AbortSignal,
   onProgress: (page: number, total: number) => void,
 ) {
-  if (!Object.values(areas).some((page) => page.length)) throw new Error('Tandai minimal satu area.')
+  if (!Object.values(areas).some((page) => page.length)) throw new Error(t('Tandai minimal satu area.', 'Mark at least one area.'))
   const output = await PDFDocument.create()
   for (let index = 1; index <= source.numPages; index++) {
     signal.throwIfAborted()
@@ -19,7 +20,7 @@ export async function redactPdf(
     const { canvas, original } = await renderPdfCanvas(await source.getPage(index), 2100, signal)
     try {
       const context = canvas.getContext('2d')
-      if (!context) throw new Error('Canvas tidak didukung browser ini.')
+      if (!context) throw new Error(t('Canvas tidak didukung browser ini.', 'This browser does not support canvas.'))
       context.fillStyle = '#000'
       for (const area of areas[index] ?? []) {
         // Beri dua piksel ekstra untuk pembulatan antara pratinjau dan resolusi unduh.

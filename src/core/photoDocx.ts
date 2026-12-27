@@ -4,6 +4,7 @@ import {
   VerticalPositionAlign, VerticalPositionRelativeFrom,
   Paragraph, Tab, TabStopType, TextRun,
 } from 'docx'
+import { t } from '../i18n'
 import { preparePhotoCanvas } from './photoCanvas'
 import { obscuresPhotoText, readPhotoGraphic, type PhotoGraphic } from './photoGraphics'
 import { editedPhotoLines, type PhotoLayout } from './photoLayout'
@@ -198,7 +199,7 @@ async function photoSection(url: string, rotation: number) {
   }
   try {
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-    if (!blob) throw new Error('Foto belum bisa disimpan.')
+    if (!blob) throw new Error(t('Foto belum bisa disimpan.', 'The photo could not be saved.'))
     return {
         properties: { page: { size: paper.size } },
         children: [new Paragraph({
@@ -206,7 +207,7 @@ async function photoSection(url: string, rotation: number) {
             type: 'png',
             data: new Uint8Array(await blob.arrayBuffer()),
             transformation,
-            altText: { title: 'Foto dokumen', description: 'Salinan foto dokumen', name: 'Foto dokumen' },
+            altText: { title: t('Foto dokumen', 'Document photo'), description: t('Salinan foto dokumen', 'Copy of document photo'), name: t('Foto dokumen', 'Document photo') },
             floating: {
               horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, align: HorizontalPositionAlign.CENTER },
               verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, align: VerticalPositionAlign.CENTER },

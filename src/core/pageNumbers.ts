@@ -1,15 +1,16 @@
 import { degrees, PDFDocument, rgb, StandardFonts } from 'pdf-lib'
+import { t } from '../i18n'
 import { visibleBox, visualSize, visualToPage, normalizeRotation } from './geometry'
 import { finishPdf } from './pdfOps'
 
 export const numberPositions = {
-  'atas-kiri': 'Kiri atas', 'atas-tengah': 'Tengah atas', 'atas-kanan': 'Kanan atas',
-  'bawah-kiri': 'Kiri bawah', 'bawah-tengah': 'Tengah bawah', 'bawah-kanan': 'Kanan bawah',
+  'top-left': t('Kiri atas', 'Top left'), 'top-center': t('Tengah atas', 'Top center'), 'top-right': t('Kanan atas', 'Top right'),
+  'bottom-left': t('Kiri bawah', 'Bottom left'), 'bottom-center': t('Tengah bawah', 'Bottom center'), 'bottom-right': t('Kanan bawah', 'Bottom right'),
 }
 export type NumberPosition = keyof typeof numberPositions
 
 export const numberFormats = {
-  angka: '1', strip: '- 1 -', dari: '1 / 10', halaman: 'Halaman 1', lengkap: 'Halaman 1 dari 10',
+  number: '1', dashed: '- 1 -', 'of-total': '1 / 10', page: t('Halaman 1', 'Page 1'), 'page-of-total': t('Halaman 1 dari 10', 'Page 1 of 10'),
 }
 export type NumberFormat = keyof typeof numberFormats
 
@@ -23,15 +24,15 @@ export type PageNumberOptions = {
   size: number
   /** jarak dari tepi halaman, dalam poin */
   margin: number
-  color: 'hitam' | 'abu'
+  color: 'black' | 'gray'
 }
 
 /** `last` adalah nomor terakhir yang tercetak, bukan jumlah halaman berkas. */
 export function numberLabel(format: NumberFormat, value: number, last: number) {
-  if (format === 'strip') return `- ${value} -`
-  if (format === 'dari') return `${value} / ${last}`
-  if (format === 'halaman') return `Halaman ${value}`
-  if (format === 'lengkap') return `Halaman ${value} dari ${last}`
+  if (format === 'dashed') return `- ${value} -`
+  if (format === 'of-total') return `${value} / ${last}`
+  if (format === 'page') return t(`Halaman ${value}`, `Page ${value}`)
+  if (format === 'page-of-total') return t(`Halaman ${value} dari ${last}`, `Page ${value} of ${last}`)
   return String(value)
 }
 
@@ -39,7 +40,7 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
   const pages = doc.getPages()
   if (options.firstPage < 1 || options.firstPage > pages.length) {
-    throw new Error(`Halaman awal harus antara 1 dan ${pages.length}.`)
+    throw new Error(t(`Halaman awal harus antara 1 dan ${pages.length}.`, `The first page must be between 1 and ${pages.length}.`))
   }
   const font = await doc.embedFont(StandardFonts.Helvetica)
   const last = options.start + pages.length - options.firstPage
@@ -53,13 +54,13 @@ export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptio
     const rotation = normalizeRotation(page.getRotation().angle)
     const visual = visualSize(area.width, area.height, rotation)
     const [edge, side] = options.position.split('-')
-    const x = side === 'kiri' ? options.margin : side === 'kanan' ? visual.w - options.margin - width : (visual.w - width) / 2
+    const x = side === 'left' ? options.margin : side === 'right' ? visual.w - options.margin - width : (visual.w - width) / 2
     // Koordinat tampilan dihitung dari atas, dan teks digambar dari garis dasarnya.
-    const y = edge === 'atas' ? options.margin + ascent : visual.h - options.margin
+    const y = edge === 'top' ? options.margin + ascent : visual.h - options.margin
     const point = visualToPage(rotation, area.width, area.height, x, y)
     page.drawText(text, {
       x: area.x + point.x, y: area.y + point.y, size: options.size, font,
-      color: options.color === 'abu' ? rgb(0.45, 0.45, 0.45) : rgb(0.07, 0.07, 0.07),
+      color: options.color === 'gray' ? rgb(0.45, 0.45, 0.45) : rgb(0.07, 0.07, 0.07),
       rotate: degrees(rotation),
     })
   })

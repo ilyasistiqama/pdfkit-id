@@ -41,19 +41,19 @@ async function readItems(bytes: Uint8Array, password?: string) {
 describe('kunci dan buka kunci PDF', () => {
   it('mengunci dengan kata sandi lalu membukanya kembali', async () => {
     const locked = await lockPdf(await simplePdf(), { password: 'Kopi susu é 123', ...open })
-    expect(await lockState(locked)).toBe('terkunci')
+    expect(await lockState(locked)).toBe('locked')
     await expect(readItems(locked)).rejects.toThrow(/password/i)
     expect((await readItems(locked, 'Kopi susu é 123'))[0][0].text).toBe('Halaman asli 1')
     await expect(unlockPdf(locked, 'salah')).rejects.toThrow(/Kata sandi salah/)
     const unlocked = await unlockPdf(locked, 'Kopi susu é 123')
-    expect(await lockState(unlocked)).toBe('terbuka')
+    expect(await lockState(unlocked)).toBe('open')
     expect((await PDFDocument.load(unlocked)).getPageCount()).toBe(1)
   })
 
   it('menerima kata sandi yang mirip argumen perintah', async () => {
     for (const password of ['--decrypt', '@berkas', '-- ', '=']) {
       const locked = await lockPdf(await simplePdf(), { password, ...open, allowCopy: false })
-      expect(await lockState(await unlockPdf(locked, password))).toBe('terbuka')
+      expect(await lockState(await unlockPdf(locked, password))).toBe('open')
     }
   })
 
@@ -69,10 +69,10 @@ describe('kunci dan buka kunci PDF', () => {
   it('meminta kata sandi pemilik untuk PDF yang hanya dibatasi', async () => {
     const { INPUT, OUTPUT, runQpdf } = await import('./qpdf')
     const bytes = await runQpdf(await simplePdf(), [INPUT, OUTPUT, '--encrypt', '--user-password=', '--owner-password=pemilik', '--bits=256', '--modify=none', '--'])
-    expect(await lockState(bytes!)).toBe('dibatasi')
+    expect(await lockState(bytes!)).toBe('restricted')
     await expect(unlockPdf(bytes!, '')).rejects.toThrow(/dibatasi pemiliknya/)
     await expect(unlockPdf(bytes!, 'tebakan')).rejects.toThrow(/dibatasi pemiliknya/)
-    expect(await lockState(await unlockPdf(bytes!, 'pemilik'))).toBe('terbuka')
+    expect(await lockState(await unlockPdf(bytes!, 'pemilik'))).toBe('open')
   })
 })
 
@@ -101,12 +101,12 @@ describe('ratakan PDF', () => {
 })
 
 describe('nomor halaman', () => {
-  const options: PageNumberOptions = { position: 'bawah-tengah', format: 'lengkap', start: 1, firstPage: 1, size: 11, margin: 28, color: 'hitam' }
+  const options: PageNumberOptions = { position: 'bottom-center', format: 'page-of-total', start: 1, firstPage: 1, size: 11, margin: 28, color: 'black' }
 
   it('menyusun label sesuai format', () => {
-    expect(numberLabel('angka', 3, 9)).toBe('3')
-    expect(numberLabel('dari', 3, 9)).toBe('3 / 9')
-    expect(numberLabel('lengkap', 3, 9)).toBe('Halaman 3 dari 9')
+    expect(numberLabel('number', 3, 9)).toBe('3')
+    expect(numberLabel('of-total', 3, 9)).toBe('3 / 9')
+    expect(numberLabel('page-of-total', 3, 9)).toBe('Halaman 3 dari 9')
   })
 
   it('melewati sampul dan menghitung nomor terakhir yang benar', async () => {
@@ -123,7 +123,7 @@ describe('nomor halaman', () => {
       page.setCropBox(50, 70, 400, 500)
       page.setRotation(degrees(angle))
     }
-    const pages = await readItems(await addPageNumbers(await doc.save(), { ...options, position: 'bawah-kanan', format: 'angka' }))
+    const pages = await readItems(await addPageNumbers(await doc.save(), { ...options, position: 'bottom-right', format: 'number' }))
     const font = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica)
     for (const [index, [item]] of pages.entries()) {
       const right = item.x + font.widthOfTextAtSize(String(index + 1), 11)

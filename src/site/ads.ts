@@ -27,7 +27,7 @@ function getCmpScript() {
 }
 const cmpScript = getCmpScript()
 export const adsConfigured = () => !BASE_PATH && /^ca-pub-\d+$/.test(ADSENSE_CLIENT) && Boolean(cmpScript) && Object.values(SLOTS).some(Boolean)
-export const isAdvertisingPath = (path: string) => path === '/alat' || path === '/artikel' || path.startsWith('/artikel/')
+export const isAdvertisingPath = (path: string) => path === '/tools' || path === '/guides' || path.startsWith('/guides/')
 
 type TcfData = {
   eventStatus?: string

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ChevronDown, HardDrive, ImageUp, PenLine, Plus, Trash2 } from 'lucide-react'
+import { LOCALE, t } from '../../i18n'
 import { withCaption } from '../../core/image'
 import type { SignatureImage } from '../../core/image'
 import type { Signature } from '../../core/types'
@@ -23,12 +24,12 @@ interface Props {
 }
 
 const TABS = [
-  { id: 'draw', label: 'Gambar sendiri', icon: PenLine },
-  { id: 'upload', label: 'Pakai foto', icon: ImageUp },
+  { id: 'draw', label: t('Gambar sendiri', 'Draw it'), icon: PenLine },
+  { id: 'upload', label: t('Pakai foto', 'Use a photo'), icon: ImageUp },
 ] as const
 
 const today = () =>
-  new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(
+  new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' }).format(
     new Date(),
   )
 
@@ -82,28 +83,28 @@ function NewSignature({ activePage, onAdd, onCancel }: Pick<Props, 'activePage' 
         ))}
       </div>
 
-      <Source saveLabel={`Tempel di halaman ${activePage}`} busy={busy} onSave={(image) => void save(true)(image)} onKeep={(image) => void save(false)(image)}>
+      <Source saveLabel={t(`Tempel di halaman ${activePage}`, `Place on page ${activePage}`)} busy={busy} onSave={(image) => void save(true)(image)} onKeep={(image) => void save(false)(image)}>
         <div className="rounded-xl bg-sunken/70">
           <button type="button" onClick={() => setCaptionOpen((open) => !open)} aria-expanded={captionOpen}
             className="flex min-h-12 w-full items-center justify-between px-4 text-left text-sm font-medium">
-            Tambah nama dan tanggal (opsional)
+            {t('Tambah nama dan tanggal (opsional)', 'Add name and date (optional)')}
             <ChevronDown className={cx('size-5 text-muted transition', captionOpen && 'rotate-180')} strokeWidth={2} />
           </button>
           {captionOpen && (
             <div className="grid gap-3 px-4 pb-4">
               <label className="block">
-                <span className="mb-1 block text-sm text-ink-soft">Nama</span>
-                <input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama lengkap" className={captionInput} />
+                <span className="mb-1 block text-sm text-ink-soft">{t('Nama', 'Name')}</span>
+                <input value={name} onChange={(event) => setName(event.target.value)} placeholder={t('Nama lengkap', 'Full name')} className={captionInput} />
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm text-ink-soft">Jabatan atau keterangan</span>
-                <input value={role} onChange={(event) => setRole(event.target.value)} placeholder="Contoh: Direktur" className={captionInput} />
+                <span className="mb-1 block text-sm text-ink-soft">{t('Jabatan atau keterangan', 'Job title or note')}</span>
+                <input value={role} onChange={(event) => setRole(event.target.value)} placeholder={t('Contoh: Direktur', 'Example: Director')} className={captionInput} />
               </label>
               <label className="block">
-                <span className="mb-1 block text-sm text-ink-soft">Tanggal</span>
+                <span className="mb-1 block text-sm text-ink-soft">{t('Tanggal', 'Date')}</span>
                 <input value={date} onChange={(event) => setDate(event.target.value)} className={captionInput} />
               </label>
-              <p className="text-sm leading-relaxed text-muted">Tulisan ini menyatu dengan gambar tanda tangan.</p>
+              <p className="text-sm leading-relaxed text-muted">{t('Tulisan ini menyatu dengan gambar tanda tangan.', 'This text becomes part of the signature image.')}</p>
             </div>
           )}
         </div>
@@ -111,10 +112,10 @@ function NewSignature({ activePage, onAdd, onCancel }: Pick<Props, 'activePage' 
 
       {onCancel && (
         <button type="button" onClick={onCancel} className="mt-1 h-11 w-full rounded-xl text-sm font-medium text-ink-soft hover:bg-sunken">
-          Batal
+          {t('Batal', 'Cancel')}
         </button>
       )}
-      <p className="mt-3 text-sm leading-relaxed text-muted">Pakai tanda tangan milik Anda, atau yang sudah diizinkan pemiliknya.</p>
+      <p className="mt-3 text-sm leading-relaxed text-muted">{t('Pakai tanda tangan milik Anda, atau yang sudah diizinkan pemiliknya.', 'Use your own signature, or one its owner has allowed you to use.')}</p>
     </div>
   )
 }
@@ -123,16 +124,16 @@ function SavedSignatures({ signatures, selectedId, activePage, persist, canPersi
   Omit<Props, 'onAdd'> & { onCreate: () => void }) {
   return (
     <div>
-      {signatures.length > 1 && <p className="mb-2 text-sm text-ink-soft">Pilih tanda tangan yang mau ditempel.</p>}
+      {signatures.length > 1 && <p className="mb-2 text-sm text-ink-soft">{t('Pilih tanda tangan yang mau ditempel.', 'Choose the signature you want to place.')}</p>}
       <ul className="grid grid-cols-2 gap-3">
         {signatures.map((signature, index) => (
           <li key={signature.id} className="relative">
-            <button type="button" onClick={() => onSelect(signature.id)} aria-label="Pilih tanda tangan" aria-pressed={selectedId === signature.id}
+            <button type="button" onClick={() => onSelect(signature.id)} aria-label={t('Pilih tanda tangan', 'Choose signature')} aria-pressed={selectedId === signature.id}
               className={cx('checker grid h-20 w-full place-items-center rounded-xl p-2 transition',
                 selectedId === signature.id ? 'ring-2 ring-ink' : 'ring-1 ring-line hover:ring-gold')}>
-              <img src={signature.dataUrl} alt="Tanda tangan tersimpan" className="max-h-full max-w-full" />
+              <img src={signature.dataUrl} alt={t('Tanda tangan tersimpan', 'Saved signature')} className="max-h-full max-w-full" />
             </button>
-            <button type="button" onClick={() => onRemove(signature.id)} aria-label="Hapus tanda tangan tersimpan"
+            <button type="button" onClick={() => onRemove(signature.id)} aria-label={t('Hapus tanda tangan tersimpan', 'Delete saved signature')}
               className="absolute -top-2 -right-2 grid size-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-loss">
               <Trash2 className="size-4" strokeWidth={1.8} />
             </button>
@@ -142,13 +143,13 @@ function SavedSignatures({ signatures, selectedId, activePage, persist, canPersi
         <li>
           <button type="button" onClick={onCreate}
             className="flex h-20 w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-gold/35 text-sm font-medium text-gold transition hover:bg-gold-soft">
-            <Plus className="size-5" strokeWidth={2} /> Buat baru
+            <Plus className="size-5" strokeWidth={2} />{t(' Buat baru', ' Create new')}
           </button>
         </li>
       </ul>
 
       <button type="button" onClick={onPlace} disabled={!selectedId} className={cx(btnPrimary, 'mt-4 w-full')}>
-        Tempel di halaman {activePage}
+        {t('Tempel di halaman ', 'Place on page ')}{activePage}
       </button>
 
       {canPersist && (
@@ -156,15 +157,15 @@ function SavedSignatures({ signatures, selectedId, activePage, persist, canPersi
           className={cx('mt-2 inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-medium transition',
             persist ? 'bg-gold-soft text-gold' : 'text-ink-soft hover:bg-sunken')}>
           <HardDrive className="size-4.5" strokeWidth={1.8} />
-          {persist ? 'Tersimpan di browser' : 'Simpan di browser'}
+          {persist ? t('Tersimpan di browser', 'Saved in browser') : t('Simpan di browser', 'Save in browser')}
         </button>
       )}
-      {!persist && <p className="mt-2 text-sm leading-relaxed text-muted">Tanda tangan ini hilang saat halaman ditutup. Tekan ikon unduh pada gambarnya kalau ingin dipakai lagi lain waktu.</p>}
+      {!persist && <p className="mt-2 text-sm leading-relaxed text-muted">{t('Tanda tangan ini hilang saat halaman ditutup. Tekan ikon unduh pada gambarnya kalau ingin dipakai lagi lain waktu.', 'This signature is lost when you close the page. Tap the download icon on its image if you want to use it again later.')}</p>}
       {savedCopyNeedsReview && (
         <div className="mt-3 rounded-xl bg-gold-soft p-3.5 text-sm leading-relaxed text-ink-soft">
-          Ada salinan dari versi atau pengaturan lama. Unduh gambarnya dulu bila ingin menyimpannya sendiri.
+          {t('Ada salinan dari versi atau pengaturan lama. Unduh gambarnya dulu bila ingin menyimpannya sendiri.', 'There is a copy from an older version or setting. Download the image first if you want to keep it.')}
           <button type="button" onClick={() => onTogglePersist(false)} className="mt-1 block min-h-10 font-medium text-loss hover:underline">
-            Hapus salinan lama dari browser
+            {t('Hapus salinan lama dari browser', 'Delete the old copy from the browser')}
           </button>
         </div>
       )}

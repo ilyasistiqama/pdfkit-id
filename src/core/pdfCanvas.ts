@@ -1,4 +1,5 @@
 import type { PDFPageProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 
 export async function renderPdfCanvas(page: PDFPageProxy, longEdge: number, signal?: AbortSignal, turn = 0) {
   signal?.throwIfAborted()
@@ -26,6 +27,6 @@ export async function renderPdfCanvas(page: PDFPageProxy, longEdge: number, sign
 
 export async function canvasPng(canvas: HTMLCanvasElement): Promise<Uint8Array> {
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-  if (!blob) throw new Error('Halaman PDF tidak bisa disimpan sebagai gambar.')
+  if (!blob) throw new Error(t('Halaman PDF tidak bisa disimpan sebagai gambar.', 'This PDF page could not be saved as an image.'))
   return new Uint8Array(await blob.arrayBuffer())
 }

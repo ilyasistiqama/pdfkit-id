@@ -10,8 +10,8 @@ const maxSignatures = 6
 
 /** Batas berlaku per jenis supaya stempel tidak menggeser tanda tangan yang tersimpan. */
 const newest = (items: Signature[]) => [
-  ...items.filter(({ kind }) => kind !== 'stempel').slice(-maxSignatures),
-  ...items.filter(({ kind }) => kind === 'stempel').slice(-maxSignatures),
+  ...items.filter(({ kind }) => kind !== 'stamp').slice(-maxSignatures),
+  ...items.filter(({ kind }) => kind === 'stamp').slice(-maxSignatures),
 ]
 let sessionSignatures: Signature[] | undefined
 

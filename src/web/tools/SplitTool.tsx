@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { PDFDocument } from 'pdf-lib'
+import { plural, t } from '../../i18n'
 import { parseRanges, splitPdf } from '../../core/pdfOps'
 import { downloadAll, formatBytes, pdfBlob, type OutputFile } from '../../core/download'
 import { confirmSignedPdfChange, SignedPdfNotice } from './SignedPdfNotice'
@@ -27,7 +28,7 @@ export function SplitTool() {
       setPageCount(total)
       setRanges(`1-${total}`)
     } catch {
-      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
+      setError(t('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.', 'This PDF could not be read. If it is locked, remove the password with Unlock PDF first.'))
     }
   }
 
@@ -46,7 +47,7 @@ export function SplitTool() {
         results.map((item) => ({ name: item.name, size: item.bytes.byteLength })),
       )
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Gagal memisah PDF.')
+      setError(cause instanceof Error ? cause.message : t('Gagal memisah PDF.', 'The PDF could not be split.'))
     } finally {
       setBusy(false)
     }
@@ -56,21 +57,21 @@ export function SplitTool() {
     if (!pending.length) return
     await downloadAll(
       pending,
-      'pisah-pdf',
-      `${file?.name.replace(/\.pdf$/i, '') ?? 'halaman'}-pisah.zip`,
+      'split-pdf',
+      `${file?.name.replace(/\.pdf$/i, '') ?? 'halaman'}-${t('pisah', 'split')}.zip`,
     )
   }
 
   return (
     <ToolBody>
       {!file ? (
-        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label="Pilih PDF" />
+        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label={t('Pilih PDF', 'Choose PDF')} />
       ) : (
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
             <p className="text-xs text-muted">
-              {pageCount} halaman · {formatBytes(file.size)}
+              {pageCount}{t(' halaman · ', ` ${plural(pageCount, 'page')} · `)}{formatBytes(file.size)}
             </p>
           </div>
 
@@ -78,8 +79,8 @@ export function SplitTool() {
 
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
             {([
-              ['range', 'Rentang halaman'],
-              ['separate', 'Tiap halaman'],
+              ['range', t('Rentang halaman', 'Page range')],
+              ['separate', t('Tiap halaman', 'Every page')],
             ] as const).map(([value, label]) => (
               <button
                 key={value}
@@ -98,20 +99,20 @@ export function SplitTool() {
           </div>
 
           {mode === 'range' && (
-            <Field label="Rentang" hint="contoh: 1-3, 5, 8-10">
+            <Field label={t('Rentang', 'Range')} hint={t('contoh: 1-3, 5, 8-10', 'example: 1-3, 5, 8-10')}>
               <input value={ranges} onChange={(event) => setRanges(event.target.value)} className={inputClass} />
             </Field>
           )}
 
           {error && <Status tone="error">{error}</Status>}
 
-          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Memisah…">
-            {mode === 'separate' ? `Pecah jadi ${pageCount} berkas` : 'Buat berkas'}
+          <ActionButton busy={busy} onClick={() => void run()} busyLabel={t('Memisah…', 'Splitting…')}>
+            {mode === 'separate' ? t(`Pecah jadi ${pageCount} berkas`, `Split into ${pageCount} ${plural(pageCount, 'file')}`) : t('Buat berkas', 'Create file')}
           </ActionButton>
 
           {outputs && (
             <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
-              <p className="text-sm font-medium text-ink">{outputs.length} berkas siap</p>
+              <p className="text-sm font-medium text-ink">{outputs.length}{t(' berkas siap', ` ${plural(outputs.length, 'file')} ready`)}</p>
               <ul className="mt-2 space-y-1">
                 {outputs.map((item) => (
                   <li key={item.name} className="flex justify-between gap-3 text-sm">
@@ -125,11 +126,11 @@ export function SplitTool() {
                 onClick={() => void save()}
                 className="mt-3 h-11 w-full rounded-xl bg-gold-soft text-sm font-semibold text-gold transition hover:bg-gold/15"
               >
-                Unduh semua
+                {t('Unduh semua', 'Download all')}
               </button>
               {outputs.length > 1 && (
                 <p className="mt-2 text-xs leading-relaxed text-muted">
-                  Berkas digabung dalam satu ZIP agar dapat diunduh sekali klik.
+                  {t('Berkas digabung dalam satu ZIP agar dapat diunduh sekali klik.', 'The files are in one ZIP so you can download them with one click.')}
                 </p>
               )}
             </div>
@@ -145,7 +146,7 @@ export function SplitTool() {
             }}
             className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
-            Ganti berkas
+            {t('Ganti berkas', 'Change file')}
           </button>
         </>
       )}

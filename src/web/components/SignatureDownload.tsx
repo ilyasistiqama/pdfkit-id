@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react'
+import { t } from '../../i18n'
 import { downloadSignaturePng } from '../../core/download'
 import { cx } from '../ui'
 
@@ -17,8 +18,8 @@ export function SignatureDownload({
     <button
       type="button"
       onClick={() => downloadSignaturePng(dataUrl, number)}
-      aria-label={`Unduh tanda tangan ${number} sebagai PNG`}
-      title="Unduh PNG"
+      aria-label={t(`Unduh tanda tangan ${number} sebagai PNG`, `Download signature ${number} as PNG`)}
+      title={t('Unduh PNG', 'Download PNG')}
       className={cx(
         'absolute -top-2 grid size-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-gold',
         className,

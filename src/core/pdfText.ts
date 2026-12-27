@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 
 /** Potongan teks dengan posisi yang terlihat (asal kiri atas, satuan poin). */
 export type TextRunBox = {
@@ -129,5 +130,6 @@ export async function ocrPdfPages(
 }
 
 export function joinPages(pages: PageText[], markers: boolean) {
-  return pages.map(({ page, text }) => (markers ? `--- Halaman ${page} ---\n${text}` : text)).join('\n\n').trim()
+  return pages.map(({ page, text }) => (markers ? t(`--- Halaman ${page} ---\n${text}`, `--- Page ${page} ---
+${text}`) : text)).join('\n\n').trim()
 }

@@ -53,7 +53,7 @@ jobs:
           test -f dist/robots.txt
           test -f dist/sitemap.xml
           grep -q 'rel="canonical"' dist/index.html
-          grep -q '<title>' dist/alat/gabung-pdf/index.html
+          grep -q '<title>' dist/tools/merge-pdf/index.html
 
       - uses: actions/configure-pages@v5
 

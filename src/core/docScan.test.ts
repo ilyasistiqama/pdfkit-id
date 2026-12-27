@@ -80,9 +80,9 @@ describe('meluruskan dan membersihkan scan', () => {
     const page = straighten(photo(tilted, [60, 50, 45], [235, 232, 225], { shadow: 0.35 }), tilted)
     const at = (u: number, v: number) => page.data[(Math.floor(v * page.height) * page.width + Math.floor(u * page.width)) * 4]
     expect(at(0.03, 0.04)).toBeGreaterThan(at(0.97, 0.04) + 30)
-    enhanceScan(page, 'bersih')
+    enhanceScan(page, 'clean')
     for (const [u, v] of [[0.04, 0.04], [0.96, 0.04], [0.96, 0.96], [0.04, 0.96]]) expect(at(u, v)).toBeGreaterThan(228)
-    enhanceScan(page, 'hitam-putih')
+    enhanceScan(page, 'black-white')
     expect(new Set(page.data.filter((_, index) => index % 4 === 0))).toEqual(new Set([0, 255]))
   })
 })

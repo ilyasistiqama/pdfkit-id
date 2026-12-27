@@ -20,6 +20,7 @@ import {
   rgb,
   PDFPage,
 } from 'pdf-lib'
+import { plural, t } from '../i18n'
 import { normalizeRotation, visibleBox, visualSize, type Box } from './geometry'
 import { imageOrientationMatrix, jpegOrientation } from './jpegOrientation'
 import { detectPhotoType, unknownPhotoError, withPhotoImage } from './photoInput'
@@ -55,7 +56,7 @@ function copySelectedPages(source: PDFDocument, output: PDFDocument, indices: nu
     return indices.map((index) => {
       const ref = copier.copy(pages[index].ref)
       const leaf = output.context.lookup(ref)
-      if (!(leaf instanceof PDFPageLeaf)) throw new Error('Halaman PDF tidak bisa disalin.')
+      if (!(leaf instanceof PDFPageLeaf)) throw new Error(t('Halaman PDF tidak bisa disalin.', 'This PDF page could not be copied.'))
       const { annots, destination, action, kind, target, goto } = annotationKeys
       const annotations = leaf.lookup(annots)
       for (const entry of annotations instanceof PDFArray ? annotations.asArray() : []) {
@@ -99,17 +100,17 @@ export function parseRanges(input: string, pageCount: number): PageRange[] {
     const chunk = part.trim()
     if (!chunk) continue
     const match = /^(\d+)\s*(?:-\s*(\d+))?$/.exec(chunk)
-    if (!match) throw new Error(`Rentang "${chunk}" tidak dikenali.`)
+    if (!match) throw new Error(t(`Rentang "${chunk}" tidak dikenali.`, `The range "${chunk}" was not understood.`))
     const from = Number(match[1])
     const to = match[2] ? Number(match[2]) : from
     const outside = [from, to].find((page) => page < 1 || page > pageCount)
     if (outside !== undefined) {
-      throw new Error(`Halaman ${outside} di luar jumlah halaman (${pageCount}).`)
+      throw new Error(t(`Halaman ${outside} di luar jumlah halaman (${pageCount}).`, `Page ${outside} is outside this document, which has ${pageCount} ${plural(pageCount, 'page')}.`))
     }
-    if (from > to) throw new Error(`Rentang "${chunk}" terbalik.`)
+    if (from > to) throw new Error(t(`Rentang "${chunk}" terbalik.`, `The range "${chunk}" is backwards.`))
     ranges.push({ from, to })
   }
-  if (!ranges.length) throw new Error('Isi minimal satu rentang halaman.')
+  if (!ranges.length) throw new Error(t('Isi minimal satu rentang halaman.', 'Enter at least one page range.'))
   return ranges
 }
 
@@ -123,6 +124,7 @@ export async function splitPdf(
   const source = await PDFDocument.load(bytes, { updateMetadata: false })
   const total = source.getPageCount()
   const outputs: NamedBytes[] = []
+  const pageWord = t('hal', 'page')
 
   const build = async (indices: number[], label: string) => {
     const doc = await PDFDocument.create()
@@ -134,7 +136,7 @@ export async function splitPdf(
 
   if (separate) {
     for (let index = 0; index < total; index++) {
-      await build([index], `hal-${index + 1}`)
+      await build([index], `${pageWord}-${index + 1}`)
     }
     return outputs
   }
@@ -142,7 +144,7 @@ export async function splitPdf(
   for (const range of ranges) {
     const indices: number[] = []
     for (let page = range.from; page <= range.to; page++) indices.push(page - 1)
-    const label = range.from === range.to ? `hal-${range.from}` : `hal-${range.from}-${range.to}`
+    const label = range.from === range.to ? `${pageWord}-${range.from}` : `${pageWord}-${range.from}-${range.to}`
     await build(indices, label)
   }
   return outputs
@@ -158,7 +160,7 @@ export async function rotatePdf(
   options: { pages?: number[]; title?: string } = {},
 ): Promise<Uint8Array> {
   if (options.pages && !options.pages.length) {
-    throw new Error('Tidak ada halaman yang cocok untuk diputar.')
+    throw new Error(t('Tidak ada halaman yang cocok untuk diputar.', 'No pages match your rotation choice.'))
   }
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
   const pages = doc.getPages()
@@ -175,14 +177,14 @@ export type WatermarkOptions = {
   text: string
   opacity: number
   fontSize: number
-  color: 'abu' | 'merah' | 'biru'
+  color: 'gray' | 'red' | 'blue'
   diagonal: boolean
 }
 
 const COLORS = {
-  abu: rgb(0.55, 0.55, 0.55),
-  merah: rgb(0.72, 0.2, 0.16),
-  biru: rgb(0.18, 0.3, 0.6),
+  gray: rgb(0.55, 0.55, 0.55),
+  red: rgb(0.72, 0.2, 0.16),
+  blue: rgb(0.18, 0.3, 0.6),
 }
 
 /**
@@ -205,9 +207,9 @@ export function watermarkLayout(input: {
   const { area, tilt, unitWidth, unitHeight } = input
   const rotation = normalizeRotation(input.rotation)
   const vis = visualSize(area.width, area.height, rotation)
-  const t = (tilt * Math.PI) / 180
-  const boxW = unitWidth * Math.abs(Math.cos(t)) + unitHeight * Math.abs(Math.sin(t))
-  const boxH = unitWidth * Math.abs(Math.sin(t)) + unitHeight * Math.abs(Math.cos(t))
+  const radians = (tilt * Math.PI) / 180
+  const boxW = unitWidth * Math.abs(Math.cos(radians)) + unitHeight * Math.abs(Math.sin(radians))
+  const boxH = unitWidth * Math.abs(Math.sin(radians)) + unitHeight * Math.abs(Math.cos(radians))
   const size = Math.min(input.size, (vis.w * 0.9) / boxW, (vis.h * 0.9) / boxH)
 
   const angle = rotation + tilt
@@ -229,7 +231,7 @@ function unsupportedLetter(error: unknown): unknown {
   const code = error instanceof Error ? /cannot encode ".*?" \(0x([0-9a-f]+)\)/su.exec(error.message)?.[1] : undefined
   if (!code) return error
   const letter = String.fromCodePoint(Number.parseInt(code, 16))
-  return new Error(`Huruf “${letter}” belum didukung. Ganti atau hapus huruf itu.`, { cause: error })
+  return new Error(t(`Huruf “${letter}” belum didukung. Ganti atau hapus huruf itu.`, `The character “${letter}” is not supported yet. Replace or remove it.`), { cause: error })
 }
 
 /** Watermark teks di tengah setiap halaman (opsional miring 35°). */
@@ -241,7 +243,7 @@ export async function watermarkPdf(
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
   const font = await doc.embedFont(StandardFonts.HelveticaBold)
   const target = pagesWanted ? new Set(pagesWanted) : null
-  const text = options.text.trim() || 'RAHASIA'
+  const text = options.text.trim() || t('RAHASIA', 'CONFIDENTIAL')
   let unitWidth: number
   try {
     unitWidth = font.widthOfTextAtSize(text, 1)
@@ -306,7 +308,7 @@ export async function imagesToPdf(
           canvas.height = photo.naturalHeight
           try {
             const context = canvas.getContext('2d')
-            if (!context) throw new Error('Browser tidak bisa memproses gambar ini.')
+            if (!context) throw new Error(t('Browser tidak bisa memproses gambar ini.', 'The browser could not process this image.'))
             context.drawImage(photo, 0, 0)
             return await canvasPng(canvas)
           } finally {
@@ -317,7 +319,7 @@ export async function imagesToPdf(
         asset = { image: await doc.embedPng(data), orientation: 1 }
       }
     } catch (error) {
-      throw new Error(`Foto “${file.name}” gagal diproses. ${error instanceof Error ? error.message : ''}`.trim(), { cause: error })
+      throw new Error(t(`Foto “${file.name}” gagal diproses. ${error instanceof Error ? error.message : ''}`, `The photo “${file.name}” could not be processed. ${error instanceof Error ? error.message : ''}`).trim(), { cause: error })
     }
     const { image, orientation } = asset
     const swapped = orientation >= 5
@@ -413,16 +415,16 @@ export async function fillFormPdf(
       } else if (field instanceof PDFDropdown || field instanceof PDFOptionList) {
         const selected = Array.isArray(value) && field.isMultiselect() ? value
           : typeof value === 'string' ? (value ? [value] : []) : null
-        if (!selected) throw new Error('Daftar pilihan tidak sesuai.')
+        if (!selected) throw new Error(t('Daftar pilihan tidak sesuai.', 'The list of choices does not match.'))
         const previous = field.getSelected()
         if (selected.length !== previous.length || selected.some((item) => !previous.includes(item))) {
           selected.length ? field.select(selected) : field.clear()
         }
       } else {
-        throw new Error('Jenis nilai tidak sesuai.')
+        throw new Error(t('Jenis nilai tidak sesuai.', 'The value type does not match.'))
       }
     } catch (error) {
-      throw new Error(`Isian pada kolom “${name}” belum bisa disimpan. Periksa format, panjang, dan pilihan yang tersedia.`, { cause: error })
+      throw new Error(t(`Isian pada kolom “${name}” belum bisa disimpan. Periksa format, panjang, dan pilihan yang tersedia.`, `The entry in “${name}” could not be saved. Check the format, length, and available choices.`), { cause: error })
     }
   }
 
@@ -457,7 +459,7 @@ export async function organizePdf(bytes: Uint8Array, arrangement: PageArrangemen
   const source = await PDFDocument.load(bytes, { updateMetadata: false })
   const original = source.getPages()
   if (!arrangement.length || new Set(arrangement.map(({ index }) => index)).size !== arrangement.length ||
-    arrangement.some(({ index }) => !original[index])) throw new Error('Susunan halaman PDF tidak valid.')
+    arrangement.some(({ index }) => !original[index])) throw new Error(t('Susunan halaman PDF tidak valid.', 'The PDF page order is not valid.'))
 
   // Bila semua halaman dipertahankan, gunakan referensi halaman asli agar formulir dan tautan internal ikut.
   const keepAll = arrangement.length === original.length

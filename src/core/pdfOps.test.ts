@@ -40,7 +40,7 @@ describe('huruf di luar font standar PDF', () => {
     const source = await doc.save()
     const message = /Huruf “😀” belum didukung/
     await expect(fillFormPdf(source, { Nama: 'Siti 😀' })).rejects.toThrow(message)
-    await expect(watermarkPdf(source, { text: 'SALIN 😀', opacity: 0.2, fontSize: 64, color: 'abu', diagonal: true }))
+    await expect(watermarkPdf(source, { text: 'SALIN 😀', opacity: 0.2, fontSize: 64, color: 'gray', diagonal: true }))
       .rejects.toThrow(message)
   })
 })
@@ -145,15 +145,15 @@ describe('tautan antarhalaman PDF', () => {
 describe('matchRoute', () => {
   it('mengenali beranda, alat, artikel, dan halaman statis', () => {
     expect(matchRoute('/').kind).toBe('home')
-    expect(matchRoute('/alat').kind).toBe('tools')
-    expect(matchRoute('/artikel').kind).toBe('articles')
-    expect(matchRoute('/privasi').kind).toBe('page')
+    expect(matchRoute('/tools').kind).toBe('tools')
+    expect(matchRoute('/guides').kind).toBe('articles')
+    expect(matchRoute('/privacy').kind).toBe('page')
     expect(matchRoute('/faq')).toEqual({ kind: 'page', key: 'faq' })
   })
 
   it('mengembalikan notFound untuk slug tak dikenal', () => {
-    expect(matchRoute('/alat/entah').kind).toBe('notFound')
-    expect(matchRoute('/artikel/entah').kind).toBe('notFound')
+    expect(matchRoute('/tools/entah').kind).toBe('notFound')
+    expect(matchRoute('/guides/entah').kind).toBe('notFound')
     expect(matchRoute('/halaman-acak').kind).toBe('notFound')
   })
 })
@@ -163,9 +163,9 @@ describe('siteRoutes', () => {
     const paths = siteRoutes().map((route) => route.path)
     expect(new Set(paths).size).toBe(paths.length)
     expect(paths).toContain('/')
-    expect(paths).toContain('/alat/gabung-pdf')
-    expect(paths).toContain('/artikel/cara-tanda-tangan-pdf-di-hp')
-    expect(paths).toContain('/privasi')
+    expect(paths).toContain('/tools/merge-pdf')
+    expect(paths).toContain('/guides/sign-pdf-on-phone')
+    expect(paths).toContain('/privacy')
     expect(paths.every((path) => matchRoute(path).kind !== 'notFound')).toBe(true)
   })
 })

@@ -1,4 +1,5 @@
 import type { Bbox } from 'tesseract.js'
+import { t } from '../i18n'
 import type { PhotoLine } from './photoLayout'
 
 export interface PhotoGraphic {
@@ -203,7 +204,7 @@ function footerGraphics({ data, width, height }: ImageData, stamp: Bbox, lines: 
     if (count < 32) continue
     result.push({
       bounds: pad(bounds, 2, width, height),
-      label: kind === 'stamp' ? 'Stempel' : 'Tanda tangan',
+      label: kind === 'stamp' ? t('Stempel', 'Stamp') : t('Tanda tangan', 'Signature'),
       ink,
     })
   }
@@ -236,7 +237,7 @@ export function findColorLogos(pixels: ImageData): PhotoGraphic[] {
       count * 4 < span * tall * 0.27) continue
     const window = pad(bounds, width * 0.009, width, height)
     const ink = inkBounds(pixels, window, 137)
-    logos.push({ bounds: pad(ink?.bounds ?? bounds, 3, width, height), label: 'Logo kop surat' })
+    logos.push({ bounds: pad(ink?.bounds ?? bounds, 3, width, height), label: t('Logo kop surat', 'Letterhead logo') })
   }
   return logos
 }
@@ -264,7 +265,7 @@ export function findPhotoGraphics(pixels: ImageData, lines: PhotoLine[], rules: 
       const { bounds, ink } = found
       if (bounds.y1 - bounds.y0 < height * 0.018 || bounds.x1 - bounds.x0 < width * 0.023 ||
         ink * 4 < width * height * 0.00055) continue
-      const graphic = { bounds: pad(bounds, 4, width, height), label: 'Logo kop surat' }
+      const graphic = { bounds: pad(bounds, 4, width, height), label: t('Logo kop surat', 'Letterhead logo') }
       if (!logos.some((logo) => coversPhotoLine(graphic, logo)) &&
         !lines.some((line) => coversPhotoLine(graphic, line))) result.push(graphic)
     }
@@ -280,7 +281,7 @@ export async function readPhotoGraphic(source: HTMLCanvasElement, graphic: Photo
   canvas.width = x1 - x0
   canvas.height = y1 - y0
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('Bagian gambar belum bisa diproses.')
+  if (!context) throw new Error(t('Bagian gambar belum bisa diproses.', 'This part of the image could not be processed.'))
   try {
     context.drawImage(source, x0, y0, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height)
     const image = context.getImageData(0, 0, canvas.width, canvas.height)
@@ -304,7 +305,7 @@ export async function readPhotoGraphic(source: HTMLCanvasElement, graphic: Photo
     }
     context.putImageData(image, 0, 0)
     const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
-    if (!blob) throw new Error('Bagian gambar belum bisa disimpan.')
+    if (!blob) throw new Error(t('Bagian gambar belum bisa disimpan.', 'This part of the image could not be saved.'))
     return new Uint8Array(await blob.arrayBuffer())
   } finally {
     canvas.width = 0

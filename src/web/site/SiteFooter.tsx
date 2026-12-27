@@ -1,7 +1,10 @@
+import { t } from '../../i18n'
 import { Link } from '../../router'
 import { ARTICLES, FEATURED_TOOLS, STATIC_PAGES, TOOLS } from '../../site/routes'
+import { DisplaySettings } from './DisplaySettings'
 import { SITE_NAME } from '../../site/site'
 import { consentNeeded } from '../../site/consent'
+import { OPEN_PRIVACY_SETTINGS } from '../../site/privacyPreferences'
 
 const year = new Date().getFullYear()
 
@@ -13,19 +16,19 @@ export function SiteFooter() {
           <div>
             <p className="font-serif text-base tracking-tight">{SITE_NAME}</p>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
-              Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak dikirim ke server.
+              {t('Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak dikirim ke server.', 'Sign and work with PDFs right in your browser. Your documents are not sent to a server.')}
             </p>
           </div>
 
-          <nav aria-label="Alat PDF" className="max-sm:hidden">
+          <nav aria-label={t('Alat PDF', 'PDF tools')} className="max-sm:hidden">
             <p className="text-sm font-medium text-muted">
-              Alat
+              {t('Alat', 'Tools')}
             </p>
             <ul className="mt-2 space-y-0.5">
               {FEATURED_TOOLS.slice(0, 6).map((tool) => (
                 <li key={tool.slug}>
                   <Link
-                    to={`/alat/${tool.slug}`}
+                    to={`/tools/${tool.slug}`}
                     className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {tool.name}
@@ -33,22 +36,22 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/alat" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
-                  Semua {TOOLS.length} alat
+                <Link to="/tools" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
+                  {t('Semua ', 'All ')}{TOOLS.length}{t(' alat', ' tools')}
                 </Link>
               </li>
             </ul>
           </nav>
 
-          <nav aria-label="Artikel" className="max-sm:hidden">
+          <nav aria-label={t('Artikel', 'Articles')} className="max-sm:hidden">
             <p className="text-sm font-medium text-muted">
-              Panduan
+              {t('Panduan', 'Guides')}
             </p>
             <ul className="mt-2 space-y-0.5">
               {ARTICLES.slice(0, 3).map((article) => (
                 <li key={article.slug}>
                   <Link
-                    to={`/artikel/${article.slug}`}
+                    to={`/guides/${article.slug}`}
                     className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {article.title}
@@ -56,16 +59,16 @@ export function SiteFooter() {
                 </li>
               ))}
               <li>
-                <Link to="/artikel" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
-                  Semua panduan
+                <Link to="/guides" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
+                  {t('Semua panduan', 'All guides')}
                 </Link>
               </li>
             </ul>
           </nav>
 
-          <nav aria-label="Informasi situs">
+          <nav aria-label={t('Informasi situs', 'Site information')}>
             <p className="text-sm font-medium text-muted">
-              Situs
+              {t('Situs', 'Site')}
             </p>
             <ul className="mt-2 space-y-0.5">
               {Object.values(STATIC_PAGES).map((page) => (
@@ -83,11 +86,11 @@ export function SiteFooter() {
                   <button
                     type="button"
                     onClick={() =>
-                      window.dispatchEvent(new CustomEvent('ttd:open-cookie-settings'))
+                      window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))
                     }
                     className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
-                    Pengaturan privasi
+                    {t('Pengaturan privasi', 'Privacy settings')}
                   </button>
                 </li>
               )}
@@ -95,11 +98,13 @@ export function SiteFooter() {
           </nav>
         </div>
 
+        <div className="mt-8"><DisplaySettings /></div>
+
         <div className="mt-8 flex flex-col gap-2 border-t border-line/70 pt-5 text-xs leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p>© {year} {SITE_NAME}. Gratis untuk dipakai.</p>
+            <p>© {year} {SITE_NAME}{t('. Gratis untuk dipakai.', '. Free to use.')}</p>
             <p className="mt-1">
-              Dibuat oleh{' '}
+              {t('Dibuat oleh', 'Made by')}{' '}
               <a
                 href="https://ilyasistiqama.id/"
                 target="_blank"
@@ -107,12 +112,12 @@ export function SiteFooter() {
                 className="rounded-sm font-medium text-ink-soft underline-offset-4 transition-colors hover:text-gold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
               >
                 Ilyas Istiqama
-                <span className="sr-only"> (buka di tab baru)</span>
+                <span className="sr-only">{t(' (buka di tab baru)', ' (opens in a new tab)')}</span>
               </a>
             </p>
           </div>
           <p>
-            Tanda tangan berbentuk gambar, bukan tanda tangan elektronik tersertifikasi PSrE.
+            {t('Tanda tangan berbentuk gambar, bukan tanda tangan elektronik tersertifikasi PSrE.', 'Signatures are images, not PSrE-certified electronic signatures.')}
           </p>
         </div>
       </div>

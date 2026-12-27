@@ -1,14 +1,16 @@
 import { BookOpen, CircleHelp, LayoutGrid, PenLine } from 'lucide-react'
+import { t } from '../../i18n'
 import { Link, useIsActive } from '../../router'
 import { SITE_NAME } from '../../site/site'
 import { cx } from '../ui'
+import { QuickSettings } from './DisplaySettings'
 import { InstallButton } from './InstallCard'
 
 const NAV = [
-  { to: '/', label: 'Tanda tangan', icon: PenLine },
-  { to: '/alat', label: 'Semua alat', icon: LayoutGrid },
-  { to: '/artikel', label: 'Panduan', icon: BookOpen },
-  { to: '/faq', label: 'Bantuan', icon: CircleHelp },
+  { to: '/', label: t('Tanda tangan', 'Signature'), icon: PenLine },
+  { to: '/tools', label: t('Semua alat', 'All tools'), icon: LayoutGrid },
+  { to: '/guides', label: t('Panduan', 'Guides'), icon: BookOpen },
+  { to: '/faq', label: t('Bantuan', 'Help'), icon: CircleHelp },
 ]
 
 export function SiteHeader() {
@@ -16,19 +18,19 @@ export function SiteHeader() {
     <>
       <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, beranda`}>
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={t(`${SITE_NAME}, beranda`, `${SITE_NAME}, home`)}>
             <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-9 rounded-lg" />
             <span className="font-serif text-xl tracking-tight">{SITE_NAME}</span>
           </Link>
-          <nav aria-label="Navigasi utama" className="ml-auto hidden items-center gap-1 md:flex">
+          <nav aria-label={t('Navigasi utama', 'Main navigation')} className="ml-auto hidden items-center gap-1 md:flex">
             {NAV.map((item) => <HeaderLink key={item.to} {...item} />)}
           </nav>
-          <div className="ml-auto md:ml-2"><InstallButton /></div>
+          <div className="ml-auto flex items-center gap-1 md:ml-2"><InstallButton /><QuickSettings /></div>
         </div>
       </header>
 
       {/* Di HP semua menu selalu terlihat dan mudah dijangkau jempol. */}
-      <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label={t('Navigasi bawah', 'Bottom navigation')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
         <div className="mx-auto grid max-w-lg grid-cols-4">
           {NAV.map((item) => <TabLink key={item.to} {...item} />)}
         </div>

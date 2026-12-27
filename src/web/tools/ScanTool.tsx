@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Camera, ChevronLeft, ChevronRight, RotateCw, Trash2, X } from 'lucide-react'
+import { pagesText, plural, t } from '../../i18n'
 import { isConvex, type Quad, type ScanFilter } from '../../core/docScan'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { newId } from '../../core/id'
@@ -12,15 +13,15 @@ import { cx } from '../ui'
 
 type Page = ScanSource & { id: string; sourceUrl: string; filter: ScanFilter; rotation: number; result: Blob | null; resultUrl: string; failed: boolean }
 
-const CORNERS = ['kiri atas', 'kanan atas', 'kanan bawah', 'kiri bawah']
-const FILTERS = [['bersih', 'Bersih'], ['asli', 'Warna asli'], ['hitam-putih', 'Hitam putih']] as const
+const CORNERS = [t('kiri atas', 'top left'), t('kanan atas', 'top right'), t('kanan bawah', 'bottom right'), t('kiri bawah', 'bottom left')]
+const FILTERS = [['clean', t('Bersih', 'Clean')], ['original', t('Warna asli', 'Original color')], ['black-white', t('Hitam putih', 'Black and white')]] as const
 
 function cameraMessage(error: unknown) {
   const name = (error as { name?: string } | null)?.name
-  if (name === 'NotAllowedError') return 'Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pilih foto dari galeri.'
-  if (name === 'NotFoundError' || name === 'OverconstrainedError') return 'Kamera tidak ditemukan. Pilih foto dari galeri.'
-  if (name === 'NotReadableError') return 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.'
-  return 'Kamera belum bisa dibuka. Pilih foto dari galeri.'
+  if (name === 'NotAllowedError') return t('Izin kamera ditolak. Izinkan kamera di pengaturan browser, atau pilih foto dari galeri.', 'Camera access was denied. Allow the camera in your browser settings, or choose photos from your gallery.')
+  if (name === 'NotFoundError' || name === 'OverconstrainedError') return t('Kamera tidak ditemukan. Pilih foto dari galeri.', 'No camera found. Choose photos from your gallery.')
+  if (name === 'NotReadableError') return t('Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu lalu coba lagi.', 'Another app is using the camera. Close that app and try again.')
+  return t('Kamera belum bisa dibuka. Pilih foto dari galeri.', 'The camera could not be opened. Choose photos from your gallery.')
 }
 
 function CameraView({ count, onShot, onClose, onError }: { count: number; onShot: (source: ScanSource) => void; onClose: () => void; onError: (message: string) => void }) {
@@ -36,7 +37,7 @@ function CameraView({ count, onShot, onClose, onError }: { count: number; onShot
     const stop = () => stream?.getTracks().forEach((track) => track.stop())
     void (async () => {
       try {
-        if (!navigator.mediaDevices?.getUserMedia) throw new Error('kamera tidak didukung')
+        if (!navigator.mediaDevices?.getUserMedia) throw new Error(t('kamera tidak didukung', 'camera not supported'))
         stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } } })
         if (!current || !video.current) return stop()
         video.current.srcObject = stream
@@ -59,24 +60,24 @@ function CameraView({ count, onShot, onClose, onError }: { count: number; onShot
     try {
       onShot(await scanFromVideo(video.current))
     } catch (error) {
-      onError(error instanceof Error ? error.message : 'Foto belum bisa diambil.')
+      onError(error instanceof Error ? error.message : t('Foto belum bisa diambil.', 'The photo could not be taken.'))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <section aria-label="Kamera" className="fixed inset-0 z-50 flex flex-col bg-black text-white">
+    <section aria-label={t('Kamera', 'Camera')} className="fixed inset-0 z-50 flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 py-3">
-        <p className="text-sm">{ready ? 'Usahakan keempat sudut kertas terlihat' : 'Membuka kamera…'}</p>
-        <button type="button" aria-label="Tutup kamera" onClick={onClose} className="grid size-10 place-items-center rounded-full bg-white/15"><X className="size-5" /></button>
+        <p className="text-sm">{ready ? t('Usahakan keempat sudut kertas terlihat', 'Try to keep all four corners of the paper in view') : t('Membuka kamera…', 'Opening camera…')}</p>
+        <button type="button" aria-label={t('Tutup kamera', 'Close camera')} onClick={onClose} className="grid size-10 place-items-center rounded-full bg-white/15"><X className="size-5" /></button>
       </div>
       <video ref={video} playsInline muted className="min-h-0 w-full flex-1 object-contain" />
       <div className="grid grid-cols-3 items-center px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <span className="text-sm">{count ? `${count} halaman` : ''}</span>
-        <button type="button" aria-label="Ambil foto" disabled={!ready || busy} onClick={() => void shoot()}
+        <span className="text-sm">{count ? pagesText(count) : ''}</span>
+        <button type="button" aria-label={t('Ambil foto', 'Take photo')} disabled={!ready || busy} onClick={() => void shoot()}
           className="mx-auto size-18 rounded-full border-4 border-white bg-white/30 active:bg-white disabled:opacity-40" />
-        <button type="button" onClick={onClose} disabled={!count} className="justify-self-end rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-40">Selesai</button>
+        <button type="button" onClick={onClose} disabled={!count} className="justify-self-end rounded-full bg-white px-4 py-2 text-sm font-semibold text-black disabled:opacity-40">{t('Selesai', 'Done')}</button>
       </div>
     </section>
   )
@@ -107,13 +108,13 @@ function CornerEditor({ page, onChange }: { page: Page; onChange: (quad: Quad) =
         setDraft(moved(active.current, (event.clientX - box.left) / box.width, (event.clientY - box.top) / box.height))
       }}
       onPointerUp={finish} onPointerCancel={finish}>
-      <img src={page.sourceUrl} alt="Foto asli" draggable={false} className="block w-full rounded-lg" />
+      <img src={page.sourceUrl} alt={t('Foto asli', 'Original photo')} draggable={false} className="block w-full rounded-lg" />
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden className="pointer-events-none absolute inset-0 size-full">
         <path fillRule="evenodd" fill="rgb(0 0 0 / 0.45)" d={`M0 0H100V100H0Z M${quad.map(({ x, y }) => `${x * 100} ${y * 100}`).join(' L')}Z`} />
         <polygon points={quad.map(({ x, y }) => `${x * 100},${y * 100}`).join(' ')} fill="none" stroke="var(--gold)" strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
       </svg>
       {quad.map((point, index) => (
-        <button key={index} type="button" aria-label={`Sudut ${CORNERS[index]}`} data-corner={index}
+        <button key={index} type="button" aria-label={t(`Sudut ${CORNERS[index]}`, `${CORNERS[index]} corner`)} data-corner={index}
           className="absolute grid size-11 -translate-1/2 cursor-move touch-none place-items-center"
           style={{ left: `${point.x * 100}%`, top: `${point.y * 100}%` }}
           onPointerDown={(event) => {
@@ -175,7 +176,7 @@ export default function ScanTool() {
   }
 
   const add = (source: ScanSource) => {
-    const page: Page = { ...source, id: newId(), sourceUrl: makeUrl(source.blob), filter: pages.at(-1)?.filter ?? 'bersih', rotation: 0, result: null, resultUrl: '', failed: false }
+    const page: Page = { ...source, id: newId(), sourceUrl: makeUrl(source.blob), filter: pages.at(-1)?.filter ?? 'clean', rotation: 0, result: null, resultUrl: '', failed: false }
     setPages((current) => [...current, page])
     setActiveId(page.id)
     void process(page)
@@ -185,11 +186,11 @@ export default function ScanTool() {
     setError('')
     const failures: string[] = []
     for (const [index, file] of files.entries()) {
-      setReading(`Mencari tepi kertas ${index + 1}/${files.length}…`)
+      setReading(t(`Mencari tepi kertas ${index + 1}/${files.length}…`, `Finding paper edges ${index + 1}/${files.length}…`))
       try {
         add(await scanFromFile(file))
       } catch (cause) {
-        failures.push(`${file.name}: ${cause instanceof Error ? cause.message : 'foto gagal dibaca.'}`)
+        failures.push(`${file.name}: ${cause instanceof Error ? cause.message : t('foto gagal dibaca.', '{<:photo|photos} could not be read.')}`)
       }
     }
     setReading('')
@@ -224,14 +225,14 @@ export default function ScanTool() {
     setBusy(true)
     setError('')
     try {
-      const files = pages.map((page, index) => new File([page.result!], `halaman-${index + 1}.jpg`, { type: 'image/jpeg' }))
-      const output = await imagesToPdf(files, { layout, margin: 0 }, 'Hasil scan')
+      const files = pages.map((page, index) => new File([page.result!], `${t('halaman', 'page')}-${index + 1}.jpg`, { type: 'image/jpeg' }))
+      const output = await imagesToPdf(files, { layout, margin: 0 }, t('Hasil scan', 'Scan result'))
       const now = new Date()
       const stamp = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-')
       downloadBlob(pdfBlob(output), `scan-${stamp}.pdf`)
-      trackDownload('scan-dokumen')
+      trackDownload('scan-document')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'PDF belum bisa dibuat.')
+      setError(cause instanceof Error ? cause.message : t('PDF belum bisa dibuat.', 'The PDF could not be created.'))
     } finally {
       setBusy(false)
     }
@@ -246,10 +247,10 @@ export default function ScanTool() {
     <ToolBody>
       <button type="button" onClick={() => { setError(''); setCamera(true) }}
         className="flex h-14 w-full items-center justify-center gap-2.5 rounded-2xl bg-ink font-medium text-on-ink">
-        <Camera className="size-5" strokeWidth={1.8} /> {pages.length ? 'Foto halaman berikutnya' : 'Buka kamera'}
+        <Camera className="size-5" strokeWidth={1.8} /> {pages.length ? t('Foto halaman berikutnya', 'Photograph the next page') : t('Buka kamera', 'Open camera')}
       </button>
-      <DropZone accept={PHOTO_ACCEPT} multiple compact={pages.length > 0} label={pages.length ? 'Tambah dari galeri' : 'Atau pilih foto dari galeri'}
-        hint="Bisa beberapa foto sekaligus" onFiles={(files) => void addFiles(files)} />
+      <DropZone accept={PHOTO_ACCEPT} multiple compact={pages.length > 0} label={pages.length ? t('Tambah dari galeri', 'Add from gallery') : t('Atau pilih foto dari galeri', 'Or choose photos from your gallery')}
+        hint={t('Bisa beberapa foto sekaligus', 'You can choose several photos at once')} onFiles={(files) => void addFiles(files)} />
       {camera && <CameraView count={pages.length} onShot={add} onClose={closeCamera} onError={failCamera} />}
       {reading && <Status tone="info">{reading}</Status>}
 
@@ -257,9 +258,9 @@ export default function ScanTool() {
         <ul className="flex gap-2 overflow-x-auto p-1">
           {pages.map((page, index) => (
             <li key={page.id}>
-              <button type="button" aria-label={`Halaman scan ${index + 1}`} aria-pressed={page.id === activeId} data-scan-ready={Boolean(page.result)} onClick={() => setActiveId(page.id)}
+              <button type="button" aria-label={t(`Halaman scan ${index + 1}`, `Scanned page ${index + 1}`)} aria-pressed={page.id === activeId} data-scan-ready={Boolean(page.result)} onClick={() => setActiveId(page.id)}
                 className={cx('relative grid h-28 w-20 place-items-center overflow-hidden rounded-lg bg-sunken', page.id === activeId ? 'ring-2 ring-gold' : 'ring-1 ring-line')}>
-                {page.resultUrl ? <img src={page.resultUrl} alt="" className="max-h-full max-w-full" /> : <span className="text-xs text-muted">{page.failed ? 'Gagal' : '…'}</span>}
+                {page.resultUrl ? <img src={page.resultUrl} alt="" className="max-h-full max-w-full" /> : <span className="text-xs text-muted">{page.failed ? t('Gagal', 'Failed') : '…'}</span>}
                 <span className="absolute bottom-1 left-1 rounded bg-ink px-1.5 text-xs text-on-ink">{index + 1}</span>
               </button>
             </li>
@@ -270,22 +271,22 @@ export default function ScanTool() {
       {active && (
         <div className="space-y-3 rounded-2xl bg-surface p-3 ring-1 ring-line">
           <div className="flex flex-wrap items-center gap-1">
-            <p className="mr-auto text-sm font-medium">Halaman {pages.indexOf(active) + 1}</p>
-            {([['Majukan halaman scan', ChevronLeft, () => shift(active, -1)], ['Mundurkan halaman scan', ChevronRight, () => shift(active, 1)],
-              ['Putar halaman scan', RotateCw, () => update(active, { rotation: (active.rotation + 90) % 360 })], ['Hapus halaman scan', Trash2, () => remove(active)]] as const).map(([label, Icon, action]) => (
+            <p className="mr-auto text-sm font-medium">{t('Halaman ', 'Page ')}{pages.indexOf(active) + 1}</p>
+            {([[t('Majukan halaman scan', 'Move scanned page earlier'), ChevronLeft, () => shift(active, -1)], [t('Mundurkan halaman scan', 'Move scanned page later'), ChevronRight, () => shift(active, 1)],
+              [t('Putar halaman scan', 'Rotate scanned page'), RotateCw, () => update(active, { rotation: (active.rotation + 90) % 360 })], [t('Hapus halaman scan', 'Delete scanned page'), Trash2, () => remove(active)]] as const).map(([label, Icon, action]) => (
               <button key={label} type="button" aria-label={label} title={label} onClick={action} className="grid size-9 place-items-center rounded-lg text-ink-soft hover:bg-sunken"><Icon className="size-4" /></button>
             ))}
           </div>
-          {!active.detected && <Status tone="info">Tepi kertas belum dikenali. Geser keempat titik ke sudut kertas.</Status>}
+          {!active.detected && <Status tone="info">{t('Tepi kertas belum dikenali. Geser keempat titik ke sudut kertas.', 'The paper edges were not found. Drag the four dots to the corners of the paper.')}</Status>}
           <Choice value={active.filter} options={FILTERS} onChange={(filter) => update(active, { filter })} />
           <div className="grid gap-4 md:grid-cols-2">
             <div className="px-4 py-3">
               <CornerEditor key={active.id} page={active} onChange={(quad) => update(active, { quad, detected: true })} />
-              <button type="button" onClick={() => update(active, { quad: FULL_PHOTO, detected: true })} className="mt-2 min-h-10 text-sm font-medium text-gold hover:underline">Pakai seluruh foto</button>
+              <button type="button" onClick={() => update(active, { quad: FULL_PHOTO, detected: true })} className="mt-2 min-h-10 text-sm font-medium text-gold hover:underline">{t('Pakai seluruh foto', 'Use the whole photo')}</button>
             </div>
             <div className="grid min-h-40 place-items-center rounded-lg bg-sunken p-3">
-              {active.resultUrl ? <img src={active.resultUrl} alt="Hasil scan" className={cx('max-h-[60dvh] max-w-full shadow', !active.result && 'opacity-50')} />
-                : <p className="text-sm text-muted">{active.failed ? 'Halaman ini gagal diproses. Hapus lalu foto ulang.' : 'Meluruskan…'}</p>}
+              {active.resultUrl ? <img src={active.resultUrl} alt={t('Hasil scan', 'Scan result')} className={cx('max-h-[60dvh] max-w-full shadow', !active.result && 'opacity-50')} />
+                : <p className="text-sm text-muted">{active.failed ? t('Halaman ini gagal diproses. Hapus lalu foto ulang.', 'This page could not be processed. Delete it and take the photo again.') : t('Meluruskan…', 'Straightening…')}</p>}
             </div>
           </div>
         </div>
@@ -293,9 +294,9 @@ export default function ScanTool() {
 
       {pages.length > 0 && (
         <>
-          <Choice value={layout} options={[['a4', 'Halaman A4'], ['auto', 'Ikuti ukuran kertas']]} onChange={setLayout} />
-          <ActionButton busy={busy || waiting} busyLabel={waiting ? 'Meluruskan halaman…' : 'Membuat PDF…'} disabled={pages.some((page) => page.failed)} onClick={() => void save()}>
-            Buat PDF ({pages.length} halaman)
+          <Choice value={layout} options={[['a4', t('Halaman A4', 'A4 pages')], ['auto', t('Ikuti ukuran kertas', 'Match paper size')]]} onChange={setLayout} />
+          <ActionButton busy={busy || waiting} busyLabel={waiting ? t('Meluruskan halaman…', 'Straightening pages…') : t('Membuat PDF…', 'Creating PDF…')} disabled={pages.some((page) => page.failed)} onClick={() => void save()}>
+            {t('Buat PDF (', 'Create PDF (')}{pages.length}{t(' halaman)', ` ${plural(pages.length, 'page')})`)}
           </ActionButton>
         </>
       )}

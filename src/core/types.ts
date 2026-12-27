@@ -6,16 +6,16 @@ export type Signature = {
   /** lebar / tinggi */
   aspect: number
   /** kosong = tanda tangan atau paraf */
-  kind?: 'stempel'
+  kind?: 'stamp'
 }
 
-export type MarkColor = 'hitam' | 'biru' | 'merah'
-export type SymbolKind = 'centang' | 'silang' | 'titik'
+export type MarkColor = 'black' | 'blue' | 'red'
+export type SymbolKind = 'check' | 'cross' | 'dot'
 
 /** Teks atau simbol yang digambar sebagai vektor, bukan gambar. */
 export type Mark =
   | {
-      kind: 'teks'
+      kind: 'text'
       text: string
       color: MarkColor
       bold: boolean

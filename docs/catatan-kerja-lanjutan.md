@@ -18,7 +18,7 @@
   Panel privasi menyediakan pilihan terpisah untuk analitik dan iklan sesuai layanan yang
   dikonfigurasi. AdSense memerlukan CMP dan hanya berjalan pada katalog dan panduan.
 - Pelacakan konversi "dokumen berhasil diunduh" lewat hook analitik tanpa dependensi.
-- 26 alat yang dikelompokkan di `/alat` (`TOOL_GROUPS` di `src/site/routes.ts`); beranda, menu, dan
+- 26 alat yang dikelompokkan di `/tools` (`TOOL_GROUPS` di `src/site/routes.ts`); beranda, menu, dan
   footer hanya menampilkan `FEATURED_TOOLS`.
 - Cross-link "alat lain" setelah unduh untuk menahan sesi.
 - Ekspor tanda tangan tersimpan sebagai PNG transparan (tombol unduh di kartu tanda tangan, di
@@ -29,7 +29,7 @@
 ## Penambahan fitur (24 Desember 2026)
 
 - **Layar tanda tangan** punya tiga panel: tanda tangan (dengan paraf semua halaman), teks & centang,
-  dan stempel. `/alat/tulis-di-pdf` dan `/alat/stempel-pdf` membuka layar yang sama dengan panel berbeda.
+  dan stempel. `/tools/write-on-pdf` dan `/tools/stamp-pdf` membuka layar yang sama dengan panel berbeda.
 - **Alat baru:** Kunci PDF, Buka Kunci PDF, Nomor Halaman, Potong Margin, Ratakan, PDF ke Word, Ambil Teks,
   dan Scan Dokumen.
 - **Bagikan dari HP:** panel hasil memakai Web Share API dan hanya muncul bila browser mendukungnya.

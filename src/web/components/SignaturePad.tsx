@@ -1,20 +1,21 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Eraser } from 'lucide-react'
+import { t } from '../../i18n'
 import { canvasToSignature } from '../../core/image'
 import type { SignatureImage } from '../../core/image'
 import { cx } from '../ui'
 import { SaveActions } from './SaveActions'
 
 const INKS = [
-  { name: 'Hitam', value: '#1b1915' },
-  { name: 'Biru', value: '#1d3f8f' },
-  { name: 'Merah', value: '#9a2b22' },
+  { name: t('Hitam', 'Black'), value: '#1b1915' },
+  { name: t('Biru', 'Blue'), value: '#1d3f8f' },
+  { name: t('Merah', 'Red'), value: '#9a2b22' },
 ]
 
 const WIDTHS = [
-  { label: 'Tipis', value: 2.2 },
-  { label: 'Sedang', value: 3.4 },
-  { label: 'Tebal', value: 5 },
+  { label: t('Tipis', 'Thin'), value: 2.2 },
+  { label: t('Sedang', 'Medium'), value: 3.4 },
+  { label: t('Tebal', 'Bold'), value: 5 },
 ]
 
 type Point = { x: number; y: number }
@@ -56,7 +57,7 @@ interface Props {
   children?: ReactNode
 }
 
-export function SignaturePad({ onSave, onKeep, saveLabel = 'Simpan tanda tangan', busy, children }: Props) {
+export function SignaturePad({ onSave, onKeep, saveLabel = t('Simpan tanda tangan', 'Save signature'), busy, children }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const strokes = useRef<Stroke[]>([])
   const drawing = useRef<{ pointerId: number; stroke: Stroke } | null>(null)
@@ -144,24 +145,24 @@ export function SignaturePad({ onSave, onKeep, saveLabel = 'Simpan tanda tangan'
           onPointerMove={handleMove}
           onPointerUp={handleUp}
           onPointerCancel={handleUp}
-          aria-label="Area gambar tanda tangan"
+          aria-label={t('Area gambar tanda tangan', 'Signature drawing area')}
         />
         {empty && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
-            <span className="font-serif text-lg text-[#6a6457] italic">Tanda tangan di sini</span>
+            <span className="font-serif text-lg text-[#6a6457] italic">{t('Tanda tangan di sini', 'Sign here')}</span>
             <span className="h-px w-2/3 border-t border-dashed border-[#c9c0b0]" />
           </div>
         )}
       </div>
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5" role="group" aria-label="Warna tinta">
+        <div className="flex items-center gap-1.5" role="group" aria-label={t('Warna tinta', 'Ink color')}>
           {INKS.map((color) => (
             <button
               key={color.value}
               type="button"
               onClick={() => setInk(color.value)}
-              aria-label={`Tinta ${color.name}`}
+              aria-label={t(`Tinta ${color.name}`, `${color.name} ink`)}
               aria-pressed={ink === color.value}
               className={cx(
                 'size-9 rounded-full ring-1 ring-line transition',
@@ -171,7 +172,7 @@ export function SignaturePad({ onSave, onKeep, saveLabel = 'Simpan tanda tangan'
             />
           ))}
         </div>
-        <div className="flex items-center gap-1 rounded-full bg-sunken p-1" role="group" aria-label="Ketebalan">
+        <div className="flex items-center gap-1 rounded-full bg-sunken p-1" role="group" aria-label={t('Ketebalan', 'Thickness')}>
           {WIDTHS.map((option) => (
             <button
               key={option.label}
@@ -192,7 +193,7 @@ export function SignaturePad({ onSave, onKeep, saveLabel = 'Simpan tanda tangan'
       <div className="mt-2 flex justify-end">
         <button type="button" onClick={clear} disabled={empty}
           className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-soft transition hover:bg-sunken disabled:opacity-40">
-          <Eraser className="size-4.5" strokeWidth={1.8} /> Ulangi gambar
+          <Eraser className="size-4.5" strokeWidth={1.8} />{t(' Ulangi gambar', ' Start over')}
         </button>
       </div>
 

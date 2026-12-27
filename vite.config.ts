@@ -23,7 +23,7 @@ function ocrAssets(): Plugin {
   }
 
   return {
-    name: 'ttd-ocr-assets',
+    name: 'ocr-assets',
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url?.split('?')[0] ?? ''
@@ -60,7 +60,7 @@ function routeFallback(): Plugin {
   }
 
   return {
-    name: 'ttd-route-fallback',
+    name: 'route-fallback',
     configurePreviewServer(server) {
       server.middlewares.use((req, _res, next) => {
         const url = req.url?.split('?')[0] ?? '/'
@@ -116,13 +116,13 @@ export default defineConfig({
         // Muncul saat ikon aplikasi ditekan lama (HP) atau diklik kanan (laptop).
         shortcuts: [
           { name: 'Tanda tangan PDF', url: base },
-          { name: 'Foto kertas jadi PDF', url: `${base}alat/scan-dokumen/` },
-          { name: 'Kompres PDF', url: `${base}alat/kompres-pdf/` },
-          { name: 'Gabung PDF', url: `${base}alat/gabung-pdf/` },
+          { name: 'Foto kertas jadi PDF', url: `${base}tools/scan-document/` },
+          { name: 'Kompres PDF', url: `${base}tools/compress-pdf/` },
+          { name: 'Gabung PDF', url: `${base}tools/merge-pdf/` },
         ].map((item) => ({ ...item, icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] })),
         screenshots: [
-          { src: 'layar-hp.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Tanda tangan PDF di HP' },
-          { src: 'layar-laptop.png', sizes: '1366x768', type: 'image/png', form_factor: 'wide', label: 'Tanda tangan PDF di laptop' },
+          { src: 'screenshot-phone.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Tanda tangan PDF di HP' },
+          { src: 'screenshot-laptop.png', sizes: '1366x768', type: 'image/png', form_factor: 'wide', label: 'Tanda tangan PDF di laptop' },
         ],
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
@@ -138,8 +138,10 @@ export default defineConfig({
           '**/ocr/core/**',
           '**/worker.min-*.js',
           '404.html',
+          // Halaman pengalih alamat lama.
+          '{alat,artikel,tentang,privasi,syarat}/**',
           'og.png',
-          'layar-*.png',
+          'screenshot-*.png',
         ],
         // Tiap rute punya HTML hasil prerender sendiri, jadi tidak ada fallback
         // ke beranda: fallback justru menukar HTML rute lain dan memicu
@@ -149,11 +151,22 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         // Skrip iklan/analitik tidak boleh masuk cache: selalu ambil dari jaringan.
         runtimeCaching: [
+          // Alamat yang tidak tersimpan: tampilkan halaman "tidak ada internet", bukan galat browser.
+          {
+            urlPattern: ({ request, url }) => request.mode === 'navigate' && url.pathname.includes('/en/'),
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: 'en/offline/index.html' } },
+          },
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: 'offline/index.html' } },
+          },
           {
             // Mesin qpdf (kunci, buka kunci, ratakan) disimpan setelah pertama kali dipakai.
             urlPattern: /\/assets\/[^/]+\.wasm$/,
             handler: 'CacheFirst',
-            options: { cacheName: 'mesin-pdf', expiration: { maxEntries: 4 } },
+            options: { cacheName: 'pdf-engine', expiration: { maxEntries: 4 } },
           },
           {
             urlPattern: /^https:\/\/(pagead2\.googlesyndication\.com|googleads\.g\.doubleclick\.net|www\.googletagmanager\.com|www\.google-analytics\.com|plausible\.io)\//,

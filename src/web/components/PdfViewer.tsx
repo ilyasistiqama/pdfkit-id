@@ -9,6 +9,7 @@ import {
 } from 'react'
 import { RotateCw, X } from 'lucide-react'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
+import { t } from '../../i18n'
 import { clamp, snapMove, TILT_LIMIT, type Guides, type SignRect } from '../../core/geometry'
 import { BASELINE, LINE_HEIGHT, MARK_FONT, markColors, markLines, placementAspect, symbolShapes } from '../../core/marks'
 import type { Mark, Placement, Signature } from '../../core/types'
@@ -139,7 +140,7 @@ export function PdfViewer({
     <div className="flex h-full min-h-0">
       <nav
         ref={railRef}
-        aria-label="Halaman dokumen"
+        aria-label={t('Halaman dokumen', 'Document pages')}
         className="hidden w-[88px] shrink-0 overflow-y-auto border-r border-line/60 px-2 py-3 lg:block"
       >
         <div className="space-y-2">
@@ -247,7 +248,7 @@ function Thumb({ doc, index, active, onPick }: ThumbProps) {
         type="button"
         data-thumb={index}
         onClick={() => onPick(index)}
-        aria-label={`Ke halaman ${index + 1}`}
+        aria-label={t(`Ke halaman ${index + 1}`, `Go to page ${index + 1}`)}
         aria-current={active}
         className={cx(
           'block w-full rounded-lg p-1 transition',
@@ -470,7 +471,7 @@ function Overlay({
   const rootRef = useRef<HTMLDivElement>(null)
   const mounted = useRef(false)
   const { rect, mark } = placement
-  const noun = mark ? (mark.kind === 'teks' ? 'teks' : 'tanda') : signature?.kind === 'stempel' ? 'stempel' : 'tanda tangan'
+  const noun = mark ? (mark.kind === 'text' ? t('teks', 'text') : t('tanda', 'mark')) : signature?.kind === 'stamp' ? t('stempel', 'stamp') : t('tanda tangan', 'signature')
 
   // Tanda tangan baru langsung dibawa ke tengah layar supaya kelihatan.
   useEffect(() => {
@@ -561,7 +562,7 @@ function Overlay({
         passive && 'pointer-events-none',
         // Tanda kecil diberi area sentuh lebih luas daripada gambarnya.
         mark && "before:absolute before:-inset-2 before:content-['']",
-        signature?.kind === 'stempel' && 'mix-blend-multiply',
+        signature?.kind === 'stamp' && 'mix-blend-multiply',
       )}
       style={{
         left: `${rect.x * 100}%`,
@@ -580,7 +581,7 @@ function Overlay({
       ) : (
         <img
           src={signature?.dataUrl}
-          alt={signature?.kind === 'stempel' ? 'Stempel' : 'Tanda tangan'}
+          alt={signature?.kind === 'stamp' ? t('Stempel', 'Stamp') : t('Tanda tangan', 'Signature')}
           draggable={false}
           className="pointer-events-none block w-full"
           style={{ opacity: placement.opacity ?? 1 }}
@@ -598,7 +599,7 @@ function Overlay({
             type="button"
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onDelete(placement.id)}
-            aria-label={`Hapus ${noun} dari halaman`}
+            aria-label={t(`Hapus ${noun} dari halaman`, `Remove ${noun} from the page`)}
             className={cx(mark ? '-top-8 -right-8 pointer-coarse:-top-11 pointer-coarse:-right-12' : '-top-3 -right-3 pointer-coarse:-top-8 pointer-coarse:-right-7', 'absolute grid size-7 pointer-coarse:size-9 place-items-center rounded-full bg-ink text-on-ink shadow-sm ring-2 ring-surface')}
           >
             <X className="size-3.5" strokeWidth={2.4} />
@@ -609,8 +610,8 @@ function Overlay({
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
-            aria-label={`Putar ${noun}`}
-            title={`Putar ${noun}`}
+            aria-label={t(`Putar ${noun}`, `Rotate ${noun}`)}
+            title={t(`Putar ${noun}`, `Rotate ${noun}`)}
             className="absolute -top-9 left-1/2 grid size-8 -translate-x-1/2 cursor-grab pointer-coarse:-top-12 pointer-coarse:size-10 place-items-center rounded-full bg-surface text-gold shadow-sm ring-1 ring-line"
           >
             <RotateCw className="size-3.5" strokeWidth={2} />
@@ -635,7 +636,7 @@ function Overlay({
 /** Pratinjau vektor dengan ukuran relatif yang sama seperti hasil ekspor. */
 function MarkView({ mark, aspect }: { mark: Mark; aspect: number }) {
   const color = markColors[mark.color].hex
-  if (mark.kind !== 'teks') {
+  if (mark.kind !== 'text') {
     const shape = symbolShapes[mark.kind]
     return (
       <svg viewBox="0 0 100 100" role="img" aria-label={shape.label} className="pointer-events-none block w-full overflow-visible">

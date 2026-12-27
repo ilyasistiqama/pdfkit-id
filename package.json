@@ -10,7 +10,9 @@
     "test": "vitest run --testTimeout=30000",
     "test:dev": "node scripts/check-dev.mjs",
     "test:e2e": "node scripts/e2e.mjs",
-    "test:fitur": "node scripts/e2e-fitur.mjs",
+    "test:features": "node scripts/e2e-features.mjs",
+    "test:tools": "node scripts/e2e-tools.mjs",
+    "test:pages": "node scripts/e2e-pages.mjs",
     "test:ocr": "OCR_MIN=0.99 node scripts/ocr-bench.mjs"
   },
   "dependencies": {

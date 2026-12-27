@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Loader2, X } from 'lucide-react'
+import { t } from '../../i18n'
 import { formatBytes } from '../../core/download'
 import { PickContent, pickAreaClass, useDropArea } from '../components/PickArea'
 import { btnPrimary, cx } from '../ui'
@@ -85,7 +86,7 @@ export function FileList({
                 type="button"
                 onClick={() => onMove(index, index - 1)}
                 disabled={index === 0}
-                aria-label={`Naikkan ${file.name}`}
+                aria-label={t(`Naikkan ${file.name}`, `Move ${file.name} up`)}
                 className="grid size-10 place-items-center rounded-full text-lg text-ink-soft transition hover:bg-sunken disabled:opacity-25"
               >
                 ↑
@@ -94,7 +95,7 @@ export function FileList({
                 type="button"
                 onClick={() => onMove(index, index + 1)}
                 disabled={index === files.length - 1}
-                aria-label={`Turunkan ${file.name}`}
+                aria-label={t(`Turunkan ${file.name}`, `Move ${file.name} down`)}
                 className="grid size-10 place-items-center rounded-full text-lg text-ink-soft transition hover:bg-sunken disabled:opacity-25"
               >
                 ↓
@@ -104,7 +105,7 @@ export function FileList({
           <button
             type="button"
             onClick={() => onRemove(index)}
-            aria-label={`Hapus ${file.name}`}
+            aria-label={t(`Hapus ${file.name}`, `Remove ${file.name}`)}
             className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-sunken hover:text-loss"
           >
             <X className="size-4.5" strokeWidth={2} />
@@ -136,7 +137,7 @@ export function ActionButton({
       className={cx(btnPrimary, 'w-full')}
     >
       {busy && <Loader2 className="size-5 animate-spin" />}
-      {busy ? (busyLabel ?? 'Memproses…') : children}
+      {busy ? (busyLabel ?? t('Memproses…', 'Processing…')) : children}
     </button>
   )
 }
@@ -194,7 +195,7 @@ export function PickedFile({ file, detail, disabled, onChange }: { file: File; d
         <p className="truncate text-sm font-medium text-ink">{file.name}</p>
         <p className="text-xs text-muted">{detail ? `${detail} · ` : ''}{formatBytes(file.size)}</p>
       </div>
-      <button type="button" disabled={disabled} onClick={onChange} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40">Ganti berkas</button>
+      <button type="button" disabled={disabled} onClick={onChange} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40">{t('Ganti berkas', 'Change file')}</button>
     </div>
   )
 }

@@ -9,16 +9,18 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
+import { LANG, langPrefix } from './i18n'
 import { BASE_PATH, href } from './site/site'
 import { adsConfigured, isAdvertisingPath } from './site/ads'
 
-const ROUTE_EVENT = 'ttd:route'
+const ROUTE_EVENT = 'app:route'
 
-/** Path saat ini tanpa base, selalu diawali "/" dan tanpa garis miring akhir. */
+/** Path saat ini tanpa base dan awalan bahasa, selalu diawali "/" dan tanpa garis miring akhir. */
 function readPath(): string {
   if (typeof window === 'undefined') return '/'
   let path = window.location.pathname
   if (BASE_PATH && path.startsWith(BASE_PATH)) path = path.slice(BASE_PATH.length)
+  path = path.slice(langPrefix(LANG).length)
   path = path.replace(/\/index\.html$/i, '/').replace(/\/+$/, '')
   return path || '/'
 }

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { plural, t } from '../../i18n'
 import { imagesToPdf, uniqueName } from '../../core/pdfOps'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { trackDownload } from '../../site/analytics'
@@ -26,11 +27,11 @@ export function JpgToPdfTool() {
     setBusy(true)
     setError('')
     try {
-      const output = await imagesToPdf(files, { layout, margin: layout === 'a4' ? margin : 0 }, 'Foto ke PDF')
-      downloadBlob(pdfBlob(output), uniqueName('gambar.pdf', new Set()))
-      trackDownload('foto-ke-pdf')
+      const output = await imagesToPdf(files, { layout, margin: layout === 'a4' ? margin : 0 }, t('Foto ke PDF', 'Photo to PDF'))
+      downloadBlob(pdfBlob(output), uniqueName(t('gambar.pdf', 'images.pdf'), new Set()))
+      trackDownload('photo-to-pdf')
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Gagal membuat PDF dari gambar.')
+      setError(cause instanceof Error ? cause.message : t('Gagal membuat PDF dari gambar.', 'The PDF could not be made from these images.'))
     } finally {
       setBusy(false)
     }
@@ -43,18 +44,18 @@ export function JpgToPdfTool() {
         multiple
         onFiles={(next) => setFiles((current) => [...current, ...next])}
         compact={files.length > 0}
-        label={files.length ? 'Tambah foto lagi' : 'Pilih beberapa foto'}
-        hint={files.length ? undefined : `${PHOTO_HINT} sesuai dukungan browser`}
+        label={files.length ? t('Tambah foto lagi', 'Add more photos') : t('Pilih beberapa foto', 'Choose several photos')}
+        hint={files.length ? undefined : t(`${PHOTO_HINT} sesuai dukungan browser`, `${PHOTO_HINT}, depending on your browser`)}
       />
 
       <FileList files={files} onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))} onMove={move} />
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Ukuran halaman">
+        <Field label={t('Ukuran halaman', 'Page size')}>
           <div className="grid grid-cols-2 gap-1 rounded-xl bg-sunken p-1">
             {([
               ['a4', 'A4'],
-              ['auto', 'Ikut gambar'],
+              ['auto', t('Ikut gambar', 'Match image')],
             ] as const).map(([value, label]) => (
               <button
                 key={value}
@@ -90,8 +91,8 @@ export function JpgToPdfTool() {
 
       {error && <Status tone="error">{error}</Status>}
 
-      <ActionButton busy={busy} disabled={!files.length} onClick={() => void run()} busyLabel="Menyusun…">
-        Buat PDF ({files.length} halaman)
+      <ActionButton busy={busy} disabled={!files.length} onClick={() => void run()} busyLabel={t('Menyusun…', 'Arranging…')}>
+        {t('Buat PDF (', 'Create PDF (')}{files.length}{t(' halaman)', ` ${plural(files.length, 'page')})`)}
       </ActionButton>
     </ToolBody>
   )

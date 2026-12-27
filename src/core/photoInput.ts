@@ -1,8 +1,10 @@
+import { t } from '../i18n'
+
 export const PHOTO_ACCEPT = [
   'image/jpeg', 'image/pjpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/bmp', 'image/tiff',
   '.jpg', '.jpeg', '.jfif', '.jpe', '.pjpeg', '.pjp', '.png', '.webp', '.avif', '.gif', '.bmp', '.heic', '.heif', '.tif', '.tiff',
 ].join(',')
-export const PHOTO_HINT = 'JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF, atau TIFF'
+export const PHOTO_HINT = t('JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF, atau TIFF', 'JPG/JPEG, PNG, WebP, AVIF, GIF, BMP, HEIC/HEIF, or TIFF')
 
 const heicBrands = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs'])
 
@@ -28,7 +30,7 @@ export function detectPhotoType(bytes: Uint8Array) {
 }
 
 export function unknownPhotoError() {
-  return new Error(`Format gambar tidak dikenali. Gunakan ${PHOTO_HINT}.`)
+  return new Error(t(`Format gambar tidak dikenali. Gunakan ${PHOTO_HINT}.`, `Image format not recognized. Use ${PHOTO_HINT}.`))
 }
 
 export async function normalizePhotoFile(file: File) {
@@ -46,7 +48,7 @@ export async function decodePhotoUrl(url: string) {
   } catch {
     // Browser bisa menolak format tertentu atau file yang rusak.
   }
-  throw new Error('Gambar rusak atau formatnya belum didukung browser ini. Coba buka di browser lain atau simpan sebagai JPG/PNG.')
+  throw new Error(t('Gambar rusak atau formatnya belum didukung browser ini. Coba buka di browser lain atau simpan sebagai JPG/PNG.', 'The image is damaged or this browser does not support its format. Try another browser or save it as JPG/PNG.'))
 }
 
 export async function withPhotoImage<T>(blob: Blob, run: (image: HTMLImageElement) => T | Promise<T>) {

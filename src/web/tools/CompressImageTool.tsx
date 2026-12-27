@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LOCALE, plural, t } from '../../i18n'
 import { canEncode, compressImageToTarget, MIN_TARGET, outputName, type CompressedImage, type OutputFormat } from '../../core/compressImage'
 import { downloadAll, downloadBlob, formatBytes } from '../../core/download'
 import { PHOTO_ACCEPT, PHOTO_HINT } from '../../core/photoInput'
@@ -13,10 +14,10 @@ const QUICK = [
 ] as const
 
 const FORMATS: Array<[OutputFormat, string, string]> = [
-  ['jpg', 'JPG', 'Paling umum diterima formulir dan situs.'],
-  ['jpeg', 'JPEG', 'Sama dengan JPG, hanya nama ekstensinya .jpeg.'],
-  ['webp', 'WebP', 'Lebih kecil dari JPG pada kualitas yang sama, tetapi tidak semua situs menerimanya.'],
-  ['png', 'PNG', 'Mempertahankan transparansi. Untuk foto, target kecil membuat warna disederhanakan atau resolusi dikecilkan.'],
+  ['jpg', 'JPG', t('Paling umum diterima formulir dan situs.', 'Accepted by most forms and websites.')],
+  ['jpeg', 'JPEG', t('Sama dengan JPG, hanya nama ekstensinya .jpeg.', 'Same as JPG, only the file name ends in .jpeg.')],
+  ['webp', 'WebP', t('Lebih kecil dari JPG pada kualitas yang sama, tetapi tidak semua situs menerimanya.', 'Smaller than JPG at the same quality, but not every website accepts it.')],
+  ['png', 'PNG', t('Mempertahankan transparansi. Untuk foto, target kecil membuat warna disederhanakan atau resolusi dikecilkan.', 'Keeps transparency. For photos, a small target means fewer colors or a lower resolution.')],
 ]
 
 type Item = { file: File; name: string; result?: CompressedImage; url?: string; error?: string }
@@ -66,13 +67,13 @@ export default function CompressImageTool() {
         const name = count === 1 ? base : base.replace(/(\.[a-z]+)$/, `-${count}$1`)
         try {
           const result = await compressImageToTarget(file, target, { format, signal: controller.signal })
-          if (result.blob.size > target) throw new Error('Hasil melebihi target.')
+          if (result.blob.size > target) throw new Error(t('Hasil melebihi target.', 'The result is larger than the target.'))
           const url = URL.createObjectURL(result.blob)
           urls.current.push(url)
           next.push({ file, name, result, url })
         } catch (cause) {
           if (controller.signal.aborted) throw cause
-          next.push({ file, name, error: cause instanceof Error ? cause.message : 'Gagal mengompres foto ini.' })
+          next.push({ file, name, error: cause instanceof Error ? cause.message : t('Gagal mengompres foto ini.', 'This photo could not be compressed.') })
         }
         setItems([...next])
         setProgress({ done: index + 1, total: files.length })
@@ -97,20 +98,20 @@ export default function CompressImageTool() {
         accept={PHOTO_ACCEPT}
         multiple
         compact={files.length > 0}
-        label={files.length ? 'Tambah foto lagi' : 'Pilih foto'}
-        hint={files.length ? undefined : `Bisa beberapa sekaligus. Juga menerima JFIF, ${PHOTO_HINT.replace('JPG/JPEG, ', '')}.`}
+        label={files.length ? t('Tambah foto lagi', 'Add more photos') : t('Pilih foto', 'Choose photo')}
+        hint={files.length ? undefined : t(`Bisa beberapa sekaligus. Juga menerima JFIF, ${PHOTO_HINT.replace('JPG/JPEG, ', '')}.`, `You can choose several at once. JFIF, ${PHOTO_HINT.replace('JPG/JPEG, ', '')} also work.`)}
         onFiles={(next) => { if (busy) return; setFiles((current) => [...current, ...next]); reset() }}
       />
       <FileList files={files} onRemove={(index) => { if (busy) return; setFiles((current) => current.filter((_, i) => i !== index)); reset() }} />
 
       <fieldset disabled={busy} className="space-y-3 disabled:opacity-60">
-        <Field label="Format hasil">
+        <Field label={t('Format hasil', 'Result format')}>
           <div className="grid grid-cols-4 gap-1 rounded-xl bg-sunken p-1">
             {FORMATS.map(([value, label]) => {
               const disabled = value === 'webp' && !webpOk
               return (
                 <button key={value} type="button" aria-pressed={format === value} disabled={disabled}
-                  title={disabled ? 'Browser ini belum bisa membuat WebP' : undefined}
+                  title={disabled ? t('Browser ini belum bisa membuat WebP', 'This browser cannot create WebP yet') : undefined}
                   onClick={() => { setFormat(value); reset() }}
                   className={format === value
                     ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
@@ -123,11 +124,11 @@ export default function CompressImageTool() {
         </Field>
         <p className="text-xs text-muted">{FORMATS.find(([value]) => value === format)![2]}</p>
         <div className="grid grid-cols-[1fr_6rem] gap-2">
-          <Field label="Ukuran maksimum per foto">
+          <Field label={t('Ukuran maksimum per foto', 'Maximum size per photo')}>
             <input className={inputClass} type="number" min="2" step="any" inputMode="decimal" value={targetValue}
               onChange={(event) => { setTargetValue(event.target.value); reset() }} />
           </Field>
-          <Field label="Satuan">
+          <Field label={t('Satuan', 'Unit')}>
             <select className={inputClass} value={targetUnit}
               onChange={(event) => { setTargetUnit(event.target.value as keyof typeof units); reset() }}>
               <option>KB</option><option>MB</option>
@@ -148,27 +149,25 @@ export default function CompressImageTool() {
           })}
         </div>
         <p className="text-xs text-muted">
-          Kualitas dibuat setinggi mungkin. Resolusi hanya dikecilkan bila targetnya sangat kecil. Foto yang dikompres ulang
-          tidak lagi membawa data EXIF seperti lokasi GPS. JPG/JPEG tidak mendukung transparansi, jadi latar transparan
-          menjadi putih.
+          {t('Kualitas dibuat setinggi mungkin. Resolusi hanya dikecilkan bila targetnya sangat kecil. Foto yang dikompres ulang tidak lagi membawa data EXIF seperti lokasi GPS. JPG/JPEG tidak mendukung transparansi, jadi latar transparan menjadi putih.', 'Quality is kept as high as possible. The resolution is only reduced if the target is very small. Compressed photos no longer carry EXIF data such as GPS location. JPG/JPEG has no transparency, so transparent backgrounds become white.')}
         </p>
       </fieldset>
 
-      {invalidTarget && <Status tone="info">Masukkan ukuran minimal 2 KB.</Status>}
-      {busy && <Progress value={progress.done} total={progress.total} unit="foto" />}
-      <ActionButton busy={busy} disabled={!files.length || invalidTarget} onClick={() => void run()} busyLabel="Mengompres…">
-        Kompres {files.length > 1 ? `${files.length} foto` : 'foto'} ke {format.toUpperCase()}
+      {invalidTarget && <Status tone="info">{t('Masukkan ukuran minimal 2 KB.', 'Enter at least 2 KB.')}</Status>}
+      {busy && <Progress value={progress.done} total={progress.total} unit={t('foto', '{<:photo|photos}')} />}
+      <ActionButton busy={busy} disabled={!files.length || invalidTarget} onClick={() => void run()} busyLabel={t('Mengompres…', 'Compressing…')}>
+        {t('Kompres ', 'Compress ')}{files.length > 1 ? t(`${files.length} foto`, `${files.length} ${plural(files.length, 'photo')}`) : t('foto', 'photo')}{t(' ke ', ' to ')}{format.toUpperCase()}
       </ActionButton>
-      {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan</button>}
+      {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">{t('Batalkan', 'Cancel')}</button>}
 
       {items.length > 0 && !busy && (
         <section className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">
           {done.length > 0 && allFit && !failed.length && (
             <Status tone="ok">
-              Semua foto memenuhi batas {formatTarget(target)} ({target.toLocaleString('id-ID')} byte).
+              {t('Semua foto memenuhi batas ', 'Every photo meets the limit ')}{formatTarget(target)} ({target.toLocaleString(LOCALE)}{t(' byte).', ' bytes).')}
             </Status>
           )}
-          {failed.length > 0 && <Status tone="error">{failed.length} foto gagal diproses. Lihat keterangan di bawah.</Status>}
+          {failed.length > 0 && <Status tone="error">{failed.length}{t(' foto gagal diproses. Lihat keterangan di bawah.', ` ${plural(failed.length, 'photo')} could not be processed. See the notes below.`)}</Status>}
 
           <ul className="space-y-2">
             {items.map((item) => (
@@ -182,17 +181,17 @@ export default function CompressImageTool() {
                     <p className="text-xs text-muted tabular-nums" data-result-bytes={item.result.blob.size}>
                       {formatBytes(item.file.size)} → <span className="font-semibold text-ok">{formatBytes(item.result.blob.size)}</span>
                       {' · '}{item.result.width}×{item.result.height} px
-                      {item.result.quality === null ? ' · berkas asli sudah memenuhi'
-                        : format !== 'png' ? ` · kualitas ${Math.round(item.result.quality * 100)}%`
-                        : item.result.quality >= 0.95 ? ' · tanpa kehilangan kualitas' : ' · warna disederhanakan'}
-                      {item.result.quality !== null && item.result.width < item.result.originalWidth && ' · resolusi dikecilkan'}
+                      {item.result.quality === null ? t(' · berkas asli sudah memenuhi', ' · the original already meets')
+                        : format !== 'png' ? t(` · kualitas ${Math.round(item.result.quality * 100)}%`, ` · quality ${Math.round(item.result.quality * 100)}%`)
+                        : item.result.quality >= 0.95 ? t(' · tanpa kehilangan kualitas', ' · no quality lost') : t(' · warna disederhanakan', ' · fewer colors')}
+                      {item.result.quality !== null && item.result.width < item.result.originalWidth && t(' · resolusi dikecilkan', ' · lower resolution')}
                     </p>
                   ) : <p className="text-xs text-loss">{item.error}</p>}
                 </div>
                 {item.result && (
                   <button type="button" className="shrink-0 rounded-lg bg-gold-soft px-3 py-1.5 text-xs font-semibold text-gold"
-                    onClick={() => { downloadBlob(item.result!.blob, item.name); trackDownload('kompres-jpg') }}>
-                    Unduh
+                    onClick={() => { downloadBlob(item.result!.blob, item.name); trackDownload('compress-image') }}>
+                    {t('Unduh', 'Download')}
                   </button>
                 )}
               </li>
@@ -201,8 +200,8 @@ export default function CompressImageTool() {
 
           {done.length > 1 && (
             <button type="button" className="rounded-xl bg-gold-soft px-4 py-2 text-sm font-semibold text-gold"
-              onClick={() => void downloadAll(done.map((item) => ({ name: item.name, blob: item.result!.blob })), 'kompres-jpg', 'foto-kompres.zip')}>
-              Unduh semua (ZIP)
+              onClick={() => void downloadAll(done.map((item) => ({ name: item.name, blob: item.result!.blob })), 'compress-image', t('foto-kompres.zip', 'compressed-photos.zip'))}>
+              {t('Unduh semua (ZIP)', 'Download all (ZIP)')}
             </button>
           )}
         </section>
@@ -212,5 +211,5 @@ export default function CompressImageTool() {
 }
 
 function formatTarget(bytes: number) {
-  return bytes >= 1_000_000 ? `${(bytes / 1_000_000).toLocaleString('id-ID')} MB` : `${(bytes / 1000).toLocaleString('id-ID')} KB`
+  return bytes >= 1_000_000 ? `${(bytes / 1_000_000).toLocaleString(LOCALE)} MB` : `${(bytes / 1000).toLocaleString(LOCALE)} KB`
 }

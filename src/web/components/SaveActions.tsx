@@ -1,4 +1,5 @@
 import { Loader2 } from 'lucide-react'
+import { t } from '../../i18n'
 import { btnPrimary, cx } from '../ui'
 
 interface Props {
@@ -20,7 +21,7 @@ export function SaveActions({ label, disabled, busy, onSave, onKeep }: Props) {
       {onKeep && (
         <button type="button" onClick={onKeep} disabled={disabled || busy}
           className="mt-1 h-11 w-full rounded-xl text-sm font-medium text-gold transition hover:bg-gold-soft disabled:opacity-40">
-          Simpan dulu, tempel nanti
+          {t('Simpan dulu, tempel nanti', 'Save now, place later')}
         </button>
       )}
     </div>

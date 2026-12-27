@@ -1,3 +1,4 @@
+import { LANG, LANGS } from '../i18n'
 import { CONTENT_UPDATED, SITE_NAME, SITE_URL, absolute } from './site'
 
 /** Escape minimal untuk atribut dan isi teks. */
@@ -35,9 +36,13 @@ export function headTags(input: HeadInput): string {
   else tags.push('<meta name="robots" content="index, follow, max-image-preview:large" />')
 
   if (url) tags.push(`<link rel="canonical" href="${esc(url)}" />`)
+  if (url && !input.noindex) {
+    for (const lang of LANGS) tags.push(`<link rel="alternate" hreflang="${lang}" href="${esc(absolute(input.path, lang))}" />`)
+    tags.push(`<link rel="alternate" hreflang="x-default" href="${esc(absolute(input.path, 'id'))}" />`)
+  }
 
   tags.push(`<meta property="og:site_name" content="${esc(SITE_NAME)}" />`)
-  tags.push(`<meta property="og:locale" content="id_ID" />`)
+  tags.push(`<meta property="og:locale" content="${LANG === 'en' ? 'en_US' : 'id_ID'}" />`)
   tags.push(`<meta property="og:type" content="${input.type ?? 'website'}" />`)
   tags.push(`<meta property="og:title" content="${esc(input.title)}" />`)
   tags.push(`<meta property="og:description" content="${esc(input.description)}" />`)

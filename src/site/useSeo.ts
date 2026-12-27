@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { LANG, LANGS } from '../i18n'
 import { CONTENT_UPDATED, SITE_NAME, absolute } from './site'
 import type { HeadInput } from './head'
 
@@ -38,9 +39,12 @@ export function useSeo(input: HeadInput) {
 
     const url = absolute(input.path)
     if (url) upsertLink('canonical', url)
+    for (const lang of ['x-default', ...LANGS] as const) {
+      document.head.querySelector(`link[hreflang="${lang}"]`)?.setAttribute('href', absolute(input.path, lang === 'en' ? 'en' : 'id'))
+    }
 
     upsertMeta('property', 'og:site_name', SITE_NAME)
-    upsertMeta('property', 'og:locale', 'id_ID')
+    upsertMeta('property', 'og:locale', LANG === 'en' ? 'en_US' : 'id_ID')
     upsertMeta('property', 'og:type', input.type ?? 'website')
     upsertMeta('property', 'og:title', input.title)
     upsertMeta('property', 'og:description', input.description)

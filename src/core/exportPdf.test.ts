@@ -39,8 +39,8 @@ describe('batchSignPdf', () => {
     source.addPage([612, 792])
     source.addPage([612, 792]).setRotation(degrees(90))
     const { bytes, primaryPage } = await batchSignPdf(await source.save(), 'Uji', {
-      pageMode: 'last', position: 'kanan-bawah', width: 26,
-      caption: { name: '', role: '', date: '' }, initials: true, initialsPosition: 'kiri-bawah', initialsWidth: 12,
+      pageMode: 'last', position: 'bottom-right', width: 26,
+      caption: { name: '', role: '', date: '' }, initials: true, initialsPosition: 'bottom-left', initialsWidth: 12,
     }, { id: 'main', dataUrl: PNG_1X1, aspect: 2 }, { id: 'initials', dataUrl: PNG_1X1, aspect: 2 })
 
     const doc = await PDFDocument.load(bytes)
@@ -69,7 +69,7 @@ describe('teks, simbol, dan stempel bebas', () => {
   it('menulis teks asli yang bisa dicari di posisi yang terlihat, juga pada halaman berputar', async () => {
     const source = await PDFDocument.create()
     for (const angle of [0, 90, 180, 270]) source.addPage([600, 800]).setRotation(degrees(angle))
-    const mark = { kind: 'teks' as const, text: 'Budi Santoso\n24 Desember 2026', color: 'biru' as const, bold: false, unit: 8 }
+    const mark = { kind: 'text' as const, text: 'Budi Santoso\n24 Desember 2026', color: 'blue' as const, bold: false, unit: 8 }
     const output = await signPdf(await source.save(), [0, 1, 2, 3].map((pageIndex) => ({
       id: `t${pageIndex}`, signatureId: '', pageIndex, rect: { x: 0.25, y: 0.5, w: 0.3, tilt: 0 }, mark,
     })), [])
@@ -95,9 +95,9 @@ describe('teks, simbol, dan stempel bebas', () => {
     const source = await PDFDocument.create()
     source.addPage([600, 800])
     const output = await signPdf(await source.save(), [
-      { id: 'c', signatureId: '', pageIndex: 0, rect: { x: 0.1, y: 0.1, w: 0.05, tilt: 0 }, mark: { kind: 'centang', color: 'hitam' } },
+      { id: 'c', signatureId: '', pageIndex: 0, rect: { x: 0.1, y: 0.1, w: 0.05, tilt: 0 }, mark: { kind: 'check', color: 'black' } },
       { id: 's', signatureId: 'cap', pageIndex: 0, rect: { x: 0.5, y: 0.5, w: 0.2, tilt: 0 }, opacity: 0.6 },
-    ], [{ id: 'cap', dataUrl: PNG_1X1, aspect: 1, kind: 'stempel' }])
+    ], [{ id: 'cap', dataUrl: PNG_1X1, aspect: 1, kind: 'stamp' }])
     const resources = (await PDFDocument.load(output)).getPage(0).node.Resources()!
     const states = resources.lookup(PDFName.of('ExtGState'), PDFDict)
     const state = states.lookup(states.keys()[0], PDFDict)

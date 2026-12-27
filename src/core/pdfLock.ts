@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { INPUT, OUTPUT, runQpdf } from './qpdf'
 
 export type LockOptions = {
@@ -9,21 +10,21 @@ export type LockOptions = {
 
 export type LockState =
   /** tidak dienkripsi */
-  | 'terbuka'
+  | 'open'
   /** perlu kata sandi untuk dibuka */
-  | 'terkunci'
+  | 'locked'
   /** bisa dibuka siapa saja, tetapi pemiliknya membatasi penyuntingan */
-  | 'dibatasi'
+  | 'restricted'
 
 export class PdfLockError extends Error {
-  readonly reason: 'sudah-terkunci' | 'tidak-terkunci' | 'sandi-salah' | 'rusak'
+  readonly reason: 'already-locked' | 'not-locked' | 'wrong-password' | 'damaged'
   constructor(reason: PdfLockError['reason'], message: string) {
     super(message)
     this.reason = reason
   }
 }
 
-const damaged = () => new PdfLockError('rusak', 'PDF tidak bisa dibaca. Berkas mungkin rusak atau bukan PDF.')
+const damaged = () => new PdfLockError('damaged', t('PDF tidak bisa dibaca. Berkas mungkin rusak atau bukan PDF.', 'This PDF could not be read. It may be damaged or not a PDF.'))
 
 type Encryption = { encrypted: boolean; ownerpasswordmatched: boolean }
 
@@ -44,8 +45,8 @@ function mentionsEncryption(bytes: Uint8Array) {
 
 export async function lockState(bytes: Uint8Array): Promise<LockState> {
   const info = await inspect(bytes)
-  if (info) return info.encrypted ? 'dibatasi' : 'terbuka'
-  if (mentionsEncryption(bytes)) return 'terkunci'
+  if (info) return info.encrypted ? 'restricted' : 'open'
+  if (mentionsEncryption(bytes)) return 'locked'
   throw damaged()
 }
 
@@ -54,9 +55,9 @@ const randomPassword = () =>
 
 /** Kunci dengan AES-256. Kata sandi pemilik dibuat acak hanya bila ada izin yang dibatasi. */
 export async function lockPdf(bytes: Uint8Array, options: LockOptions): Promise<Uint8Array> {
-  if (!options.password) throw new Error('Isi kata sandi dulu.')
-  if (await lockState(bytes) !== 'terbuka') {
-    throw new PdfLockError('sudah-terkunci', 'PDF ini sudah terkunci atau dibatasi. Buka kuncinya dulu, lalu pasang kata sandi baru.')
+  if (!options.password) throw new Error(t('Isi kata sandi dulu.', 'Enter a password first.'))
+  if (await lockState(bytes) !== 'open') {
+    throw new PdfLockError('already-locked', t('PDF ini sudah terkunci atau dibatasi. Buka kuncinya dulu, lalu pasang kata sandi baru.', 'This PDF is already locked or restricted. Unlock it first, then set a new password.'))
   }
   const restricted = !options.allowPrint || !options.allowCopy || !options.allowEdit
   const result = await runQpdf(bytes, [
@@ -79,15 +80,15 @@ export async function lockPdf(bytes: Uint8Array, options: LockOptions): Promise<
  */
 export async function unlockPdf(bytes: Uint8Array, password: string): Promise<Uint8Array> {
   const state = await lockState(bytes)
-  if (state === 'terbuka') throw new PdfLockError('tidak-terkunci', 'PDF ini tidak memakai kata sandi.')
-  if (state === 'dibatasi') {
+  if (state === 'open') throw new PdfLockError('not-locked', t('PDF ini tidak memakai kata sandi.', 'This PDF has no password.'))
+  if (state === 'restricted') {
     if (!password || !(await inspect(bytes, password))?.ownerpasswordmatched) {
-      throw new PdfLockError('sandi-salah', 'PDF ini dibatasi pemiliknya. Masukkan kata sandi pemilik untuk melepas batasannya.')
+      throw new PdfLockError('wrong-password', t('PDF ini dibatasi pemiliknya. Masukkan kata sandi pemilik untuk melepas batasannya.', 'The owner has restricted this PDF. Enter the owner password to remove the restrictions.'))
     }
   }
   const result = await runQpdf(bytes, [`--password=${password}`, '--decrypt', INPUT, OUTPUT])
   if (!result) {
-    throw new PdfLockError('sandi-salah', 'Kata sandi salah. Periksa huruf besar, huruf kecil, dan angkanya.')
+    throw new PdfLockError('wrong-password', t('Kata sandi salah. Periksa huruf besar, huruf kecil, dan angkanya.', 'Wrong password. Check the capital letters, small letters, and numbers.'))
   }
   return result
 }

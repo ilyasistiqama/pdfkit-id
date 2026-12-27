@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { t } from '../../i18n'
 import type { PhotoGraphic } from '../../core/photoGraphics'
 import { preparePhotoCanvas } from '../../core/photoCanvas'
 import { Modal } from '../components/Modal'
@@ -31,7 +32,7 @@ export function PhotoGraphicPicker({ url, rotation, onClose, onSelect }: {
       source.width = 0
       source.height = 0
     }).catch(() => {
-      if (active) setError('Pratinjau foto belum bisa ditampilkan.')
+      if (active) setError(t('Pratinjau foto belum bisa ditampilkan.', 'The photo preview could not be shown.'))
     })
     return () => { active = false }
   }, [url, rotation])
@@ -53,7 +54,7 @@ export function PhotoGraphicPicker({ url, rotation, onClose, onSelect }: {
   const confirm = () => {
     if (!bounds || !size) return
     onSelect({
-      label: 'Bagian grafis dokumen',
+      label: t('Bagian grafis dokumen', 'Document graphic'),
       bounds: {
         x0: Math.floor(bounds.x0 * size.x),
         y0: Math.floor(bounds.y0 * size.y),
@@ -65,12 +66,12 @@ export function PhotoGraphicPicker({ url, rotation, onClose, onSelect }: {
 
   return (
     <Modal open onClose={onClose} labelledBy="photo-graphic-title" className="w-[min(92vw,38rem)]">
-      <h2 id="photo-graphic-title" className="font-serif text-xl text-ink">Pilih area gambar</h2>
-      <p className="mt-1 text-sm text-muted">Tarik kotak mengelilingi logo, stempel, atau tanda tangan pada foto.</p>
+      <h2 id="photo-graphic-title" className="font-serif text-xl text-ink">{t('Pilih area gambar', 'Select image area')}</h2>
+      <p className="mt-1 text-sm text-muted">{t('Tarik kotak mengelilingi logo, stempel, atau tanda tangan pada foto.', 'Drag a box around a logo, stamp, or signature in the photo.')}</p>
       {error && <Status tone="error">{error}</Status>}
       <div className="my-3 flex justify-center">
         <div className="relative max-w-full">
-          <canvas ref={canvasRef} aria-label="Foto dokumen untuk memilih area gambar"
+          <canvas ref={canvasRef} aria-label={t('Foto dokumen untuk memilih area gambar', 'Document photo for selecting an image area')}
             className="block max-h-[53dvh] max-w-full touch-none rounded-md ring-1 ring-line"
             style={{ visibility: size ? 'visible' : 'hidden' }}
             onPointerDown={(event) => {
@@ -98,9 +99,9 @@ export function PhotoGraphicPicker({ url, rotation, onClose, onSelect }: {
       <ActionButton busy={false}
         disabled={!bounds || bounds.x1 - bounds.x0 < 0.015 || bounds.y1 - bounds.y0 < 0.01}
         onClick={confirm}>
-        Pertahankan area ini
+        {t('Pertahankan area ini', 'Keep this area')}
       </ActionButton>
-      <button type="button" onClick={onClose} className="mt-2 w-full py-2 text-sm text-muted hover:text-ink">Batal</button>
+      <button type="button" onClick={onClose} className="mt-2 w-full py-2 text-sm text-muted hover:text-ink">{t('Batal', 'Cancel')}</button>
     </Modal>
   )
 }

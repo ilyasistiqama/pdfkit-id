@@ -1,4 +1,5 @@
 import { PDFDocument, type PDFPage } from 'pdf-lib'
+import { t } from '../i18n'
 import { signPdfDocument } from './exportPdf'
 import { cornerNames, cornerRect, visibleBox, visualSize, type Corner } from './geometry'
 import { newId } from './id'
@@ -25,7 +26,7 @@ function placementRect(position: BatchPosition, widthPercent: number, aspect: nu
 export async function batchSignPdf(bytes: Uint8Array, title: string, template: BatchTemplate, signature: Signature, initials?: Signature) {
   const doc = await PDFDocument.load(bytes, { updateMetadata: false })
   const pages = doc.getPages()
-  if (!pages.length) throw new Error('PDF tidak berisi halaman.')
+  if (!pages.length) throw new Error(t('PDF tidak berisi halaman.', 'This PDF has no pages.'))
   const primaryIndex = template.pageMode === 'last' ? pages.length - 1 : 0
   const placements: Placement[] = []
   const add = (image: Signature, position: BatchPosition, width: number, index: number, page: PDFPage) => {

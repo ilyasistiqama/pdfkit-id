@@ -1,3 +1,4 @@
+import { pagesText, t } from '../../i18n'
 import { consentNeeded } from '../../site/consent'
 import { OPEN_PRIVACY_SETTINGS } from '../../site/privacyPreferences'
 import { useRef, useState } from 'react'
@@ -35,15 +36,15 @@ import { href } from '../../site/site'
 import { TOOLS } from '../../site/routes'
 
 const RELATED_TOOLS = TOOLS.filter((tool) =>
-  ['gabung-pdf', 'kompres-pdf', 'kunci-pdf', 'tanda-tangan-massal'].includes(tool.slug),
+  ['merge-pdf', 'compress-pdf', 'lock-pdf', 'batch-sign'].includes(tool.slug),
 )
 
-export type PanelTab = 'ttd' | 'teks' | 'stempel'
+export type PanelTab = 'signature' | 'text' | 'stamp'
 
 const PANELS: Record<PanelTab, { label: string; icon: typeof PenLine; verb: string }> = {
-  ttd: { label: 'Tanda tangan', icon: PenLine, verb: 'ditandatangani' },
-  teks: { label: 'Teks & centang', icon: Type, verb: 'diisi' },
-  stempel: { label: 'Stempel', icon: Stamp, verb: 'distempel' },
+  signature: { label: t('Tanda tangan', 'Signature'), icon: PenLine, verb: t('ditandatangani', 'sign') },
+  text: { label: t('Teks & centang', 'Text & marks'), icon: Type, verb: t('diisi', 'fill in') },
+  stamp: { label: t('Stempel', 'Stamp'), icon: Stamp, verb: t('distempel', 'stamp') },
 }
 const PANEL_TABS = Object.keys(PANELS) as PanelTab[]
 
@@ -117,33 +118,33 @@ export function Workspace(props: Props) {
     else props.onBack()
   }
 
-  const signatures = props.signatures.filter(({ kind }) => kind !== 'stempel')
-  const stamps = props.signatures.filter(({ kind }) => kind === 'stempel')
+  const signatures = props.signatures.filter(({ kind }) => kind !== 'stamp')
+  const stamps = props.signatures.filter(({ kind }) => kind === 'stamp')
   const selectedMark = props.placements.find(({ id }) => id === props.selectedPlacementId)?.mark ?? null
   // Satu baris untuk tiap grup paraf supaya daftar tetap pendek pada dokumen tebal.
   const rows = props.placements.filter((item, index, all) => !item.group || all.findIndex(({ group }) => group === item.group) === index)
   const describe = (placement: Placement) => {
-    if (placement.group) return `Paraf · ${props.placements.filter(({ group }) => group === placement.group).length} halaman`
+    if (placement.group) return `${t('Paraf', 'Initials')} · ${pagesText(props.placements.filter(({ group }) => group === placement.group).length)}`
     const { mark } = placement
-    const name = mark ? (mark.kind === 'teks' ? `“${mark.text.trim().split('\n')[0] || 'kosong'}”` : symbolShapes[mark.kind].label)
-      : stamps.some(({ id }) => id === placement.signatureId) ? 'Stempel' : 'Tanda tangan'
-    return `${name} · hal. ${placement.pageIndex + 1}`
+    const name = mark ? (mark.kind === 'text' ? `“${mark.text.trim().split('\n')[0] || t('kosong', 'empty')}”` : symbolShapes[mark.kind].label)
+      : stamps.some(({ id }) => id === placement.signatureId) ? t('Stempel', 'Stamp') : t('Tanda tangan', 'Signature')
+    return t(`${name} · hal. ${placement.pageIndex + 1}`, `${name} · p. ${placement.pageIndex + 1}`)
   }
 
   const buildPanel = (closeSheet: () => void) => (
     <>
-      {props.tab === 'teks' && (
+      {props.tab === 'text' && (
         <MarkPanel settings={props.markSettings} onSettings={props.onMarkSettings} selected={selectedMark} armed={props.armed}
           onArm={(mark) => { props.onArm(mark); if (mark) closeSheet() }}
           onEditText={props.onEditText} onEditStart={props.onEditStart} onEditEnd={props.onEditEnd} onDeselect={() => props.onSelectPlacement(null)} />
       )}
-      {props.tab === 'stempel' && (
+      {props.tab === 'stamp' && (
         <StampPanel stamps={stamps} selectedId={props.selectedStampId} activePage={props.activePage + 1} settings={props.stampSettings}
           onSettings={props.onStampSettings} onSelect={props.onSelectStamp} onRemove={props.onRemoveSignature}
           onAdd={(image, place) => { props.onAddStamp(image, place); if (place) closeSheet() }}
           onPlace={() => { props.onPlaceStamp(); closeSheet() }} />
       )}
-      {props.tab === 'ttd' && <>
+      {props.tab === 'signature' && <>
         <SignatureStudio
           signatures={signatures}
           selectedId={props.selectedSignatureId}
@@ -164,7 +165,7 @@ export function Workspace(props: Props) {
 
       {rows.length > 0 && (
         <section className="mt-6 border-t border-line pt-4">
-          <h2 className="font-medium">Sudah ditempel</h2>
+          <h2 className="font-medium">{t('Sudah ditempel', 'Placed on the document')}</h2>
           <ul className="mt-2 space-y-1">
             {rows.map((placement) => {
               const signature = props.signatures.find((s) => s.id === placement.signatureId)
@@ -177,10 +178,10 @@ export function Workspace(props: Props) {
                     {signature && <img src={signature.dataUrl} alt="" className="ml-auto h-6 w-14 shrink-0 object-contain" />}
                   </button>
                   {placement.group && (
-                    <button type="button" onClick={() => props.onUnlinkGroup(placement.group!)} title="Atur tiap halaman sendiri-sendiri"
-                      className="h-10 shrink-0 px-2 text-sm font-medium text-gold hover:underline">Lepas</button>
+                    <button type="button" onClick={() => props.onUnlinkGroup(placement.group!)} title={t('Atur tiap halaman sendiri-sendiri', 'Adjust each page separately')}
+                      className="h-10 shrink-0 px-2 text-sm font-medium text-gold hover:underline">{t('Lepas', 'Unlink')}</button>
                   )}
-                  <button type="button" aria-label={`Hapus ${describe(placement)}`}
+                  <button type="button" aria-label={t(`Hapus ${describe(placement)}`, `Remove ${describe(placement)}`)}
                     onClick={() => placement.group ? props.onDeleteGroup(placement.group) : props.onDeletePlacement(placement.id)}
                     className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:text-loss">
                     <Trash2 className="size-4.5" strokeWidth={1.8} />
@@ -192,7 +193,7 @@ export function Workspace(props: Props) {
         </section>
       )}
       {consentNeeded() && <button type="button" className="mt-4 min-h-10 w-full text-center text-sm text-gold hover:underline"
-        onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Pengaturan privasi</button>}
+        onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>{t('Pengaturan privasi', 'Privacy settings')}</button>}
     </>
   )
 
@@ -201,7 +202,7 @@ export function Workspace(props: Props) {
   const downloadContent = (
     <>
       <DownloadIcon className={cx('size-5', props.exporting && 'animate-spin')} strokeWidth={1.9} />
-      {props.exporting ? 'Menyiapkan…' : 'Unduh PDF'}
+      {props.exporting ? t('Menyiapkan…', 'Preparing…') : t('Unduh PDF', 'Download PDF')}
     </>
   )
 
@@ -212,7 +213,7 @@ export function Workspace(props: Props) {
           <button
             type="button"
             onClick={requestClose}
-            aria-label="Tutup dokumen"
+            aria-label={t('Tutup dokumen', 'Close document')}
             className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-sunken"
           >
             <ChevronLeft className="size-6" strokeWidth={1.8} />
@@ -220,7 +221,7 @@ export function Workspace(props: Props) {
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{props.fileName}</p>
             <p className="text-sm text-muted">
-              Halaman {props.activePage + 1} dari {props.doc.numPages}
+              {t('Halaman ', 'Page ')}{props.activePage + 1}{t(' dari ', ' of ')}{props.doc.numPages}
             </p>
           </div>
 
@@ -230,7 +231,7 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={() => jumpTo(props.activePage - 1)}
                 disabled={props.activePage <= 0}
-                aria-label="Halaman sebelumnya"
+                aria-label={t('Halaman sebelumnya', 'Previous page')}
                 className={cx(btnIcon, 'size-10 disabled:opacity-30')}
               >
                 <ChevronLeft className="size-4.5" strokeWidth={2} />
@@ -239,7 +240,7 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={() => jumpTo(props.activePage + 1)}
                 disabled={props.activePage >= props.doc.numPages - 1}
-                aria-label="Halaman berikutnya"
+                aria-label={t('Halaman berikutnya', 'Next page')}
                 className={cx(btnIcon, 'size-10 disabled:opacity-30')}
               >
                 <ChevronRight className="size-4.5" strokeWidth={2} />
@@ -251,7 +252,7 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={() => props.onZoom(props.zoom - 0.15)}
                 disabled={props.zoom <= 0.5}
-                aria-label="Perkecil"
+                aria-label={t('Perkecil', 'Zoom out')}
                 className={cx(btnIcon, 'size-10')}
               >
                 <Minus className="size-4.5" strokeWidth={2} />
@@ -260,7 +261,7 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={() => props.onZoom(1)}
                 className="h-10 min-w-12 text-center text-xs font-medium tabular-nums text-ink-soft"
-                aria-label="Kembalikan zoom ke 100%"
+                aria-label={t('Kembalikan zoom ke 100%', 'Reset zoom to 100%')}
               >
                 {Math.round(props.zoom * 100)}%
               </button>
@@ -268,7 +269,7 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={() => props.onZoom(props.zoom + 0.15)}
                 disabled={props.zoom >= 2.4}
-                aria-label="Perbesar"
+                aria-label={t('Perbesar', 'Zoom in')}
                 className={cx(btnIcon, 'size-10')}
               >
                 <Plus className="size-4.5" strokeWidth={2} />
@@ -280,8 +281,8 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={props.onUndo}
                 disabled={!props.canUndo}
-                aria-label="Urungkan"
-                title="Urungkan (Ctrl/Cmd+Z)"
+                aria-label={t('Urungkan', 'Undo')}
+                title={t('Urungkan (Ctrl/Cmd+Z)', 'Undo (Ctrl/Cmd+Z)')}
                 className={cx(btnIcon, 'size-11 disabled:opacity-30')}
               >
                 <Undo2 className="size-5" strokeWidth={1.9} />
@@ -290,8 +291,8 @@ export function Workspace(props: Props) {
                 type="button"
                 onClick={props.onRedo}
                 disabled={!props.canRedo}
-                aria-label="Ulangi"
-                title="Ulangi (Shift+Ctrl/Cmd+Z)"
+                aria-label={t('Ulangi', 'Redo')}
+                title={t('Ulangi (Shift+Ctrl/Cmd+Z)', 'Redo (Shift+Ctrl/Cmd+Z)')}
                 className={cx(btnIcon, 'size-11 disabled:opacity-30')}
               >
                 <Redo2 className="size-5" strokeWidth={1.9} />
@@ -331,7 +332,7 @@ export function Workspace(props: Props) {
 
         <aside className="hidden min-h-0 overflow-y-auto p-0.5 pb-4 lg:block">
           <section className={cx(card, 'p-5')}>
-            <div role="group" aria-label="Yang ingin ditambahkan" className="mb-5 grid grid-cols-3 gap-2">
+            <div role="group" aria-label={t('Yang ingin ditambahkan', 'What to add')} className="mb-5 grid grid-cols-3 gap-2">
               {PANEL_TABS.map((tab) => {
                 const { label, icon: Icon } = PANELS[tab]
                 return (
@@ -347,19 +348,19 @@ export function Workspace(props: Props) {
           </section>
 
           <div className="px-2 pt-5 text-sm leading-relaxed text-muted">
-            <p>PDF asli tidak berubah. Hasilnya diunduh sebagai berkas baru.</p>
+            <p>{t('PDF asli tidak berubah. Hasilnya diunduh sebagai berkas baru.', 'Your original PDF does not change. The result is downloaded as a new file.')}</p>
             <p className="mt-3">
-              Alat lain:{' '}
+              {t('Alat lain:', 'Other tools:')}{' '}
               {RELATED_TOOLS.map((item, index) => (
                 <span key={item.slug}>
                   {index > 0 && ', '}
-                  <a href={href(`/alat/${item.slug}`)} target="_blank" rel="noopener" className="text-gold hover:underline">{item.name}</a>
+                  <a href={href(`/tools/${item.slug}`)} target="_blank" rel="noopener" className="text-gold hover:underline">{item.name}</a>
                 </span>
               ))}
             </p>
             <details className="mt-3">
-              <summary className="cursor-pointer">Pintasan papan ketik</summary>
-              <p className="mt-1">Panah untuk menggeser, Shift+panah untuk menggeser cepat, Del untuk menghapus, Ctrl+Z untuk mengurungkan.</p>
+              <summary className="cursor-pointer">{t('Pintasan papan ketik', 'Keyboard shortcuts')}</summary>
+              <p className="mt-1">{t('Panah untuk menggeser, Shift+panah untuk menggeser cepat, Del untuk menghapus, Ctrl+Z untuk mengurungkan.', 'Arrow keys to move, Shift+arrow to move faster, Del to delete, Ctrl+Z to undo.')}</p>
             </details>
           </div>
         </aside>
@@ -368,8 +369,8 @@ export function Workspace(props: Props) {
       <div className="relative z-30 shrink-0">
         {props.armed ? (
           <div role="status" className="absolute bottom-full left-1/2 mb-3 flex w-[min(94vw,26rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-4 text-sm text-on-ink shadow-xl">
-            <span className="min-w-0 flex-1">{props.armed.kind === 'teks' ? 'Tekan tempat tulisan akan ditaruh.' : `Tekan setiap tempat yang mau diberi ${symbolShapes[props.armed.kind].label.toLowerCase()}.`}</span>
-            <button type="button" onClick={() => props.onArm(null)} className="h-10 rounded-xl bg-on-ink px-4 font-medium text-ink">Selesai</button>
+            <span className="min-w-0 flex-1">{props.armed.kind === 'text' ? t('Tekan tempat tulisan akan ditaruh.', 'Tap where the text should go.') : t(`Tekan setiap tempat yang mau diberi ${symbolShapes[props.armed.kind].label.toLowerCase()}.`, `Tap every place that needs a ${symbolShapes[props.armed.kind].label.toLowerCase()}.`)}</span>
+            <button type="button" onClick={() => props.onArm(null)} className="h-10 rounded-xl bg-on-ink px-4 font-medium text-ink">{t('Selesai', 'Done')}</button>
           </div>
         ) : (
           <ResultBar className="absolute bottom-full left-1/2 mb-3 w-[min(94vw,28rem)] -translate-x-1/2" />
@@ -381,10 +382,10 @@ export function Workspace(props: Props) {
               <button type="button" onClick={props.onExport} disabled={!canDownload} className={cx(btnPrimary, 'w-full')}>{downloadContent}</button>
             ) : (
               <p className="flex min-h-13 items-center justify-center text-center text-sm leading-snug text-ink-soft">
-                {props.doc.numPages > 1 ? `Buka halaman yang mau ${PANELS[props.tab].verb}, lalu` : 'Untuk mulai,'} tekan “{PANELS[props.tab].label}”.
+                {props.doc.numPages > 1 ? t(`Buka halaman yang mau ${PANELS[props.tab].verb}, lalu`, `Open the page you want to ${PANELS[props.tab].verb}, then`) : t('Untuk mulai,', 'To start,')}{t(' tekan “', ' tap “')}{PANELS[props.tab].label}”.
               </p>
             )}
-            <div role="group" aria-label="Yang ingin ditambahkan" className="mt-1.5 grid grid-cols-3">
+            <div role="group" aria-label={t('Yang ingin ditambahkan', 'What to add')} className="mt-1.5 grid grid-cols-3">
               {PANEL_TABS.map((tab) => {
                 const { label, icon: Icon } = PANELS[tab]
                 const next = !props.placements.length && tab === props.tab
@@ -415,7 +416,7 @@ export function Workspace(props: Props) {
           <button
             type="button"
             onClick={() => setSheet(false)}
-            aria-label="Tutup panel"
+            aria-label={t('Tutup panel', 'Close panel')}
             className="grid size-11 place-items-center rounded-full text-muted transition hover:bg-sunken"
           >
             <X className="size-5" />
@@ -426,10 +427,10 @@ export function Workspace(props: Props) {
 
       <ConfirmDialog
         open={confirmLeave}
-        title="Tutup dokumen ini?"
-        body="Semua yang sudah ditempel di halaman akan hilang. Unduh dulu bila masih diperlukan."
-        confirmLabel="Tutup"
-        cancelLabel="Lanjut mengerjakan"
+        title={t('Tutup dokumen ini?', 'Close this document?')}
+        body={t('Semua yang sudah ditempel di halaman akan hilang. Unduh dulu bila masih diperlukan.', 'Everything you placed on the pages will be lost. Download it first if you still need it.')}
+        confirmLabel={t('Tutup', 'Close')}
+        cancelLabel={t('Lanjut mengerjakan', 'Keep working')}
         danger
         onConfirm={() => {
           setConfirmLeave(false)

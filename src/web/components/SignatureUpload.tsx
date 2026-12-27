@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { ImageUp, Loader2 } from 'lucide-react'
+import { t } from '../../i18n'
 import { fileToSignature } from '../../core/image'
 import type { SignatureImage } from '../../core/image'
 import { PHOTO_ACCEPT } from '../../core/photoInput'
@@ -16,7 +17,7 @@ interface Props {
   noun?: string
 }
 
-export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', saveLabel = `Simpan ${noun}`, children }: Props) {
+export function SignatureUpload({ onSave, onKeep, busy, noun = t('tanda tangan', 'signature'), saveLabel = t(`Simpan ${noun}`, `Save ${noun}`), children }: Props) {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<SignatureImage | null>(null)
   const [dropBackground, setDropBackground] = useState(true)
@@ -35,12 +36,12 @@ export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', s
       if (request.current !== job) return
       if (!image) {
         setPreview(null)
-        setError('Gambarnya kosong. Coba file lain atau matikan "Hapus latar putih".')
+        setError(t('Gambarnya kosong. Coba file lain atau matikan "Hapus latar putih".', 'The image is empty. Try another file or turn off "Remove white background".'))
       } else {
         setPreview(image)
       }
     } catch (error) {
-      if (request.current === job) setError(error instanceof Error ? error.message : 'Gambar gagal dibaca.')
+      if (request.current === job) setError(error instanceof Error ? error.message : t('Gambar gagal dibaca.', 'The image could not be read.'))
     } finally {
       if (request.current === job) setProcessing(false)
     }
@@ -90,8 +91,8 @@ export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', s
         ) : (
           <ImageUp className="size-6 text-gold" strokeWidth={1.6} />
         )}
-        <span className="text-base font-medium">Pilih foto {noun}</span>
-        <span className="text-sm text-muted">Foto di kertas putih, atau gambar PNG</span>
+        <span className="text-base font-medium">{t('Pilih foto ', 'Choose photo ')}{noun}</span>
+        <span className="text-sm text-muted">{t('Foto di kertas putih, atau gambar PNG', 'A photo on white paper, or a PNG image')}</span>
       </label>
 
       <button
@@ -114,9 +115,9 @@ export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', s
           />
         </span>
         <span className="min-w-0">
-          <span className="block text-sm font-medium text-ink">Hapus latar putih</span>
+          <span className="block text-sm font-medium text-ink">{t('Hapus latar putih', 'Remove white background')}</span>
           <span className="block text-xs text-muted">
-            Berguna untuk foto atau scan {noun} di kertas.
+            {t('Berguna untuk foto atau scan ', 'Useful for a photo or scan of your ')}{noun}{t(' di kertas.', ' on paper.')}
           </span>
         </span>
       </button>
@@ -126,7 +127,7 @@ export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', s
       {preview && (
         <div className="mt-3">
           <div className="checker grid h-24 place-items-center rounded-xl p-2 ring-1 ring-line">
-            <img src={preview.dataUrl} alt={`Pratinjau ${noun}`} className="max-h-full max-w-full" />
+            <img src={preview.dataUrl} alt={t(`Pratinjau ${noun}`, `Preview of ${noun}`)} className="max-h-full max-w-full" />
           </div>
           {children && <div className="mt-3">{children}</div>}
           <SaveActions label={saveLabel} busy={busy} onSave={() => onSave(preview)} onKeep={onKeep && (() => onKeep(preview))} />

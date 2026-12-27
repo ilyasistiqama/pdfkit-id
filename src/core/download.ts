@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { trackDownload } from '../site/analytics'
 import { rememberResult } from './lastResult'
 
@@ -47,7 +48,7 @@ export async function shareFile(blob: Blob, name: string) {
  * Unduh banyak berkas sebagai satu ZIP. Browser memblokir beberapa unduhan
  * otomatis dalam satu klik, jadi ZIP adalah cara yang paling andal.
  */
-export async function downloadAll(files: OutputFile[], kind: string, zipName = 'hasil.zip') {
+export async function downloadAll(files: OutputFile[], kind: string, zipName = t('hasil.zip', 'result.zip')) {
   if (files.length === 1) {
     downloadBlob(files[0].blob, files[0].name)
   } else {
@@ -82,6 +83,6 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 
 /** Unduh tanda tangan tersimpan sebagai PNG transparan, siap diimpor ulang. */
 export function downloadSignaturePng(dataUrl: string, number: number) {
-  saveBlob(dataUrlToBlob(dataUrl), `tanda-tangan-${number}.png`)
-  trackDownload('ekspor-tanda-tangan')
+  saveBlob(dataUrlToBlob(dataUrl), `${t('tanda-tangan', 'signature')}-${number}.png`)
+  trackDownload('export-signature')
 }

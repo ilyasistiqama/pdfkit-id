@@ -4,6 +4,7 @@ import {
   VerticalPositionRelativeFrom, WidthType, type ISectionOptions,
 } from 'docx'
 import { OPS, Util, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 import { canvasPng, renderPdfCanvas } from './pdfCanvas'
 import type { OcrLanguage } from './photoOcr'
 import { CELL_GAP, readRuns } from './pdfText'
@@ -147,12 +148,12 @@ function inlineRuns(rows: WordRow[], tabs: boolean): Inline[] {
   return output
 }
 
-const alignments = { kiri: AlignmentType.LEFT, tengah: AlignmentType.CENTER, kanan: AlignmentType.RIGHT, rata: AlignmentType.JUSTIFIED }
+const alignments = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT, justify: AlignmentType.JUSTIFIED }
 
 function paragraphFor(block: WordTextBlock, before: number, left: number, right: number, leading: ImageRun[]) {
   const [first, second] = block.rows
   const body = second ? second.x : first.x
-  const indented = block.align === 'kiri' || block.align === 'rata'
+  const indented = block.align === 'left' || block.align === 'justify'
   return new Paragraph({
     alignment: alignments[block.align],
     indent: indented ? { left: twips(Math.max(0, body - left)), ...(first.x >= body ? { firstLine: twips(first.x - body) } : { hanging: twips(body - first.x) }) } : undefined,
@@ -166,7 +167,7 @@ function paragraphFor(block: WordTextBlock, before: number, left: number, right:
 const noBorder = { style: BorderStyle.NONE, size: 0, color: 'auto' }
 const noBorders = { top: noBorder, bottom: noBorder, left: noBorder, right: noBorder, insideHorizontal: noBorder, insideVertical: noBorder }
 
-function tableFor(block: Extract<WordBlock, { kind: 'tabel' }>, left: number) {
+function tableFor(block: Extract<WordBlock, { kind: 'table' }>, left: number) {
   const margin = block.bordered ? 4 : 0
   return new Table({
     layout: TableLayoutType.FIXED,
@@ -224,7 +225,7 @@ async function pictures(page: PDFPageProxy, boxes: Box[], signal: AbortSignal) {
       result.push(new ImageRun({
         type: 'png', data: await canvasPng(crop),
         transformation: { width: Math.round((width * 96) / 72), height: Math.round((height * 96) / 72) },
-        altText: { title: 'Gambar dari PDF', name: 'Gambar', description: 'Gambar dari PDF' },
+        altText: { title: t('Gambar dari PDF', 'Image from PDF'), name: t('Gambar', 'Image'), description: t('Gambar dari PDF', 'Image from PDF') },
         floating: {
           horizontalPosition: { relative: HorizontalPositionRelativeFrom.PAGE, offset: Math.round(x0 * 12700) },
           verticalPosition: { relative: VerticalPositionRelativeFrom.PAGE, offset: Math.round(y0 * 12700) },
@@ -259,7 +260,7 @@ async function textSections(page: PDFPageProxy, runs: WordRun[], graphics: { ima
         children.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT }, children: [new ColumnBreak()] }))
       }
       column.blocks.forEach((block, index) => {
-        if (block.kind === 'tabel') {
+        if (block.kind === 'table') {
           // Word menggabungkan dua tabel yang menempel, jadi selalu ada paragraf kecil di antaranya.
           const gap = Math.max(1, block.top - position)
           if (index > 0 || images.length || gap > 2) {
@@ -272,7 +273,7 @@ async function textSections(page: PDFPageProxy, runs: WordRun[], graphics: { ima
       end = Math.max(end, position)
     })
     position = end
-    if (columns.at(-1)?.blocks.at(-1)?.kind === 'tabel') {
+    if (columns.at(-1)?.blocks.at(-1)?.kind === 'table') {
       children.push(new Paragraph({ spacing: { before: 0, after: 0, line: 20, lineRule: LineRuleType.EXACT }, children: [] }))
     }
     const [first, second] = columns

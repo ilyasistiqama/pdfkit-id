@@ -476,7 +476,7 @@ print(f"{(min(xs)+max(xs))/2/W:.3f} {(min(ys)+max(ys))/2/H:.3f}" if xs else "non
     server.kill()
     await sleep(500)
     check(!(await fetch(BASE_URL).then(() => true).catch(() => false)), 'server benar-benar mati')
-    await send('Page.navigate', { url: new URL('alat/putar-pdf/', BASE_URL).href })
+    await send('Page.navigate', { url: new URL('tools/rotate-pdf/', BASE_URL).href })
     await sleep(1500)
     check((await evaluate('document.body.innerText')).includes('Putar PDF'), 'halaman alat tetap terbuka')
     const offlineInput = await send('Runtime.evaluate', { expression: `document.querySelector('input[type=file]')` })

@@ -22,7 +22,7 @@ const PORT = Number(process.env.E2E_PORT ?? 4175)
 const CDP_PORT = Number(process.env.E2E_CDP_PORT ?? 9335)
 const BASE_URL = `http://localhost:${PORT}`
 const CHROME = process.env.CHROME ?? 'google-chrome'
-const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'ttd-fitur-'))
+const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'ttd-features-'))
 const DOWNLOADS = path.join(WORK, 'downloads')
 const SHOTS = process.env.E2E_SHOTS
 const PLAIN = path.join(WORK, 'surat.pdf')
@@ -259,7 +259,7 @@ try {
 
   let locked = ''
   await section('Kunci PDF', async () => {
-    await go('/alat/kunci-pdf/')
+    await go('/tools/lock-pdf/')
     await upload([PLAIN])
     await until(`document.querySelector('[aria-label="Kata sandi"]')`)
     await type('[aria-label="Kata sandi"]', 'Rahasia-Kopi 7')
@@ -280,7 +280,7 @@ try {
     check(shared?.[0]?.[0] === 'surat-terkunci.pdf' && shared[0][1] === 'application/pdf' && shared[0][2] === fs.statSync(locked).size, 'hasil terakhir dibagikan utuh', JSON.stringify(shared))
   })
   await section('Buka Kunci PDF', async () => {
-    await go('/alat/buka-kunci-pdf/')
+    await go('/tools/unlock-pdf/')
     await upload([locked])
     await until(`document.querySelector('[aria-label="Kata sandi PDF"]')`)
     await type('[aria-label="Kata sandi PDF"]', 'salah')
@@ -293,7 +293,7 @@ try {
     check(/Encrypted:\s+no/.test(pdfInfo(unlocked)) && pdfText(unlocked).includes('Isi halaman 3'), 'salinan terbuka tanpa kata sandi')
   })
   await section('Tulis di PDF (berkas berkata sandi)', async () => {
-    await go('/alat/tulis-di-pdf/')
+    await go('/tools/write-on-pdf/')
     await upload([locked])
     await until(`document.querySelector('input[type=password]')`)
     await type('input[type=password]', 'Rahasia-Kopi 7')
@@ -321,7 +321,7 @@ try {
     check(/Encrypted:\s+no/.test(pdfInfo(written)), 'hasil dari berkas terkunci bisa dibuka')
   })
   await section('Stempel PDF', async () => {
-    await go('/alat/stempel-pdf/')
+    await go('/tools/stamp-pdf/')
     await upload([PLAIN])
     await click('Tempel di halaman')
     await until(`document.querySelector('[data-overlay]')`)
@@ -353,7 +353,7 @@ try {
     check(['1', '2', '3'].every((page) => images.includes(page)), 'paraf ada di ketiga halaman', images.join(','))
   })
   await section('Nomor Halaman PDF', async () => {
-    await go('/alat/nomor-halaman-pdf/')
+    await go('/tools/page-numbers/')
     await upload([PLAIN])
     await until(`document.querySelectorAll('input[type=number]').length >= 2`)
     await type('input[type=number]', '2')
@@ -365,7 +365,7 @@ try {
     check(numbers[0] === '' && numbers[1] === '1' && numbers[2] === '2', 'sampul dilewati, nomor mulai dari 1', numbers.join('|'))
   })
   await section('Potong Margin PDF', async () => {
-    await go('/alat/potong-margin-pdf/')
+    await go('/tools/crop-pdf/')
     await upload([PLAIN])
     await click('Kenali margin otomatis')
     await until(`document.body.innerText.includes('batas yang aman')`)
@@ -382,7 +382,7 @@ try {
     check(Math.abs(box[0] - 119) < 4 && box[1] > 300 && box[2] < 420 && box[3] < 640, 'margin otomatis dan geseran tepi dipakai', box.join(' '))
   })
   await section('Ratakan formulir', async () => {
-    await go('/alat/isi-formulir-pdf/')
+    await go('/tools/fill-pdf-form/')
     await upload([FORM])
     await until(`document.querySelector('input[type=text], input:not([type])')`)
     await type('input[type=text], input:not([type])', 'Rina Wati')
@@ -390,13 +390,13 @@ try {
     await evaluate(`[...document.querySelectorAll('main button')].filter((b) => /unduh/i.test(b.textContent)).at(-1).click()`)
     const flat = await download('.pdf')
     check(/Form:\s+none/.test(pdfInfo(flat)) && pdfText(flat).includes('Rina Wati'), 'isian menyatu dengan halaman')
-    await go('/alat/ratakan-pdf/')
+    await go('/tools/flatten-pdf/')
     await upload([PLAIN])
     await click('Ratakan dan unduh PDF')
     check(await until(`document.body.innerText.includes('sudah rata')`), 'PDF tanpa kolom diberi tahu')
   })
   await section('Ambil Teks PDF', async () => {
-    await go('/alat/pdf-ke-teks/')
+    await go('/tools/pdf-to-text/')
     await upload([LETTER])
     await until(`document.querySelector('[aria-label="Teks dari PDF"]')`)
     const text = await evaluate(`document.querySelector('[aria-label="Teks dari PDF"]').value`)
@@ -405,14 +405,14 @@ try {
     await click('Unduh .txt')
     check(fs.readFileSync(await download('.txt'), 'utf8').includes('KOPERASI MAJU BERSAMA'), 'berkas .txt terunduh')
     await upload([SCAN]).catch(() => {})
-    await go('/alat/pdf-ke-teks/')
+    await go('/tools/pdf-to-text/')
     await upload([SCAN])
     await click('Baca 1 halaman dengan OCR')
     await until(`document.querySelector('[aria-label="Teks dari PDF"]')`, 60000)
     check(/Budi Santoso/.test(await evaluate(`document.querySelector('[aria-label="Teks dari PDF"]')?.value ?? ''`)), 'halaman scan dibaca OCR')
   })
   await section('PDF ke Word', async () => {
-    await go('/alat/pdf-ke-word/')
+    await go('/tools/pdf-to-word/')
     await upload([LETTER])
     await click('Ubah ke Word')
     const word = await download('.docx')
@@ -424,14 +424,14 @@ try {
     check(/<w:drawing>/.test(xml), 'logo terbawa')
     check(words.indexOf('Kolom kiri') < words.indexOf('Kolom kanan') && (xml.match(/<w:sectPr/g) ?? []).length === 2, 'dua kolom berurutan, dua halaman')
     if (SHOTS) fs.copyFileSync(word, path.join(SHOTS, 'hasil.docx')), fs.copyFileSync(LETTER, path.join(SHOTS, 'sumber.pdf'))
-    await go('/alat/pdf-ke-word/')
+    await go('/tools/pdf-to-word/')
     await upload([SCAN])
     await click('Ubah ke Word')
     const scanWord = await download('.docx', 60000)
     check(/Budi Santoso/.test(plainXml(wordXml(scanWord))), 'halaman scan menjadi teks Word')
   })
   await section('Scan Dokumen', async () => {
-    await go('/alat/scan-dokumen/')
+    await go('/tools/scan-document/')
     await upload([TABLE_PHOTO])
     check(await until(`document.querySelectorAll('[data-scan-ready=true]').length === 1`), 'foto diluruskan')
     const corners = await evaluate(`[...document.querySelectorAll('[data-corner]')].flatMap((el) => [parseFloat(el.style.left), parseFloat(el.style.top)])`)
@@ -453,7 +453,7 @@ try {
   })
 
   if (SHOTS && !process.env.E2E_ONLY) {
-    for (const [name, route] of [['beranda', '/'], ['alat', '/alat/'], ['faq', '/faq/'], ['artikel', '/artikel/cara-mengubah-pdf-ke-word/']]) {
+    for (const [name, route] of [['beranda', '/'], ['alat', '/tools/'], ['faq', '/faq/'], ['artikel', '/guides/convert-pdf-to-word/']]) {
       for (const [size, width, height] of [['desktop', 1280, 1700], ['hp', 390, 1500]]) {
         await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: size === 'hp' })
         await go(route).catch(() => {})

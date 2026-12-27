@@ -1,3 +1,4 @@
+import { t } from '../../i18n'
 import { PickContent, PrivacyLine, pickAreaClass, useDropArea } from './PickArea'
 
 interface Props {
@@ -19,7 +20,7 @@ export function FileDrop({ onFile, loading }: Props) {
             event.target.value = ''
           }}
         />
-        <PickContent label={loading ? 'Membuka PDF…' : 'Pilih PDF'} loading={loading} />
+        <PickContent label={loading ? t('Membuka PDF…', 'Opening PDF…') : t('Pilih PDF', 'Choose PDF')} loading={loading} />
       </label>
       <PrivacyLine className="mt-3" />
     </div>

@@ -3,7 +3,7 @@ import { useSyncExternalStore } from 'react'
 type InstallPromptEvent = Event & { prompt: () => Promise<unknown> }
 
 /** `siap`: browser bisa memasang langsung. `ios`: harus lewat menu Bagikan. */
-export type InstallState = 'siap' | 'ios' | 'tidak'
+export type InstallState = 'ready' | 'ios' | 'none'
 
 const listeners = new Set<() => void>()
 let pending: InstallPromptEvent | null = null
@@ -28,14 +28,14 @@ const isInstalled = () =>
 const isIos = () =>
   /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
 
-const read = (): InstallState => (isInstalled() ? 'tidak' : pending ? 'siap' : isIos() ? 'ios' : 'tidak')
+const read = (): InstallState => (isInstalled() ? 'none' : pending ? 'ready' : isIos() ? 'ios' : 'none')
 
 const subscribe = (listener: () => void) => {
   listeners.add(listener)
   return () => void listeners.delete(listener)
 }
 
-export const useInstallState = () => useSyncExternalStore(subscribe, read, () => 'tidak' as const)
+export const useInstallState = () => useSyncExternalStore(subscribe, read, () => 'none' as const)
 
 export async function installApp() {
   const event = pending

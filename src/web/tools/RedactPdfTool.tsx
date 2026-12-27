@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { plural, t } from '../../i18n'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import type { Redaction } from '../../core/redactPdf'
 import { trackDownload } from '../../site/analytics'
@@ -56,13 +57,13 @@ export default function RedactPdfTool() {
       if (!await confirmSignedPdfChange(selected.file, controller.signal)) return
       const { redactPdf } = await import('../../core/redactPdf')
       const data = await redactPdf(selected.session.doc, areas, controller.signal,
-        (page, total) => setProgress(`Menyensor halaman ${page}/${total}…`))
+        (page, total) => setProgress(t(`Menyensor halaman ${page}/${total}…`, `Redacting page ${page}/${total}…`)))
       controller.signal.throwIfAborted()
-      downloadBlob(pdfBlob(data), `${selected.file.name.replace(/\.pdf$/i, '')}-disensor.pdf`)
-      trackDownload('sensor-pdf')
+      downloadBlob(pdfBlob(data), `${selected.file.name.replace(/\.pdf$/i, '')}-${t('disensor', 'redacted')}.pdf`)
+      trackDownload('redact-pdf')
       setSaved(true)
     } catch {
-      if (!controller.signal.aborted) setError('PDF yang disensor belum bisa dibuat.')
+      if (!controller.signal.aborted) setError(t('PDF yang disensor belum bisa dibuat.', 'The redacted PDF could not be created.'))
     } finally {
       job.current = null
       setBusy(false)
@@ -72,33 +73,33 @@ export default function RedactPdfTool() {
 
   return (
     <ToolBody>
-      {!selected && !opening && <DropZone accept="application/pdf,.pdf" label="Pilih PDF yang akan disensor" onFiles={(files) => void open(files)} />}
-      {opening && <Status tone="info">Membuka PDF…</Status>}
+      {!selected && !opening && <DropZone accept="application/pdf,.pdf" label={t('Pilih PDF yang akan disensor', 'Choose a PDF to redact')} onFiles={(files) => void open(files)} />}
+      {opening && <Status tone="info">{t('Membuka PDF…', 'Opening PDF…')}</Status>}
       {selected && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 truncate text-sm font-medium">{selected.file.name}</p>
             <button type="button" disabled={busy} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline"
-              onClick={() => { clear(); changePage(1); setAreas({}); setSaved(false); setError('') }}>Ganti PDF</button>
+              onClick={() => { clear(); changePage(1); setAreas({}); setSaved(false); setError('') }}>{t('Ganti PDF', 'Change PDF')}</button>
           </div>
           <SignedPdfNotice source={selected.file} />
           <div className="flex items-end gap-2">
             <div className="max-w-60 flex-1">
-              <Field label="Halaman">
+              <Field label={t('Halaman', 'Page')}>
                 <select value={page} disabled={busy} className={inputClass} onChange={(event) => changePage(Number(event.target.value))}>
                   {Array.from({ length: total }, (_, index) => (
-                    <option key={index} value={index + 1}>Halaman {index + 1}{areas[index + 1]?.length ? ` · ${areas[index + 1].length} area` : ''}</option>
+                    <option key={index} value={index + 1}>{t('Halaman ', 'Page ')}{index + 1}{areas[index + 1]?.length ? t(` · ${areas[index + 1].length} area`, ` · ${areas[index + 1].length} ${plural(areas[index + 1].length, 'area')}`) : ''}</option>
                   ))}
                 </select>
               </Field>
             </div>
             <button type="button" disabled={busy || !current.length} className="min-h-10 rounded-xl px-3 text-sm text-gold ring-1 ring-line disabled:opacity-40"
               onClick={() => { setAreas((previous) => ({ ...previous, [page]: previous[page].slice(0, -1) })); setSaved(false) }}>
-              Urungkan area terakhir
+              {t('Urungkan area terakhir', 'Undo last area')}
             </button>
           </div>
-          <p className="text-sm text-muted">Tarik kotak untuk menutup data. Pastikan seluruh teks atau gambar sensitif tertutup.</p>
-          <div aria-label="Area pemilihan sensor" className="relative mx-auto w-full max-w-2xl touch-none select-none overflow-hidden bg-surface ring-1 ring-line"
+          <p className="text-sm text-muted">{t('Tarik kotak untuk menutup data. Pastikan seluruh teks atau gambar sensitif tertutup.', 'Drag a box over the information. Make sure all sensitive text or images are covered.')}</p>
+          <div aria-label={t('Area pemilihan sensor', 'Redaction area')} className="relative mx-auto w-full max-w-2xl touch-none select-none overflow-hidden bg-surface ring-1 ring-line"
             style={previewRatio ? { maxWidth: `min(100%, 42rem, ${previewRatio * 70}dvh)` } : undefined}
             onPointerDown={(event) => {
               if (busy || event.button !== 0 || !event.currentTarget.querySelector('canvas[data-ready=true]')) return
@@ -127,13 +128,13 @@ export default function RedactPdfTool() {
             ))}
           </div>
           <Status tone="info">
-            Hasil sensor berisi halaman gambar. Teks, tautan, dan formulir dari PDF sumber tidak ikut tersimpan.
+            {t('Hasil sensor berisi halaman gambar. Teks, tautan, dan formulir dari PDF sumber tidak ikut tersimpan.', 'The redacted result contains page images. Text, links, and forms from the source PDF are not saved in it.')}
           </Status>
-          <ActionButton busy={busy} busyLabel={progress || 'Menyiapkan sensor…'} disabled={!count} onClick={() => void save()}>
-            Unduh PDF disensor ({count} area)
+          <ActionButton busy={busy} busyLabel={progress || t('Menyiapkan sensor…', 'Preparing redaction…')} disabled={!count} onClick={() => void save()}>
+            {t('Unduh PDF disensor (', 'Download redacted PDF (')}{count}{t(' area)', ` ${plural(count, 'area')})`)}
           </ActionButton>
-          {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan sensor</button>}
-          {saved && <Status tone="ok">PDF yang sudah disensor berhasil dibuat.</Status>}
+          {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">{t('Batalkan sensor', 'Stop redacting')}</button>}
+          {saved && <Status tone="ok">{t('PDF yang sudah disensor berhasil dibuat.', 'The redacted PDF has been created.')}</Status>}
         </>
       )}
       {(error || openError) && <Status tone="error">{error || openError}</Status>}

@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { normalizePhotoFile, withPhotoImage } from './photoInput'
 
 /**
@@ -33,7 +34,7 @@ export type SizeSearchResult<T> = Encoded<T> & { width: number; height: number; 
 
 export class TargetTooSmallError extends Error {
   constructor() {
-    super('Target terlalu kecil untuk berkas gambar. Gunakan minimal 2 KB.')
+    super(t('Target terlalu kecil untuk berkas gambar. Gunakan minimal 2 KB.', 'The target is too small for an image file. Use at least 2 KB.'))
     this.name = 'TargetTooSmallError'
   }
 }
@@ -66,7 +67,7 @@ export async function searchUnderTarget<T>(options: {
 }): Promise<SizeSearchResult<T>> {
   const { width, height, target, encode, signal, onStep } = options
   if (!Number.isFinite(target) || target < MIN_TARGET) throw new TargetTooSmallError()
-  if (!(width >= 1 && height >= 1)) throw new Error('Ukuran gambar tidak valid.')
+  if (!(width >= 1 && height >= 1)) throw new Error(t('Ukuran gambar tidak valid.', 'The image size is not valid.'))
 
   const run = async (dims: { width: number; height: number }, quality: number) => {
     signal?.throwIfAborted()
@@ -238,7 +239,7 @@ export async function compressImageToTarget(
       }
     } catch (error) {
       if (error instanceof TargetTooSmallError && !canEncode(options.format ?? 'jpg')) {
-        throw new Error(`Browser ini belum bisa membuat berkas ${(options.format ?? 'jpg').toUpperCase()}. Pilih format lain.`)
+        throw new Error(t(`Browser ini belum bisa membuat berkas ${(options.format ?? 'jpg').toUpperCase()}. Pilih format lain.`, `This browser cannot create ${(options.format ?? 'jpg').toUpperCase()} files yet. Choose another format.`))
       }
       throw error
     } finally {
@@ -251,6 +252,6 @@ export async function compressImageToTarget(
 
 /** Nama keluaran dengan ekstensi sesuai format hasil. */
 export function outputName(name: string, format: OutputFormat = 'jpg') {
-  const base = name.replace(/\.[^./\\]+$/, '') || 'foto'
-  return `${base}-kompres.${format}`
+  const base = name.replace(/\.[^./\\]+$/, '') || t('foto', 'photo')
+  return `${base}-${t('kompres', 'compressed')}.${format}`
 }

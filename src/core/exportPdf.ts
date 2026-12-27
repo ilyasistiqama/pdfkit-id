@@ -34,7 +34,7 @@ function drawSymbol(page: PDFPage, mark: Extract<Mark, { kind: SymbolKind }>, bo
   })
 }
 
-function drawText(page: PDFPage, mark: Extract<Mark, { kind: 'teks' }>, box: DrawBox, font: PDFFont) {
+function drawText(page: PDFPage, mark: Extract<Mark, { kind: 'text' }>, box: DrawBox, font: PDFFont) {
   const lines = markLines(mark.text)
   const size = box.width / Math.max(...lines.map((line) => font.widthOfTextAtSize(line, 1)))
   const step = box.height / lines.length
@@ -76,7 +76,7 @@ export async function signPdfDocument(
     return image
   }
   /** `null` bila ada huruf yang tidak tersedia di font standar PDF. */
-  const fontFor = async (mark: Extract<Mark, { kind: 'teks' }>) => {
+  const fontFor = async (mark: Extract<Mark, { kind: 'text' }>) => {
     const font = fonts.get(mark.bold) ?? await doc.embedFont(mark.bold ? StandardFonts.HelveticaBold : StandardFonts.Helvetica)
     fonts.set(mark.bold, font)
     const known = new Set(font.getCharacterSet())
@@ -88,7 +88,7 @@ export async function signPdfDocument(
     const signature = byId.get(placement.signatureId)
     const page = pages[placement.pageIndex]
     if (!page || (!mark && !signature)) continue
-    if (mark?.kind === 'teks' && !mark.text.trim()) continue
+    if (mark?.kind === 'text' && !mark.text.trim()) continue
 
     const rotation = page.getRotation().angle
     const area = visibleBox(page.getCropBox(), page.getMediaBox())
@@ -97,7 +97,7 @@ export async function signPdfDocument(
     const local = toPageBox(rotation, area.width, area.height, rectToPoints(placement.rect, aspect, w, h), placement.rect.tilt)
     const box = { ...local, x: area.x + local.x, y: area.y + local.y }
 
-    if (mark && mark.kind !== 'teks') {
+    if (mark && mark.kind !== 'text') {
       drawSymbol(page, mark, box)
       continue
     }
@@ -106,11 +106,11 @@ export async function signPdfDocument(
       drawText(page, mark, box, font)
       continue
     }
-    const image = mark ? await embedImage(`teks:${placement.id}`, textMarkPng(mark)) : await embedImage(signature!.id, signature!.dataUrl)
+    const image = mark ? await embedImage(`text:${placement.id}`, textMarkPng(mark)) : await embedImage(signature!.id, signature!.dataUrl)
     page.drawImage(image, {
       x: box.x, y: box.y, width: box.width, height: box.height, rotate: degrees(box.rotate),
       // Tinta stempel menyatu dengan tulisan di bawahnya seperti cap di kertas.
-      ...(signature?.kind === 'stempel' ? { opacity: placement.opacity ?? 1, blendMode: BlendMode.Multiply } : {}),
+      ...(signature?.kind === 'stamp' ? { opacity: placement.opacity ?? 1, blendMode: BlendMode.Multiply } : {}),
     })
   }
 

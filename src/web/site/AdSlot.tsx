@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { t } from '../../i18n'
 import { ADSENSE_CLIENT, SLOTS, adsConfigured, loadAdSense, readCmp, startCmp, subscribeCmp, type SlotName } from '../../site/ads'
 import { onConsentChange, readConsent } from '../../site/privacyPreferences'
 import { cx } from '../ui'
@@ -75,9 +76,9 @@ function ConfiguredAdSlot({ slotId, className }: { slotId: string; className?: s
   if (!showAdUnit) return <div ref={marker} aria-hidden="true" />
 
   return (
-    <aside aria-label="Iklan" className={cx('ad-slot', className)}>
+    <aside aria-label={t('Iklan', 'Advertisement')} className={cx('ad-slot', className)}>
       <p className="ad-slot-label hidden border-b border-line/60 px-3 py-1.5 text-xs font-semibold tracking-[0.16em] text-muted uppercase">
-        Iklan
+        {t('Iklan', 'Advertisement')}
       </p>
       <ins
         ref={ad}

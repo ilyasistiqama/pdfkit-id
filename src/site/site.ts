@@ -1,7 +1,9 @@
-/** Identitas situs dan helper URL. Semua rute memakai path absolut tanpa base. */
+/** Identitas situs dan helper URL. Semua rute memakai path absolut tanpa base dan tanpa awalan bahasa. */
+
+import { LANG, langPrefix, t, type Lang } from '../i18n'
 
 export const SITE_NAME = 'UrusPDF'
-export const SITE_TAGLINE = 'Tanda tangani PDF langsung di halamannya'
+export const SITE_TAGLINE = t('Tanda tangani PDF langsung di halamannya', 'Sign PDFs right on the page')
 
 /** Diisi saat build (mis. https://ttdpdf.id). Kosong = canonical dimatikan. */
 export const SITE_URL = (import.meta.env.VITE_SITE_URL ?? '').trim().replace(/\/+$/, '')
@@ -12,10 +14,11 @@ export const BASE_PATH = import.meta.env.BASE_URL.replace(/\/+$/, '')
 /**
  * Path rute → URL yang bisa dipakai di href. Rute diberi garis miring akhir
  * agar hosting statis (GitHub Pages) menyajikan folder tanpa redirect.
+ * Bahasa yang sedang dipakai ikut terbawa.
  */
 export const href = (path: string) => {
-  const clean = path.replace(/\/+$/, '')
-  return clean ? `${BASE_PATH}${clean}/` : `${BASE_PATH}/`
+  const clean = `${langPrefix(LANG)}${path.replace(/\/+$/, '')}`
+  return `${BASE_PATH}${clean}/`
 }
 
 /** Path berakhiran ekstensi (og.png, sitemap.xml) adalah file, bukan folder rute. */
@@ -32,7 +35,7 @@ export const absoluteUrl = (siteUrl: string, path: string) => {
   return isFile(clean) ? `${siteUrl}${clean}` : `${siteUrl}${clean}/`
 }
 
-export const absolute = (path: string) => absoluteUrl(SITE_URL, path)
+export const absolute = (path: string, lang: Lang = LANG) => absoluteUrl(SITE_URL, isFile(path) ? path : `${langPrefix(lang)}${path}`)
 
 export const CONTACT_EMAIL = 'ilyasistiqama@gmail.com'
 

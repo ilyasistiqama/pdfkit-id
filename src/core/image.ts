@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import type { Caption } from './types'
 import { decodePhotoUrl, normalizePhotoFile, withPhotoImage } from './photoInput'
 
@@ -15,7 +16,7 @@ function createCanvas(width: number, height: number) {
 
 function context(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Canvas tidak didukung browser ini.')
+  if (!ctx) throw new Error(t('Canvas tidak didukung browser ini.', 'This browser does not support canvas.'))
   return ctx
 }
 

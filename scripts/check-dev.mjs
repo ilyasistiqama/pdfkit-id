@@ -14,7 +14,7 @@ try {
   await server.listen()
   const { port } = server.httpServer.address()
   const base = `http://127.0.0.1:${port}${server.config.base}`
-  for (const route of ['', 'alat/gabung-pdf/', 'alat/foto-ke-word/', 'faq/']) {
+  for (const route of ['', 'tools/merge-pdf/', 'tools/photo-to-word/', 'faq/']) {
     const response = await fetch(`${base}${route}`)
     assert.equal(response.status, 200, `Halaman ${route || '/'}`)
     const html = await response.text()

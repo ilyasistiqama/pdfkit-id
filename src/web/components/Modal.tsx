@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { t } from '../../i18n'
 import { cx } from '../ui'
 
 const FOCUSABLE =
@@ -71,7 +72,7 @@ export function Modal({ open, onClose, children, labelledBy, variant = 'center',
     <div className="fixed inset-0 z-50">
       <button
         type="button"
-        aria-label="Tutup"
+        aria-label={t('Tutup', 'Close')}
         onClick={onClose}
         className="absolute inset-0 animate-[overlay_0.18s_ease-out] bg-ink/40"
       />

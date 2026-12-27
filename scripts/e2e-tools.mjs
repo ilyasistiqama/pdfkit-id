@@ -256,7 +256,7 @@ try {
   const textIn = (file, page) => spawnSync('pdftotext', [...(page ? ['-f', String(page), '-l', String(page)] : []), file, '-'], { encoding: 'utf8' }).stdout ?? ''
 
   console.log('\nGabung PDF')
-  await go('/alat/gabung-pdf/')
+  await go('/tools/merge-pdf/')
   await upload([PDF_A, PDF_B])
   check(await evaluate(`[...document.querySelectorAll('button')].some(b => !b.disabled && b.textContent.trim() === 'Gabung 2 PDF')`), 'dua berkas terdaftar')
   await clickText('Gabung')
@@ -269,7 +269,7 @@ try {
   cleanDownloads()
 
   console.log('\nPisah PDF')
-  await go('/alat/pisah-pdf/')
+  await go('/tools/split-pdf/')
   await upload([PDF_A])
   await evaluate(`[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Tiap halaman').click()`)
   await sleep(200)
@@ -289,7 +289,7 @@ try {
   cleanDownloads()
 
   console.log('\nPutar PDF')
-  await go('/alat/putar-pdf/')
+  await go('/tools/rotate-pdf/')
   await upload([PDF_B])
   check((await evaluate('document.body.innerText')).includes('1 halaman'), 'jumlah halaman terbaca')
   await clickText('Putar dan unduh')
@@ -299,7 +299,7 @@ try {
   cleanDownloads()
 
   console.log('\nWatermark PDF')
-  await go('/alat/watermark-pdf/')
+  await go('/tools/watermark-pdf/')
   await upload([PDF_A])
   await clickText('Miring')
   await clickText('Tambah watermark')
@@ -309,7 +309,7 @@ try {
   cleanDownloads()
 
   console.log('\nFoto ke PDF')
-  await go('/alat/foto-ke-pdf/')
+  await go('/tools/photo-to-pdf/')
   await upload([IMG])
   await clickText('Buat PDF')
   files = await waitDownload('.pdf')
@@ -326,7 +326,7 @@ try {
   const jpegBytes = Buffer.from(cameraImages.jpeg, 'base64')
   const exifOrientation6 = Buffer.from('ffe1002245786966000049492a0008000000010012010300010000000600000000000000', 'hex')
   fs.writeFileSync(CAMERA_JPEG, Buffer.concat([jpegBytes.subarray(0, 2), exifOrientation6, jpegBytes.subarray(2)]))
-  await go('/alat/foto-ke-pdf/')
+  await go('/tools/photo-to-pdf/')
   await upload([CAMERA_JPEG])
   await clickText('Ikut gambar')
   await clickText('Buat PDF')
@@ -359,7 +359,7 @@ try {
   bmpBytes.writeUInt16LE(24, 28)
   bmpBytes.writeUInt32LE(24, 34)
   fs.writeFileSync(bmp, bmpBytes)
-  await go('/alat/foto-ke-pdf/')
+  await go('/tools/photo-to-pdf/')
   await upload([webpDisguised, avif, gif, bmp])
   await clickText('Ikut gambar')
   await clickText('Buat PDF')
@@ -371,7 +371,7 @@ try {
   cleanDownloads()
 
   console.log('\nFoto ke Word')
-  await go('/alat/foto-ke-word/')
+  await go('/tools/photo-to-word/')
   const photoData = await evaluate(`(() => {
     const canvas = document.createElement('canvas')
     canvas.width = 1400
@@ -511,7 +511,7 @@ try {
     return canvas.toDataURL('image/webp', 0.95).split(',')[1]
   })()`)
   fs.writeFileSync(PHOTO_TWO, Buffer.from(photoTwo, 'base64'))
-  await go('/alat/foto-ke-word/')
+  await go('/tools/photo-to-word/')
   await upload([PHOTO, PHOTO_TWO])
   await evaluate(`document.querySelector('[aria-label="Putar foto 90 derajat"]').click()`)
   await evaluate(`document.querySelector('[aria-label="Naikkan lampiran.webp"]').click()`)
@@ -571,7 +571,7 @@ try {
   })()`)
   scan.addPage([600, 800]).drawImage(await scan.embedPng(Buffer.from(skewedPng, 'base64')), { width: 600, height: 800 })
   fs.writeFileSync(SCAN, await scan.save())
-  await go('/alat/pdf-bisa-dicari/')
+  await go('/tools/searchable-pdf/')
   await upload([SCAN])
   await clickText('Buat PDF yang bisa dicari')
   files = await waitDownload('.pdf', 40000)
@@ -612,7 +612,7 @@ try {
   cleanDownloads()
 
   console.log('\nSusun Halaman PDF')
-  await go('/alat/susun-pdf/')
+  await go('/tools/organize-pdf/')
   await upload([PDF_A])
   await evaluate(`(() => {
     window.testDrag = new DataTransfer()
@@ -642,7 +642,7 @@ try {
   console.log('\nSensor PDF')
   await send('Emulation.setDeviceMetricsOverride', { width: 412, height: 820, deviceScaleFactor: 1, mobile: true })
   await send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  await go('/alat/sensor-pdf/')
+  await go('/tools/redact-pdf/')
   await upload([PRIVATE_PDF])
   const redactArea = await evaluate(`(() => {
     const canvas = document.querySelector('canvas[data-ready=true]')
@@ -681,7 +681,7 @@ try {
   cleanDownloads()
 
   console.log('\nPDF ke JPG')
-  await go('/alat/pdf-ke-jpg/')
+  await go('/tools/pdf-to-jpg/')
   await upload([PDF_A])
   await clickText('Ubah ke gambar')
   await sleep(3500)
@@ -694,7 +694,7 @@ try {
   cleanDownloads()
 
   console.log('\nKompres PDF')
-  await go('/alat/kompres-pdf/')
+  await go('/tools/compress-pdf/')
   await upload([PDF_A])
   await clickText('Kompres PDF')
   let done = false
@@ -716,7 +716,7 @@ try {
   const compressionFile = path.join(WORK, 'target-ukuran.pdf')
   fs.writeFileSync(compressionFile, uncompressed)
   const limit = Math.floor((uncompressed.length + (await compressionInput.save()).length) / 2)
-  await go('/alat/kompres-pdf/')
+  await go('/tools/compress-pdf/')
   await upload([compressionFile])
   await evaluate(`(() => {
     const field = document.querySelector('select'); field.value = 'retain';
@@ -739,7 +739,7 @@ try {
   cleanDownloads()
 
   console.log('\nKompres JPG')
-  await go('/alat/kompres-jpg/')
+  await go('/tools/compress-image/')
   const jpgFixtures = await evaluate(`(() => {
     const make = (width, height, draw, type, quality) => {
       const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
@@ -862,7 +862,7 @@ try {
   fs.copyFileSync(jpgPhoto, jpe)
   const formatInputs = [jpgNoise, pngTransparent, jfif, jpe]
   for (const [button, ext, magick] of [['JPEG', 'jpeg', 'JPEG'], ['WebP', 'webp', 'WEBP'], ['PNG', 'png', 'PNG']]) {
-    await go('/alat/kompres-jpg/')
+    await go('/tools/compress-image/')
     await upload(formatInputs)
     await clickText(button)
     await setTarget('50', 'KB')
@@ -894,7 +894,7 @@ try {
   check((await evaluate('document.body.innerText')).includes('minimal 2 KB'), 'target di bawah 2 KB ditolak dengan pesan jelas')
 
   console.log('\nIsi Formulir PDF')
-  await go('/alat/isi-formulir-pdf/')
+  await go('/tools/fill-pdf-form/')
   await upload([FORM])
   await sleep(600)
   const fields = await evaluate(`document.querySelectorAll('input:not([type]), input[type=text], textarea, input[type=checkbox]').length`)
@@ -919,7 +919,7 @@ try {
   cleanDownloads()
 
   console.log('\nTanda Tangan Massal')
-  await go('/alat/tanda-tangan-massal/')
+  await go('/tools/batch-sign/')
   await upload([PDF_A, PDF_B])
   const batchReady = (await evaluate('document.body.innerText')).includes('Buat baru')
   check(batchReady, 'alat massal tampil')
@@ -972,7 +972,7 @@ try {
   cleanDownloads()
 
   console.log('\nWorkflow PDF')
-  await go('/alat/workflow-pdf/')
+  await go('/tools/pdf-workflow/')
   await upload([PDF_A, PDF_B])
   await clickText('+ Putar semua halaman')
   check(await clickText('Jalankan dan unduh PDF'), 'workflow bisa dijalankan')
@@ -998,7 +998,7 @@ try {
     fs.writeFileSync(file, await doc.save())
     return file
   }))
-  await go('/alat/bandingkan-pdf/')
+  await go('/tools/compare-pdf/')
   const right = await send('Runtime.evaluate', { expression: `document.querySelectorAll('input[type=file]')[1]` })
   await send('DOM.setFileInputFiles', { files: [comparisonPair[1]], objectId: right.result.objectId })
   await upload([comparisonPair[0]])
@@ -1013,9 +1013,9 @@ try {
   console.log('\nRute konten')
   await go('/')
   check((await evaluate('document.body.innerText')).includes('Tanda tangani PDF'), 'beranda tampil')
-  await go('/artikel/')
+  await go('/guides/')
   check((await evaluate('document.body.innerText')).includes('Panduan PDF dan tanda tangan dokumen'), 'daftar panduan tampil')
-  await go('/alat/')
+  await go('/tools/')
   const search = (query) => evaluate(`(async () => {
     const input = document.querySelector('input[aria-label="Cari alat"]')
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(query)})

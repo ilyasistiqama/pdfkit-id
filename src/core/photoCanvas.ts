@@ -1,3 +1,4 @@
+import { t } from '../i18n'
 import { decodePhotoUrl } from './photoInput'
 
 export async function preparePhotoCanvas(url: string, rotation: number, minLongEdge = 0) {
@@ -13,7 +14,7 @@ export async function preparePhotoCanvas(url: string, rotation: number, minLongE
   canvas.width = sideways ? height : width
   canvas.height = sideways ? width : height
   const ctx = canvas.getContext('2d')
-  if (!ctx) throw new Error('Browser tidak bisa memproses foto ini.')
+  if (!ctx) throw new Error(t('Browser tidak bisa memproses foto ini.', 'The browser could not process this photo.'))
 
   ctx.fillStyle = '#fff'
   ctx.fillRect(0, 0, canvas.width, canvas.height)

@@ -1,4 +1,5 @@
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist'
+import { t } from '../i18n'
 import { renderPdfCanvas } from './pdfCanvas'
 
 export type PageComparison = 'same' | 'changed' | 'removed' | 'added'
@@ -31,7 +32,7 @@ async function pixels(page: PDFPageProxy, signal: AbortSignal) {
   const { canvas } = await renderPdfCanvas(page, 480, signal)
   try {
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas tidak bisa dibaca.')
+    if (!ctx) throw new Error(t('Canvas tidak bisa dibaca.', 'The canvas could not be read.'))
     return ctx.getImageData(0, 0, canvas.width, canvas.height)
   } finally {
     canvas.width = 0

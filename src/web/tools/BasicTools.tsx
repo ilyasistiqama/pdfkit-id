@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { plural, t } from '../../i18n'
 import { mergePdfs } from '../../core/pdfOps'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { trackDownload } from '../../site/analytics'
@@ -27,12 +28,12 @@ export function MergeTool() {
     setDone('')
     try {
       if (!await confirmSignedPdfChange(files)) return
-      const bytes = await mergePdfs(files, 'Gabungan PDF')
-      downloadBlob(pdfBlob(bytes), 'gabungan.pdf')
-      trackDownload('gabung-pdf')
-      setDone(`${files.length} berkas digabung menjadi gabungan.pdf.`)
+      const bytes = await mergePdfs(files, t('Gabungan PDF', 'Merged PDF'))
+      downloadBlob(pdfBlob(bytes), t('gabungan.pdf', 'merged.pdf'))
+      trackDownload('merge-pdf')
+      setDone(t(`${files.length} berkas digabung menjadi gabungan.pdf.`, `${files.length} files merged into merged.pdf.`))
     } catch {
-      setError('Salah satu berkas tidak bisa dibaca. Pastikan PDF-nya utuh. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
+      setError(t('Salah satu berkas tidak bisa dibaca. Pastikan PDF-nya utuh. Bila terkunci, lepas dulu lewat Buka Kunci PDF.', 'One of the files could not be read. Make sure the PDF is complete. If it is locked, remove the password with Unlock PDF first.'))
     } finally {
       setBusy(false)
     }
@@ -45,8 +46,8 @@ export function MergeTool() {
         multiple
         onFiles={(next) => setFiles((current) => [...current, ...next])}
         compact={files.length > 0}
-        label={files.length ? 'Tambah PDF lagi' : 'Pilih beberapa PDF'}
-        hint={files.length ? undefined : 'Pilih dua berkas atau lebih'}
+        label={files.length ? t('Tambah PDF lagi', 'Add another PDF') : t('Pilih beberapa PDF', 'Choose several PDFs')}
+        hint={files.length ? undefined : t('Pilih dua berkas atau lebih', 'Choose two or more files')}
       />
 
       <SignedPdfNotice source={files} />
@@ -55,10 +56,10 @@ export function MergeTool() {
       {error && <Status tone="error">{error}</Status>}
       {done && <Status tone="ok">{done}</Status>}
 
-      <ActionButton busy={busy} disabled={files.length < 2} onClick={() => void run()} busyLabel="Menggabung…">
-        Gabung {files.length || ''} PDF
+      <ActionButton busy={busy} disabled={files.length < 2} onClick={() => void run()} busyLabel={t('Menggabung…', 'Merging…')}>
+        {t('Gabung ', 'Merge ')}{files.length || ''}{t(' PDF', ` ${plural(files.length, 'PDF')}`)}
       </ActionButton>
-      {files.length === 1 && <Status tone="info">Tambahkan minimal satu berkas lagi.</Status>}
+      {files.length === 1 && <Status tone="info">{t('Tambahkan minimal satu berkas lagi.', 'Add at least one more file.')}</Status>}
     </ToolBody>
   )
 }
@@ -81,7 +82,7 @@ export function RotateTool() {
       setFile(next)
       setPageCount(doc.getPageCount())
     } catch {
-      setError('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.')
+      setError(t('PDF tidak bisa dibaca. Bila terkunci, lepas dulu lewat Buka Kunci PDF.', 'This PDF could not be read. If it is locked, remove the password with Unlock PDF first.'))
     }
   }
 
@@ -93,7 +94,7 @@ export function RotateTool() {
       if (scope === 'all' || (scope === 'odd' && !even) || (scope === 'even' && even)) pages.push(index)
     }
     if (!pages.length) {
-      setError('PDF ini tidak punya halaman genap. Pilih "Semua" atau "Ganjil".')
+      setError(t('PDF ini tidak punya halaman genap. Pilih "Semua" atau "Ganjil".', 'This PDF has no even pages. Choose "All" or "Odd".'))
       return
     }
     setBusy(true)
@@ -103,10 +104,10 @@ export function RotateTool() {
       const { rotatePdf, baseName } = await import('../../core/pdfOps')
       const bytes = new Uint8Array(await file.arrayBuffer())
       const output = await rotatePdf(bytes, angle, { pages })
-      downloadBlob(pdfBlob(output), `${baseName(file.name)}-diputar.pdf`)
-      trackDownload('putar-pdf')
+      downloadBlob(pdfBlob(output), `${baseName(file.name)}-${t('diputar', 'rotated')}.pdf`)
+      trackDownload('rotate-pdf')
     } catch {
-      setError('Gagal memutar halaman. Coba berkas lain.')
+      setError(t('Gagal memutar halaman. Coba berkas lain.', 'The pages could not be rotated. Try another file.'))
     } finally {
       setBusy(false)
     }
@@ -115,18 +116,18 @@ export function RotateTool() {
   return (
     <ToolBody>
       {!file ? (
-        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label="Pilih PDF" />
+        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && void pick(next[0])} label={t('Pilih PDF', 'Choose PDF')} />
       ) : (
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-xs text-muted">{pageCount} halaman</p>
+            <p className="text-xs text-muted">{pageCount}{t(' halaman', ` ${plural(pageCount, 'page')}`)}</p>
           </div>
 
           <SignedPdfNotice source={file} />
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Sudut putar">
+            <Field label={t('Sudut putar', 'Rotation angle')}>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
                 {[90, 180, 270].map((value) => (
                   <button
@@ -146,12 +147,12 @@ export function RotateTool() {
               </div>
             </Field>
 
-            <Field label="Halaman">
+            <Field label={t('Halaman', 'Page')}>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
                 {([
-                  ['all', 'Semua'],
-                  ['odd', 'Ganjil'],
-                  ['even', 'Genap'],
+                  ['all', t('Semua', 'All')],
+                  ['odd', t('Ganjil', 'Odd')],
+                  ['even', t('Genap', 'Even')],
                 ] as const).map(([value, label]) => (
                   <button
                     key={value}
@@ -173,8 +174,8 @@ export function RotateTool() {
 
           {error && <Status tone="error">{error}</Status>}
 
-          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Memutar…">
-            Putar dan unduh
+          <ActionButton busy={busy} onClick={() => void run()} busyLabel={t('Memutar…', 'Rotating…')}>
+            {t('Putar dan unduh', 'Rotate and download')}
           </ActionButton>
           <button
             type="button"
@@ -184,7 +185,7 @@ export function RotateTool() {
             }}
             className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
-            Ganti berkas
+            {t('Ganti berkas', 'Change file')}
           </button>
         </>
       )}
@@ -196,10 +197,10 @@ export function RotateTool() {
 
 export function WatermarkTool() {
   const [file, setFile] = useState<File | null>(null)
-  const [text, setText] = useState('RAHASIA')
+  const [text, setText] = useState(t('RAHASIA', 'CONFIDENTIAL'))
   const [opacity, setOpacity] = useState(0.18)
   const [fontSize, setFontSize] = useState(64)
-  const [color, setColor] = useState<'abu' | 'merah' | 'biru'>('abu')
+  const [color, setColor] = useState<'gray' | 'red' | 'blue'>('gray')
   const [diagonal, setDiagonal] = useState(true)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -218,7 +219,7 @@ export function WatermarkTool() {
       downloadBlob(pdfBlob(output), `${baseName(file.name)}-watermark.pdf`)
       trackDownload('watermark-pdf')
     } catch (cause) {
-      setError(cause instanceof Error && cause.cause ? cause.message : 'Gagal menambahkan watermark. Coba berkas lain.')
+      setError(cause instanceof Error && cause.cause ? cause.message : t('Gagal menambahkan watermark. Coba berkas lain.', 'The watermark could not be added. Try another file.'))
     } finally {
       setBusy(false)
     }
@@ -227,7 +228,7 @@ export function WatermarkTool() {
   return (
     <ToolBody>
       {!file ? (
-        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && setFile(next[0])} label="Pilih PDF" />
+        <DropZone accept="application/pdf,.pdf" onFiles={(next) => next[0] && setFile(next[0])} label={t('Pilih PDF', 'Choose PDF')} />
       ) : (
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
@@ -236,14 +237,14 @@ export function WatermarkTool() {
 
           <SignedPdfNotice source={file} />
 
-          <Field label="Teks watermark">
+          <Field label={t('Teks watermark', 'Watermark text')}>
             <input value={text} onChange={(event) => setText(event.target.value)} className={inputClass} maxLength={40} />
           </Field>
 
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Warna">
+            <Field label={t('Warna', 'Color')}>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
-                {(['abu', 'merah', 'biru'] as const).map((value) => (
+                {(['gray', 'red', 'blue'] as const).map((value) => (
                   <button
                     key={value}
                     type="button"
@@ -261,20 +262,20 @@ export function WatermarkTool() {
               </div>
             </Field>
 
-            <Field label="Posisi">
+            <Field label={t('Posisi', 'Position')}>
               <button
                 type="button"
                 onClick={() => setDiagonal((value) => !value)}
                 aria-pressed={diagonal}
                 className="flex h-10 w-full items-center justify-between rounded-xl bg-surface px-3 text-sm ring-1 ring-line"
               >
-                <span>{diagonal ? 'Miring 35°' : 'Mendatar'}</span>
-                <span className={diagonal ? 'text-gold' : 'text-muted'}>{diagonal ? 'Aktif' : 'Mati'}</span>
+                <span>{diagonal ? t('Miring 35°', 'Tilted 35°') : t('Mendatar', 'Straight')}</span>
+                <span className={diagonal ? 'text-gold' : 'text-muted'}>{diagonal ? t('Aktif', 'On') : t('Mati', 'Off')}</span>
               </button>
             </Field>
           </div>
 
-          <Field label={`Ukuran huruf: ${fontSize} pt`}>
+          <Field label={t(`Ukuran huruf: ${fontSize} pt`, `Text size: ${fontSize} pt`)}>
             <input
               type="range"
               min={16}
@@ -285,7 +286,7 @@ export function WatermarkTool() {
             />
           </Field>
 
-          <Field label={`Kepekatan: ${Math.round(opacity * 100)}%`}>
+          <Field label={t(`Kepekatan: ${Math.round(opacity * 100)}%`, `Strength: ${Math.round(opacity * 100)}%`)}>
             <input
               type="range"
               min={5}
@@ -298,8 +299,8 @@ export function WatermarkTool() {
 
           {error && <Status tone="error">{error}</Status>}
 
-          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menambahkan…">
-            Tambah watermark dan unduh
+          <ActionButton busy={busy} onClick={() => void run()} busyLabel={t('Menambahkan…', 'Adding…')}>
+            {t('Tambah watermark dan unduh', 'Add watermark and download')}
           </ActionButton>
           <button
             type="button"
@@ -309,7 +310,7 @@ export function WatermarkTool() {
             }}
             className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
-            Ganti berkas
+            {t('Ganti berkas', 'Change file')}
           </button>
         </>
       )}

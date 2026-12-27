@@ -11,4 +11,5 @@ export function renderRoute(path: string) {
 }
 
 export { siteRoutes } from './site/routes'
+export { LEGACY_PATHS } from './site/legacyPaths'
 export { CONTENT_UPDATED } from './site/site'

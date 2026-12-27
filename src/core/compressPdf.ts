@@ -1,4 +1,5 @@
 import { PDFDocument } from 'pdf-lib'
+import { t } from '../i18n'
 import { loadPdf } from './pdf'
 import { imagesToPdfBlob, rasterizeDocument } from './raster'
 
@@ -26,14 +27,14 @@ export async function compressPdf(bytes: Uint8Array, options: {
   let best: CompressedPdf = { bytes, mode: 'original' }
   if (target !== undefined && bytes.length <= target) {
     const doc = await PDFDocument.load(bytes, { updateMetadata: false })
-    if (!doc.getPageCount()) throw new Error('PDF tidak berisi halaman.')
+    if (!doc.getPageCount()) throw new Error(t('PDF tidak berisi halaman.', 'This PDF has no pages.'))
     return best
   }
 
   if (method === 'retain' || target !== undefined) {
     try {
       const doc = await PDFDocument.load(bytes, { updateMetadata: false })
-      if (!doc.getPageCount()) throw new Error('PDF tidak berisi halaman.')
+      if (!doc.getPageCount()) throw new Error(t('PDF tidak berisi halaman.', 'This PDF has no pages.'))
       const optimized = await doc.save({ useObjectStreams: true, updateFieldAppearances: false })
       if (optimized.length < best.bytes.length) best = { bytes: optimized, mode: 'retain' }
     } catch (error) {
