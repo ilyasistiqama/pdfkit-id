@@ -93,13 +93,13 @@ export default function CompressTool() {
       <fieldset disabled={busy} className="space-y-3 disabled:opacity-60" onChange={resetResult}>
         <Field label="Metode kompresi">
           <select className={inputClass} value={method} onChange={(event) => setMethod(event.target.value as typeof method)}>
-            <option value="image">Perkecil dengan rasterisasi</option>
+            <option value="image">Ubah halaman jadi gambar</option>
             <option value="retain">Pertahankan teks dan tautan</option>
           </select>
         </Field>
         <p className="text-xs text-muted">
-          {method === 'retain' ? 'Optimalkan struktur PDF. Besarnya penghematan bergantung pada berkas.'
-            : 'Halaman yang dirasterisasi menjadi gambar. Teks tidak bisa diseleksi dan tautan tidak aktif.'}
+          {method === 'retain' ? 'Tampilan dan isi halaman tidak berubah. Ukurannya bisa jadi hanya berkurang sedikit, tergantung berkasnya.'
+            : 'Teks pada hasilnya tidak bisa disalin atau dicari lagi, dan tautannya tidak bisa diklik.'}
         </p>
         <label className="flex items-center gap-2 text-sm font-medium">
           <input type="checkbox" checked={targetMode} onChange={(event) => setTargetMode(event.target.checked)}
@@ -123,7 +123,7 @@ export default function CompressTool() {
         )}
       </fieldset>
 
-      {busy && <Progress value={progress.done} total={progress.total} unit="langkah render" />}
+      {busy && <Progress value={progress.done} total={progress.total} unit="langkah" />}
       {error && <Status tone="error">{error}</Status>}
       {invalidTarget && <Status tone="info">Masukkan ukuran maksimum yang lebih besar dari nol.</Status>}
       <ActionButton busy={busy} disabled={invalidTarget} onClick={() => void run()} busyLabel="Mengompres…">Kompres PDF</ActionButton>

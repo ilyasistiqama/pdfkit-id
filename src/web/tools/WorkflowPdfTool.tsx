@@ -61,7 +61,7 @@ export default function WorkflowPdfTool() {
     try {
       if (!await confirmSignedPdfChange(files, signal)) return
       let bytes = files.length > 1
-        ? await mergePdfs(files, 'Workflow PDF')
+        ? await mergePdfs(files, 'Gabungan PDF')
         : new Uint8Array(await files[0].arrayBuffer())
       for (const step of settings.steps) {
         signal.throwIfAborted()
@@ -81,7 +81,7 @@ export default function WorkflowPdfTool() {
         }
       }
       signal.throwIfAborted()
-      const filename = files.length === 1 ? `${baseName(files[0].name)}-workflow.pdf` : 'hasil-workflow.pdf'
+      const filename = files.length === 1 ? `${baseName(files[0].name)}-hasil.pdf` : 'hasil-gabungan.pdf'
       downloadBlob(pdfBlob(bytes), filename)
       trackDownload('workflow-pdf')
       setMessage({ tone: unreadable ? 'info' : 'ok', text: unreadable
@@ -101,7 +101,7 @@ export default function WorkflowPdfTool() {
   return (
     <ToolBody>
       <fieldset disabled={busy} className="min-w-0 space-y-4 disabled:opacity-65" inert={busy}>
-        <DropZone accept="application/pdf,.pdf" multiple label="Pilih PDF untuk workflow"
+        <DropZone accept="application/pdf,.pdf" multiple label="Pilih PDF yang akan diproses"
           hint="Beberapa PDF akan digabung sesuai urutan daftar"
           onFiles={(next) => setFiles((items) => [...items, ...next])} />
         <FileList files={files} onRemove={(index) => setFiles((items) => items.filter((_, i) => i !== index))}
@@ -154,7 +154,7 @@ export default function WorkflowPdfTool() {
           )}
         </section>
 
-        <LocalPresets storageKey={WORKFLOW_PRESET_KEY} label="Preset" settings={settings} parse={parseSettings} onApply={setSettings} />
+        <LocalPresets storageKey={WORKFLOW_PRESET_KEY} label="Pengaturan" settings={settings} parse={parseSettings} onApply={setSettings} />
       </fieldset>
 
       <ActionButton busy={busy} busyLabel={progress} disabled={!files.length || (files.length === 1 && !settings.steps.length)}

@@ -284,7 +284,7 @@ export function WatermarkTool() {
             />
           </Field>
 
-          <Field label={`Transparansi: ${Math.round(opacity * 100)}%`}>
+          <Field label={`Kepekatan: ${Math.round(opacity * 100)}%`}>
             <input
               type="range"
               min={5}

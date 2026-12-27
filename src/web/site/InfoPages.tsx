@@ -45,7 +45,7 @@ export function AboutPage() {
       <H2>Kenapa dibuat</H2>
       <P>
         Kontrak, slip gaji, dan formulir pendaftaran berisi data yang tidak ingin Anda sebar. Karena
-        itu dokumen di sini tidak pernah diunggah. Anda juga tidak perlu membuat akun, dan jumlah
+        itu dokumen di sini diproses di perangkat Anda sendiri, tidak dikirim ke server. Anda juga tidak perlu membuat akun, dan jumlah
         dokumennya tidak dibatasi.
       </P>
 
@@ -83,7 +83,7 @@ function StoredDataControls() {
   const entries = [
     [SIGNATURE_STORAGE_KEY, 'Hapus gambar tanda tangan tersimpan'],
     [BATCH_TEMPLATE_KEY, 'Hapus template tanda tangan tersimpan'],
-    [WORKFLOW_PRESET_KEY, 'Hapus preset workflow tersimpan'],
+    [WORKFLOW_PRESET_KEY, 'Hapus pengaturan Proses PDF Sekaligus yang tersimpan'],
   ] as const
   const [copies, setCopies] = useState<string[]>([])
   const [message, setMessage] = useState('')
@@ -109,7 +109,7 @@ export function PrivacyPage() {
       title="Kebijakan Privasi"
       lede="Dokumen Anda tetap di perangkat. Halaman ini menjelaskan apa yang disimpan browser, apa yang dicatat penyedia hosting, dan pilihan yang Anda punya."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 24 Desember 2026</p>
+      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 27 Desember 2026</p>
 
       <H2>1. Dokumen dan hosting</H2>
       <P>Semua alat membaca dan mengolah berkas di browser Anda. Isi berkas, nama berkas, kata sandi PDF, dan gambar tanda tangan tidak dikirim ke server. Hasilnya tersimpan di folder unduhan perangkat.</P>
@@ -121,17 +121,17 @@ export function PrivacyPage() {
       <P>Tombol Bagikan menyerahkan berkas ke aplikasi yang Anda pilih, misalnya WhatsApp atau email. Setelah itu berlaku kebijakan privasi aplikasi tersebut. Hasil terakhir hanya diingat selama tab terbuka.</P>
 
       <H2>3. Penyimpanan di browser</H2>
-      <P>Gambar tanda tangan, paraf, dan stempel hanya tersedia selama tab terbuka, kecuali Anda memilih “Simpan di browser” saat pilihan itu ditampilkan. Template dan preset yang Anda simpan dapat memuat nama, jabatan, tanggal, atau teks watermark. Pilihan privasi disimpan di perangkat bila browser mengizinkannya.</P>
+      <P>Gambar tanda tangan, paraf, dan stempel hanya tersedia selama tab terbuka, kecuali Anda memilih “Simpan di browser” saat pilihan itu ditampilkan. Template dan pengaturan yang Anda simpan dapat memuat nama, jabatan, tanggal, atau teks watermark. Pilihan privasi disimpan di perangkat bila browser mengizinkannya.</P>
       <StoredDataControls />
 
       <H2>4. Analitik dan iklan opsional</H2>
-      <P>Jika Anda mengizinkan analitik dan fitur itu tersedia, penyedia analitik dapat menerima statistik unduhan seperti alat dan halaman yang digunakan, serta data koneksi normal. Kode analitik berjalan di frame terisolasi. Pencabutan izin menutup frame dan menghentikan pengiriman event baru dari PDFKit.</P>
-      <P>Jika iklan diaktifkan, layanan pengelola consent dan Google AdSense dapat memproses data seperti alamat IP, jenis perangkat, pengenal, dan halaman panduan yang dikunjungi. Slot membutuhkan pilihan iklan dari Anda dan sinyal yang diperlukan dari pengelola consent. Mencabut izin iklan akan memuat ulang halaman panduan jika layanan iklan sudah dimulai.</P>
+      <P>Jika fitur analitik tersedia dan Anda mengizinkannya, penyedia analitik dapat menerima catatan unduhan, yaitu alat dan halaman yang dipakai, serta data koneksi yang biasa terkirim saat membuka situs. Kode analitik dijalankan terpisah dari halaman, sehingga tidak bisa membaca dokumen Anda. Setelah izin dicabut, situs ini berhenti mengirim catatan baru.</P>
+      <P>Jika iklan diaktifkan, Google AdSense dan layanan pengelola izin iklan dapat memproses data seperti alamat IP, jenis perangkat, kode pengenal, dan halaman panduan yang dikunjungi. Iklan hanya dimuat bila Anda mengizinkannya di situs ini dan izin yang diperlukan juga tercatat di layanan pengelola izin tersebut. Bila izin dicabut saat layanan iklan sudah berjalan, halaman panduan dimuat ulang.</P>
       {consentNeeded() && <button type="button" className="font-medium text-gold hover:underline"
         onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Buka pengaturan privasi</button>}
 
       <H2>5. Kontak dan hak privasi</H2>
-      <P>Untuk pertanyaan, akses, koreksi, penghapusan, atau permintaan terkait data yang dikelola PDFKit, hubungi <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>. Hindari melampirkan berkas sensitif pada laporan awal.</P>
+      <P>Untuk pertanyaan, akses, koreksi, penghapusan, atau permintaan terkait data yang dikelola situs ini, hubungi <a href={`mailto:${CONTACT_EMAIL}`} className="text-gold underline">{CONTACT_EMAIL}</a>. Hindari melampirkan berkas sensitif pada laporan awal.</P>
 
       <H2>6. Anak-anak</H2>
       <P>
@@ -154,7 +154,7 @@ export function TermsPage() {
       title="Syarat dan Ketentuan"
       lede="Dengan memakai situs ini, Anda menyetujui ketentuan berikut."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 24 Desember 2026</p>
+      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 27 Desember 2026</p>
 
       <H2>1. Penggunaan layanan</H2>
       <P>
@@ -177,7 +177,7 @@ export function TermsPage() {
         Periksa hasilnya sebelum dikirim, dan simpan kata sandi PDF Anda di tempat aman.
       </P>
 
-      <H2>4. Batas tanggung jawab</H2>
+      <H2>4. Tanggung jawab dan pelaporan</H2>
       <P>
         Hak pengguna dan tanggung jawab pengelola mengikuti hukum yang berlaku. Laporkan dugaan pelanggaran, penyalahgunaan, atau masalah keamanan melalui alamat kontak yang tercantum di Kebijakan Privasi.
       </P>
@@ -202,8 +202,8 @@ export function TermsPage() {
 
 const FAQ_ITEMS = [
   {
-    q: 'Apakah dokumen saya diunggah ke server?',
-    a: 'Tidak. Dokumen dibuka dan diolah oleh browser di perangkat Anda. Tidak ada salinan yang dikirim ke server kami.',
+    q: 'Saat saya memilih PDF, apakah berkasnya dikirim ke server?',
+    a: 'Tidak. Berkas yang Anda pilih dibuka dan diproses oleh browser di HP atau komputer Anda sendiri. Kami tidak menerima maupun menyimpan salinannya.',
   },
   {
     q: 'Apakah tanda tangan ini sah secara hukum?',

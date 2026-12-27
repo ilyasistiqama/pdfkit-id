@@ -120,7 +120,7 @@ const STEPS: Record<ToolSlug, string[]> = {
   ],
   'watermark-pdf': [
     'Pilih PDF.',
-    'Isi teks watermark, warna, ukuran, dan transparansi.',
+    'Isi teks watermark, lalu atur warna, ukuran, dan kepekatannya.',
     'Unduh PDF yang sudah diberi watermark.',
   ],
   'isi-formulir-pdf': [
@@ -167,7 +167,7 @@ export function ToolFooter({ tool }: { tool: ToolMeta }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-5 pb-4">
       <p className="mt-6 rounded-xl bg-sunken px-3 py-2.5 text-[0.75rem] leading-relaxed text-muted">
-        Berkas diproses di perangkat Anda dan tidak diunggah. Isinya hilang dari memori saat tab ditutup.
+        Berkas diproses di perangkat Anda dan tidak dikirim ke server. Isinya hilang dari memori saat tab ditutup.
       </p>
 
       <section className="mt-8">

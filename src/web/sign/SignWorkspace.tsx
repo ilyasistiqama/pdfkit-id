@@ -224,7 +224,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     const signature: Signature = { id: newId(), ...image }
     setSignatures((prev) => [...prev, signature])
     setSelectedSignatureId(signature.id)
-    setNotice('Tanda tangan tersimpan. Tekan “Tempel di halaman” untuk memasangnya.')
+    setNotice('Tanda tangan siap dipakai. Tekan “Tempel di halaman” untuk memasangnya.')
   }, [])
 
   const addStamp = useCallback((image: SignatureImage) => {

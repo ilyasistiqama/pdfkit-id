@@ -143,7 +143,7 @@ export function BatchSignTool() {
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
           <div className="mb-3 flex gap-1 rounded-xl bg-sunken p-1">
             {([
-              ['simpan', 'Tanda tangan tersimpan'],
+              ['simpan', 'Yang sudah dibuat'],
               ['baru', 'Buat baru'],
             ] as const).map(([value, label]) => (
               <button
@@ -187,7 +187,7 @@ export function BatchSignTool() {
               </ul>
             ) : (
               <p className="text-[0.82rem] text-muted">
-                Belum ada tanda tangan tersimpan. Buat baru di tab sebelah.
+                Belum ada tanda tangan. Buat dulu di tab “Buat baru”.
               </p>
             )
           ) : (

@@ -116,7 +116,7 @@ export function PdfToJpgTool() {
           {progress.total > 0 && <Progress value={progress.done} total={progress.total} />}
           {error && <Status tone="error">{error}</Status>}
 
-          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Merender halaman…">
+          <ActionButton busy={busy} onClick={() => void run()} busyLabel="Mengubah halaman jadi gambar…">
             Ubah ke gambar
           </ActionButton>
 

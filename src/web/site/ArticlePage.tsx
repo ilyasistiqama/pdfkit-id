@@ -135,7 +135,7 @@ const BODIES: Record<string, ArticleBody> = {
           'Pisah PDF mengambil rentang tertentu, misalnya halaman 1–3 dan 8. Susun Halaman PDF menyediakan pratinjau untuk mengurutkan, memutar, dan membuang halaman.',
           'Putar PDF memutar semua halaman, halaman ganjil, atau halaman genap sekaligus. Ini membantu saat arah halaman bolak-balik setelah dipindai.',
           'Nomor Halaman PDF menambahkan nomor dan bisa melewati sampul. Potong Margin PDF membuang tepi kosong supaya isinya tampil lebih besar di layar HP.',
-          'Workflow PDF menjalankan beberapa pekerjaan dalam sekali proses. Contohnya, gabungkan lampiran, tambahkan OCR, lalu beri watermark sebelum unduh.',
+          'Proses PDF Sekaligus mengerjakan beberapa langkah dalam sekali jalan. Contohnya, gabungkan lampiran, tambahkan OCR, lalu beri watermark sebelum diunduh.',
         ],
         tools: ['gabung-pdf', 'pisah-pdf', 'susun-pdf', 'putar-pdf', 'nomor-halaman-pdf', 'potong-margin-pdf', 'workflow-pdf'],
       },
@@ -179,9 +179,9 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Satukan berkas, tambahkan OCR dan watermark',
         ol: [
-          'Buka Workflow PDF. Pilih surat pengantar dan semua lampiran, lalu urutkan sesuai susunan yang ingin dibaca penerima.',
+          'Buka Proses PDF Sekaligus. Pilih surat pengantar dan semua lampiran, lalu urutkan sesuai susunan yang ingin dibaca penerima.',
           'Tambahkan “OCR agar teks bisa dicari” untuk halaman scan. Pilih bahasa sesuai isi dokumen. Kalau perlu label seperti “DRAF” atau “SALINAN”, isi teks watermark. Jalankan OCR sebelum watermark agar halaman scan bisa dibaca.',
-          'Pilih “Jalankan dan unduh PDF”. Coba cari kata yang muncul pada halaman scan dan periksa apakah urutan halaman sudah benar. Simpan preset jika susunan langkah ini akan sering dipakai.',
+          'Pilih “Jalankan dan unduh PDF”. Coba cari kata yang muncul pada halaman scan dan periksa apakah urutan halaman sudah benar. Simpan pengaturannya jika susunan langkah ini akan sering dipakai.',
         ],
         tools: ['workflow-pdf', 'pdf-bisa-dicari'],
       },
@@ -189,7 +189,7 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Cek revisi sebelum membuat salinan akhir',
         p: [
           'Jika ada dua versi, buka Bandingkan PDF. Pilih versi awal dan revisi, tekan “Bandingkan semua halaman”, lalu gunakan “Lompat ke perubahan”. Kedua tampilan bisa digulir bersama saat Anda memeriksa halaman.',
-          'PDFKit membandingkan nomor halaman yang setara. Kalau versi baru punya sisipan di tengah, periksa urutan secara manual mulai dari halaman sisipan.',
+          'Halaman dibandingkan dengan halaman bernomor sama. Kalau versi baru punya halaman sisipan di tengah, periksa sendiri mulai dari halaman sisipan itu.',
         ],
         tools: ['bandingkan-pdf'],
       },
@@ -197,7 +197,7 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Kompres sesuai batas pengiriman',
         p: [
           'Buka Kompres PDF, aktifkan “Tetapkan ukuran maksimum”, lalu masukkan 2 MB atau batas yang diminta. Coba “Pertahankan teks dan tautan” dulu jika hasil OCR masih diperlukan.',
-          'Jika perlu penghematan lebih besar, coba rasterisasi. Halaman yang dirasterisasi jadi gambar sehingga teks hasil OCR tidak lagi bisa diseleksi dan tautan tidak aktif. Periksa status target dan pratinjau halaman, terutama angka kecil atau catatan kaki.',
+          'Jika ukurannya masih terlalu besar, pilih “Ubah halaman jadi gambar”. Teks hasil OCR tidak bisa disalin atau dicari lagi, dan tautannya tidak bisa diklik. Periksa apakah ukurannya sudah memenuhi target, lalu lihat pratinjaunya, terutama angka kecil dan catatan kaki.',
         ],
         tools: ['kompres-pdf'],
       },
@@ -213,7 +213,7 @@ const BODIES: Record<string, ArticleBody> = {
         callout: 'Jika PDF sudah memakai tanda tangan digital, simpan versi aslinya. Menggabungkan, mengompres, atau menambah watermark dapat membatalkan tanda tangan pada salinan hasil.',
       },
     ],
-    cta: { label: 'Buka Workflow PDF', to: '/alat/workflow-pdf' },
+    cta: { label: 'Buka Proses PDF Sekaligus', to: '/alat/workflow-pdf' },
   },
   'cara-tanda-tangan-pdf-di-hp': {
     intro:
@@ -231,14 +231,14 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Langkah 1: buka dokumen',
         p: [
           'Buka halaman utama alat ini, lalu pilih “Pilih PDF atau seret ke sini”. Di HP, tombol itu membuka pemilih berkas. Pilih PDF dari folder Unduhan atau dari aplikasi penyimpanan Anda.',
-          'Setelah dimuat, halaman akan tampil seperti aslinya. Gunakan rel halaman di kiri pada layar lebar, atau geser ke atas-bawah pada layar HP untuk berpindah halaman.',
+          'Setelah dimuat, halaman akan tampil seperti aslinya. Geser ke atas atau ke bawah untuk berpindah halaman.',
         ],
       },
       {
         h2: 'Langkah 2: buat tanda tangan',
         p: [
-          'Ada dua pilihan. Pertama, gambar langsung dengan jari pada area tanda tangan. Ini paling cepat kalau tanda tangan Anda sederhana. Kedua, pakai foto tanda tangan di kertas putih. Latar putihnya dihapus otomatis sehingga tersisa goresan tintanya.',
-          'Kalau dokumen membutuhkan nama dan jabatan di bawah tanda tangan, buka bagian “Keterangan nama & tanggal”. Blok keterangan itu digabung ke dalam gambar sehingga ikut tercetak di posisi yang sama.',
+          'Tekan “Tambah isi” di bagian bawah layar, lalu pilih tab “Tanda tangan”. Ada dua pilihan. Pertama, tab “Gambar” untuk menggambar langsung dengan jari. Ini paling cepat kalau tanda tangan Anda sederhana. Kedua, tab “Pakai gambar” untuk memakai foto tanda tangan di kertas putih. Latar putihnya dihapus otomatis sehingga tersisa goresan tintanya. Setelah selesai, tekan “Simpan tanda tangan”.',
+          'Kalau dokumen membutuhkan nama dan jabatan di bawah tanda tangan, buka bagian “Keterangan nama & tanggal” sebelum menyimpannya. Blok keterangan itu digabung ke dalam gambar sehingga ikut tercetak di posisi yang sama.',
         ],
       },
       {
@@ -251,7 +251,7 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Tambahkan paraf, teks, atau stempel',
         p: [
-          'Bila setiap halaman perlu diparaf, pilih gambar parafnya lalu buka “Paraf semua halaman”. Geser salah satu paraf, dan posisi di halaman lain ikut menyesuaikan.',
+          'Tekan “Tambah isi” lagi. Bila setiap halaman perlu diparaf, pilih gambar parafnya lalu buka “Paraf semua halaman”. Geser salah satu paraf, dan posisi di halaman lain ikut menyesuaikan.',
           'Tab “Teks & centang” dipakai untuk mengisi nama, tanggal, atau kotak pilihan. Tab “Stempel” membubuhkan stempel dengan lebar dalam milimeter.',
         ],
         tools: ['tulis-di-pdf', 'stempel-pdf'],
@@ -267,7 +267,7 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Kalau dokumennya lebih dari satu',
         p: [
           'Jika beberapa PDF memakai posisi yang sama, buka Tanda Tangan Massal. Anda bisa menyiapkan tanda tangan di halaman terakhir, paraf di semua halaman, dan keterangan nama atau jabatan. Cek satu atau beberapa berkas lewat pratinjau sebelum memproses semuanya.',
-          'Kalau penerima meminta satu berkas gabungan untuk dokumen dan lampirannya, susun dulu dengan Gabung PDF atau Workflow PDF, lalu buka hasilnya di alat tanda tangan.',
+          'Kalau penerima meminta satu berkas gabungan untuk dokumen dan lampirannya, susun dulu dengan Gabung PDF atau Proses PDF Sekaligus, lalu buka hasilnya di alat tanda tangan.',
         ],
         tools: ['tanda-tangan-massal', 'gabung-pdf', 'workflow-pdf'],
       },
@@ -311,7 +311,7 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Kapan sebaiknya memakai PSrE',
         p: [
           'Jika penerima mensyaratkan tanda tangan tersertifikasi, siapkan dokumen final dan gunakan layanan PSrE. Selesaikan pekerjaan seperti mengisi formulir, menggabungkan lampiran, dan mengompres PDF sebelum penandatanganan.',
-          'Alat tanda tangan PDFKit menempelkan gambar dan keterangan ke halaman. Pemeriksaan tanda tangan digital pada beberapa alat memberi tahu jika data tanda tangan terdeteksi sebelum Anda menyunting salinan.',
+          'Alat tanda tangan di situs ini menempelkan gambar dan keterangan ke halaman, bukan tanda tangan tersertifikasi. Bila PDF yang Anda buka sudah memuat tanda tangan digital, beberapa alat akan memberi peringatan sebelum Anda mengubah salinannya.',
         ],
         tools: ['isi-formulir-pdf', 'workflow-pdf', 'kompres-pdf'],
       },
@@ -339,14 +339,14 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Cara memeriksa revisi sebelum tanda tangan',
         p: [
-          'Gunakan Bandingkan PDF untuk melihat perbedaan teks dan tampilan sebelum memilih versi final. Jika PDFKit menampilkan peringatan tanda tangan digital, pertahankan berkas aslinya dan gunakan layanan PSrE yang sesuai untuk memeriksa status sertifikat.',
+          'Gunakan Bandingkan PDF untuk melihat perbedaan teks dan tampilan sebelum memilih versi final. Jika muncul peringatan tanda tangan digital, pertahankan berkas aslinya dan gunakan layanan PSrE yang sesuai untuk memeriksa status sertifikat.',
         ],
         tools: ['bandingkan-pdf'],
       },
       {
         h2: 'Pilih cara yang diterima pihak tujuan',
         p: [
-          'Tanyakan syarat penerima sebelum mengirim dokumen. Jika gambar diterima dan ada beberapa dokumen berformat sama, PDFKit menyediakan template tanda tangan massal untuk mengulang posisi gambar dan paraf.',
+          'Tanyakan syarat penerima sebelum mengirim dokumen. Jika gambar diterima dan ada beberapa dokumen berformat sama, gunakan template di Tanda Tangan Massal supaya posisi gambar dan parafnya tidak perlu diatur ulang.',
         ],
         tools: ['tanda-tangan-massal'],
       },
@@ -360,6 +360,9 @@ const BODIES: Record<string, ArticleBody> = {
     blocks: [
       {
         h2: 'Cara 1: sisipkan gambar tanda tangan',
+        p: [
+          'Kelebihannya, bentuknya sama dengan tanda tangan Anda di kertas dan gambarnya bisa dipakai lagi. Kekurangannya, foto yang gelap atau berbayang sulit dibersihkan latarnya.',
+        ],
         ol: [
           'Buat tanda tangan di kertas putih, foto dengan pencahayaan rata, lalu pindahkan fotonya ke komputer.',
           'Di Word, buka Insert → Pictures dan pilih foto tanda tangan.',
@@ -371,13 +374,14 @@ const BODIES: Record<string, ArticleBody> = {
         h2: 'Cara 2: gambar langsung dengan fitur Draw',
         p: [
           'Kalau Anda memakai Word versi terbaru dengan layar sentuh, tab Draw memungkinkan Anda menggambar tanda tangan langsung di dokumen. Hasilnya berupa objek tinta yang bisa dipindah dan diubah ukurannya seperti gambar.',
-          'Kekurangannya, hasil gambar dengan mouse kurang natural dibanding tanda tangan asli yang dipindai.',
+          'Kelebihannya, Anda tidak perlu memfoto apa pun. Kekurangannya, hasil gambar dengan mouse kurang natural dibanding tanda tangan asli yang dipindai.',
         ],
       },
       {
         h2: 'Cara 3: gunakan Signature Line di Word desktop',
         p: [
           'Menu Insert → Signature Line menambahkan tempat tanda tangan yang bisa memuat nama dan jabatan. Saat penanda tangan menyelesaikan proses Sign, Word menambahkan tampilan tanda tangan dan tanda tangan digital berbasis sertifikat pada file Word.',
+          'Kelebihannya, perubahan isi setelah ditandatangani bisa diketahui. Kekurangannya, penanda tangan harus punya sertifikat digital, dan tanda tangan digitalnya tidak ikut terbawa saat dokumen disimpan sebagai PDF.',
           'Kalau penerima meminta PDF yang ditandatangani secara digital, ekspor PDF final terlebih dahulu dan gunakan layanan penandatanganan yang sesuai untuk berkas PDF tersebut.',
         ],
       },

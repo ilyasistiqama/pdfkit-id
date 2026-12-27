@@ -141,9 +141,9 @@ export const TOOLS: ToolMeta[] = [
     description: 'Potong tepi kosong pada PDF. Tarik garis batasnya sendiri atau kenali margin otomatis, lalu terapkan ke satu atau semua halaman.',
   },
   {
-    slug: 'workflow-pdf', name: 'Workflow PDF', group: 'halaman', icon: 'workflow',
-    tagline: 'Gabung, OCR, putar, dan beri watermark sekali jalan.',
-    description: 'Susun beberapa langkah pengolahan PDF, simpan sebagai preset, dan dapatkan satu berkas hasil akhir.',
+    slug: 'workflow-pdf', name: 'Proses PDF Sekaligus', group: 'halaman', icon: 'workflow',
+    tagline: 'Gabung, baca scan, putar, dan beri watermark sekali jalan.',
+    description: 'Pilih langkah yang dibutuhkan, misalnya gabung, OCR, putar, dan watermark, lalu jalankan sekali untuk mendapat satu PDF jadi. Pengaturannya bisa disimpan.',
   },
   {
     slug: 'kompres-pdf', name: 'Kompres PDF', group: 'ukuran', icon: 'gauge',
@@ -178,7 +178,7 @@ export const TOOLS: ToolMeta[] = [
   {
     slug: 'watermark-pdf', name: 'Watermark PDF', group: 'lindungi', icon: 'drop',
     tagline: 'Beri tulisan RAHASIA atau SALINAN di setiap halaman.',
-    description: 'Tambahkan watermark teks ke seluruh halaman PDF. Atur ukuran, warna, kemiringan, dan transparansinya.',
+    description: 'Tambahkan watermark teks ke seluruh halaman PDF. Atur ukuran, warna, kemiringan, dan kepekatannya.',
   },
   {
     slug: 'ratakan-pdf', name: 'Ratakan PDF', group: 'lindungi', icon: 'flatten',
@@ -194,7 +194,7 @@ export const FEATURED_TOOLS = ([
 ] satisfies ToolSlug[]).map((slug) => TOOLS.find((tool) => tool.slug === slug)!)
 
 export const HOME_SEO = {
-  title: 'Tanda Tangan PDF Online Gratis, Tanpa Unggah Dokumen',
+  title: 'Tanda Tangan PDF Online Gratis, Tanpa Akun',
   description:
     'Tanda tangani PDF dari HP atau komputer: tanda tangan, paraf, teks, centang, dan stempel. Gratis, tanpa akun, dan dokumen tetap di perangkat Anda.',
 }
@@ -246,15 +246,15 @@ export const ARTICLES: ArticleMeta[] = [
     title: 'Panduan Memilih Alat PDF Sesuai Kebutuhan',
     description: 'Kenali alat yang tepat untuk mengisi, memindai, mengubah, merapikan, memperkecil, dan melindungi PDF.',
     date: '2026-11-26',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     readingMinutes: 4,
   },
   {
     slug: 'workflow-pdf-dari-scan-sampai-siap-kirim',
-    title: 'Workflow PDF dari Hasil Scan sampai Siap Dikirim',
+    title: 'Menyiapkan PDF dari Hasil Scan sampai Siap Dikirim',
     description: 'Gabungkan hasil scan, tambahkan OCR dan watermark, cek revisi, lalu kompres ke batas ukuran atau gunakan template tanda tangan massal.',
     date: '2026-11-26',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     readingMinutes: 5,
   },
   {
@@ -263,16 +263,16 @@ export const ARTICLES: ArticleMeta[] = [
     description:
       'Tanda tangani PDF dari HP Android atau iPhone lewat browser, lalu bagikan hasilnya ke WhatsApp atau email.',
     date: '2026-11-20',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     readingMinutes: 5,
   },
   {
     slug: 'apa-itu-tanda-tangan-elektronik',
     title: 'Apa Itu Tanda Tangan Elektronik dan Kapan Sah Digunakan',
     description:
-      'Penjelasan sederhana tentang tanda tangan elektronik, dasar hukumnya di Indonesia, dan kapan bentuk paling sederhana sudah cukup.',
+      'Penjelasan sederhana tentang tanda tangan elektronik, dasar hukumnya di Indonesia, dan kapan sebaiknya memakai yang tersertifikasi.',
     date: '2026-11-20',
-    updated: '2026-11-26',
+    updated: '2026-12-27',
     readingMinutes: 4,
   },
   {
@@ -281,7 +281,7 @@ export const ARTICLES: ArticleMeta[] = [
     description:
       'Perbedaan tanda tangan elektronik gambar dengan tanda tangan digital bersertifikat, plus panduan memilih yang sesuai kebutuhan dokumen Anda.',
     date: '2026-11-20',
-    updated: '2026-11-26',
+    updated: '2026-12-27',
     readingMinutes: 4,
   },
   {
@@ -290,7 +290,7 @@ export const ARTICLES: ArticleMeta[] = [
     description:
       'Tiga cara menyisipkan tanda tangan di Microsoft Word, kelebihan dan kekurangannya, serta cara menyimpan hasilnya menjadi PDF yang rapi.',
     date: '2026-11-20',
-    updated: '2026-12-24',
+    updated: '2026-12-27',
     readingMinutes: 5,
   },
 ]
@@ -418,6 +418,7 @@ const TOOL_TITLES: Partial<Record<ToolSlug, string>> = {
   'kunci-pdf': 'Kunci PDF dengan Kata Sandi Gratis',
   'buka-kunci-pdf': 'Buka Kunci PDF: Lepas Kata Sandi yang Diketahui',
   'tanda-tangan-massal': 'Tanda Tangan Massal untuk Banyak PDF',
+  'workflow-pdf': 'Proses PDF Sekaligus: Gabung, OCR, Putar, Watermark',
 }
 
 export function toolTitle(tool: ToolMeta) {

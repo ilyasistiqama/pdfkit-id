@@ -81,7 +81,7 @@ export function LocalPresets<T>({ storageKey, label, settings, parse, onApply }:
           onClick={() => { if (write(presets.filter((preset) => preset.name !== selected))) setSelected('') }}>Hapus</button>
       </div>
       <div className="flex gap-2">
-        <input className={inputClass} aria-label={`Nama ${label.toLowerCase()}`} placeholder={`Nama ${label.toLowerCase()} baru`}
+        <input className={inputClass} aria-label={`Nama ${label.toLowerCase()}`} placeholder={`Nama ${label.toLowerCase()}`}
           value={name} onChange={(event) => { setName(event.target.value); setError('') }} maxLength={60} />
         <button type="button" className="shrink-0 rounded-xl bg-gold-soft px-3 text-sm font-medium text-gold disabled:opacity-40"
           disabled={!name.trim()} onClick={save}>Simpan {label.toLowerCase()}</button>

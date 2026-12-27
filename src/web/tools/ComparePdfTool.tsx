@@ -100,7 +100,7 @@ function CompareWorkspace({ before, after }: { before: PDFDocumentProxy; after: 
   return (
     <section className="space-y-3">
       <p className="text-xs leading-relaxed text-muted">
-        PDFKit membandingkan teks, tampilan, tautan, dan kolom formulir pada nomor halaman yang sama. Sisipan di tengah dapat menggeser hasil setelahnya.
+        Teks, tampilan, tautan, dan kolom formulir dibandingkan pada nomor halaman yang sama. Bila ada halaman yang disisipkan di tengah, halaman sesudahnya ikut terbaca berbeda.
       </p>
       <ActionButton busy={busy} busyLabel="Memeriksa halaman…" onClick={() => void run()}>Bandingkan semua halaman</ActionButton>
       {busy && (

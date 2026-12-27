@@ -66,7 +66,7 @@ export function enableAnalytics() {
   if (active || !configured || !readConsent()?.analytics) return
   const frame = document.createElement('iframe')
   frame.hidden = true
-  frame.title = 'Analitik PDFKit'
+  frame.title = 'Analitik situs'
   frame.referrerPolicy = 'no-referrer'
   frame.sandbox.add('allow-scripts')
   frame.srcdoc = analyticsDocument(configured, window.location.origin + window.location.pathname)

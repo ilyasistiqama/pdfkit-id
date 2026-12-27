@@ -13,7 +13,7 @@ export function SiteFooter() {
           <div>
             <p className="font-serif text-base tracking-tight">{SITE_NAME}</p>
             <p className="mt-2 max-w-xs text-[0.8rem] leading-relaxed text-muted">
-              Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak pernah diunggah.
+              Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak dikirim ke server.
             </p>
           </div>
 
@@ -106,7 +106,7 @@ export function SiteFooter() {
                 rel="noopener noreferrer"
                 className="rounded-sm font-medium text-ink-soft underline-offset-4 transition-colors hover:text-gold hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold"
               >
-                Klik di sini
+                Ilyas Istiqama
                 <span className="sr-only"> (buka di tab baru)</span>
               </a>
             </p>

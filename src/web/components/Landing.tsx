@@ -71,7 +71,7 @@ export function Landing({ onFile, loading }: Props) {
     <div className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 sm:pt-14">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
         <div className="max-w-2xl">
-          <p className={eyebrow}>Gratis · Tanpa akun · Tanpa unggah</p>
+          <p className={eyebrow}>Gratis · Tanpa akun · Langsung di browser</p>
           <h1 className="mt-3 font-serif text-[2.15rem] leading-[1.12] tracking-tight sm:text-[2.9rem]">
             Tanda tangani PDF
             <br />
@@ -79,7 +79,7 @@ export function Landing({ onFile, loading }: Props) {
           </h1>
           <p className="mt-4 text-[0.97rem] leading-relaxed text-ink-soft">
             Bubuhkan tanda tangan, paraf semua halaman, isi formulir hasil scan, dan beri stempel tanpa
-            mencetak. Dokumen Anda tetap di perangkat sendiri.
+            mencetak. PDF diproses di HP atau komputer Anda, bukan di server kami.
           </p>
         </div>
         <DocumentPreview />

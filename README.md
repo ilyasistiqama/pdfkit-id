@@ -53,7 +53,7 @@ document is uploaded to a server.
 | Putar PDF | Rotate all/odd/even pages by 90/180/270 |
 | Nomor Halaman PDF | Page numbers with position, format, start page, and preview |
 | Potong Margin PDF | Crop by dragging or by detected content (sets CropBox, content is hidden, not removed) |
-| Workflow PDF | Run merge, OCR, rotation, and watermark in one pass, with local presets |
+| Proses PDF Sekaligus | Run merge, OCR, rotation, and watermark in one pass, with local presets |
 | Kompres PDF | Set a maximum file size and preview the result, with a mode that retains text and links |
 | Kompres JPG | Compress photos below a size limit |
 | Bandingkan PDF | Review two versions side by side, with synced scrolling and change markers by page |
