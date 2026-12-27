@@ -76,7 +76,7 @@ function ConfiguredAdSlot({ slotId, className }: { slotId: string; className?: s
 
   return (
     <aside aria-label="Iklan" className={cx('ad-slot', className)}>
-      <p className="ad-slot-label hidden border-b border-line/60 px-3 py-1.5 text-[0.6rem] font-semibold tracking-[0.16em] text-muted uppercase">
+      <p className="ad-slot-label hidden border-b border-line/60 px-3 py-1.5 text-xs font-semibold tracking-[0.16em] text-muted uppercase">
         Iklan
       </p>
       <ins

@@ -1,11 +1,12 @@
 import { useRef, useState, type ReactNode } from 'react'
-import { FileUp, Loader2, X } from 'lucide-react'
+import { Loader2, X } from 'lucide-react'
 import { formatBytes } from '../../core/download'
-import { cx } from '../ui'
+import { PickContent, pickAreaClass, useDropArea } from '../components/PickArea'
+import { btnPrimary, cx } from '../ui'
 
 /** Ruang kerja alat. Kop halaman dirender terpisah agar bisa diprerender statis. */
 export function ToolBody({ children }: { children: ReactNode }) {
-  return <div className="mt-6 space-y-4">{children}</div>
+  return <div className="mt-6 space-y-5">{children}</div>
 }
 
 interface DropZoneProps {
@@ -18,26 +19,15 @@ interface DropZoneProps {
 }
 
 export function DropZone({ accept, multiple, onFiles, label, hint, compact }: DropZoneProps) {
-  const [over, setOver] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
-
   const take = (list: FileList | null) => {
-    if (!list?.length) return
-    onFiles([...list])
+    if (list?.length) onFiles([...list])
   }
+  const { over, handlers } = useDropArea(take)
 
   return (
     <div
-      onDragOver={(event) => {
-        event.preventDefault()
-        setOver(true)
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={(event) => {
-        event.preventDefault()
-        setOver(false)
-        take(event.dataTransfer.files)
-      }}
+      {...handlers}
       onClick={() => inputRef.current?.click()}
       role="button"
       tabIndex={0}
@@ -47,11 +37,7 @@ export function DropZone({ accept, multiple, onFiles, label, hint, compact }: Dr
           inputRef.current?.click()
         }
       }}
-      className={cx(
-        'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-[22px] border border-dashed text-center transition',
-        compact ? 'px-4 py-7' : 'px-6 py-10',
-        over ? 'border-gold bg-gold-soft' : 'border-line bg-surface hover:border-gold/70',
-      )}
+      className={pickAreaClass(over, compact)}
     >
       <input
         ref={inputRef}
@@ -64,11 +50,7 @@ export function DropZone({ accept, multiple, onFiles, label, hint, compact }: Dr
           event.target.value = ''
         }}
       />
-      <span className="grid size-11 place-items-center rounded-full bg-gold-soft text-gold">
-        <FileUp className="size-5" strokeWidth={1.7} />
-      </span>
-      <span className="text-[0.95rem] font-medium text-ink">{label}</span>
-      {hint && <span className="text-xs text-muted">{hint}</span>}
+      <PickContent label={label} hint={hint} compact={compact} />
     </div>
   )
 }
@@ -90,12 +72,12 @@ export function FileList({
           key={`${file.name}-${index}`}
           className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line/70"
         >
-          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-sunken text-[0.65rem] font-semibold text-muted tabular-nums">
+          <span className="grid size-6 shrink-0 place-items-center rounded-md bg-sunken text-xs font-semibold text-muted tabular-nums">
             {index + 1}
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-medium text-ink">{file.name}</span>
-            <span className="block text-[0.7rem] text-muted">{formatBytes(file.size)}</span>
+            <span className="block text-xs text-muted">{formatBytes(file.size)}</span>
           </span>
           {onMove && (
             <span className="flex gap-1">
@@ -104,7 +86,7 @@ export function FileList({
                 onClick={() => onMove(index, index - 1)}
                 disabled={index === 0}
                 aria-label={`Naikkan ${file.name}`}
-                className="grid size-7 place-items-center rounded-full text-muted transition hover:bg-sunken disabled:opacity-25"
+                className="grid size-10 place-items-center rounded-full text-lg text-ink-soft transition hover:bg-sunken disabled:opacity-25"
               >
                 ↑
               </button>
@@ -113,7 +95,7 @@ export function FileList({
                 onClick={() => onMove(index, index + 1)}
                 disabled={index === files.length - 1}
                 aria-label={`Turunkan ${file.name}`}
-                className="grid size-7 place-items-center rounded-full text-muted transition hover:bg-sunken disabled:opacity-25"
+                className="grid size-10 place-items-center rounded-full text-lg text-ink-soft transition hover:bg-sunken disabled:opacity-25"
               >
                 ↓
               </button>
@@ -123,9 +105,9 @@ export function FileList({
             type="button"
             onClick={() => onRemove(index)}
             aria-label={`Hapus ${file.name}`}
-            className="grid size-7 shrink-0 place-items-center rounded-full text-muted transition hover:bg-sunken hover:text-loss"
+            className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:bg-sunken hover:text-loss"
           >
-            <X className="size-3.5" strokeWidth={2} />
+            <X className="size-4.5" strokeWidth={2} />
           </button>
         </li>
       ))}
@@ -151,9 +133,9 @@ export function ActionButton({
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-ink px-5 text-[0.95rem] font-medium text-on-ink shadow-[0_12px_30px_-14px_rgb(0_0_0/0.55)] transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
+      className={cx(btnPrimary, 'w-full')}
     >
-      {busy && <Loader2 className="size-4 animate-spin" />}
+      {busy && <Loader2 className="size-5 animate-spin" />}
       {busy ? (busyLabel ?? 'Memproses…') : children}
     </button>
   )
@@ -164,10 +146,10 @@ export function Status({ tone, children }: { tone: 'error' | 'ok' | 'info'; chil
     <p
       role="status"
       className={cx(
-        'rounded-xl px-3 py-2.5 text-[0.82rem] leading-relaxed',
+        'rounded-xl px-4 py-3 text-sm leading-relaxed',
         tone === 'error' && 'bg-loss/10 text-loss',
         tone === 'ok' && 'bg-ok/10 text-ok',
-        tone === 'info' && 'bg-sunken text-muted',
+        tone === 'info' && 'bg-sunken text-ink-soft',
       )}
     >
       {children}
@@ -179,8 +161,8 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
   return (
     <label className="block">
       <span className="mb-1 flex items-baseline justify-between gap-2">
-        <span className="text-xs font-medium text-muted">{label}</span>
-        {hint && <span className="text-[0.68rem] text-muted/80">{hint}</span>}
+        <span className="text-sm font-medium text-ink-soft">{label}</span>
+        {hint && <span className="text-xs text-muted">{hint}</span>}
       </span>
       {children}
     </label>
@@ -188,7 +170,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export const inputClass =
-  'h-10 w-full rounded-xl bg-surface px-3 text-sm outline-none ring-1 ring-line focus:ring-gold/60'
+  'h-12 w-full rounded-xl bg-surface px-3.5 text-base outline-none ring-1 ring-line focus:ring-2 focus:ring-gold/60'
 
 export function Progress({ value, total, unit = 'halaman' }: { value: number; total: number; unit?: string }) {
   if (!total) return null
@@ -198,7 +180,7 @@ export function Progress({ value, total, unit = 'halaman' }: { value: number; to
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-sunken">
         <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${percent}%` }} />
       </div>
-      <p className="mt-1.5 text-[0.72rem] text-muted tabular-nums">
+      <p className="mt-1.5 text-xs text-muted tabular-nums">
         {value} / {total} {unit}
       </p>
     </div>
@@ -210,9 +192,9 @@ export function PickedFile({ file, detail, disabled, onChange }: { file: File; d
     <div className="flex items-center justify-between gap-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-ink">{file.name}</p>
-        <p className="text-[0.72rem] text-muted">{detail ? `${detail} · ` : ''}{formatBytes(file.size)}</p>
+        <p className="text-xs text-muted">{detail ? `${detail} · ` : ''}{formatBytes(file.size)}</p>
       </div>
-      <button type="button" disabled={disabled} onClick={onChange} className="shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40">Ganti berkas</button>
+      <button type="button" disabled={disabled} onClick={onChange} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40">Ganti berkas</button>
     </div>
   )
 }
@@ -225,7 +207,7 @@ export function Choice<T extends string>({ value, options, onChange, disabled }:
     <div className="flex gap-1 rounded-xl bg-sunken p-1">
       {options.map(([key, label]) => (
         <button key={key} type="button" disabled={disabled} aria-pressed={value === key} onClick={() => onChange(key)}
-          className={cx('min-h-8 flex-1 rounded-lg px-1.5 text-sm disabled:opacity-40', value === key ? 'bg-surface font-medium text-ink ring-1 ring-line' : 'text-muted')}>
+          className={cx('min-h-11 flex-1 rounded-lg px-1.5 text-sm disabled:opacity-40', value === key ? 'bg-surface font-medium text-ink ring-1 ring-line' : 'text-muted')}>
           {label}
         </button>
       ))}

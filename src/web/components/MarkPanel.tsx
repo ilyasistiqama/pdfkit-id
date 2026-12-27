@@ -30,7 +30,6 @@ export function MarkPanel({ settings, onSettings, selected, armed, onArm, onEdit
   return (
     <div className="space-y-4">
       <div>
-        <p className="mb-1.5 text-xs font-medium text-muted">Tanda cepat</p>
         <div className="grid grid-cols-3 gap-2">
           {symbols.map((kind) => {
             const { label, path, stroke } = symbolShapes[kind]
@@ -38,7 +37,7 @@ export function MarkPanel({ settings, onSettings, selected, armed, onArm, onEdit
             return (
               <button key={kind} type="button" aria-pressed={active}
                 onClick={() => onArm(active ? null : { kind, color: settings.color })}
-                className={cx('flex h-12 items-center justify-center gap-2 rounded-xl text-sm font-medium transition',
+                className={cx('flex h-13 items-center justify-center gap-2 rounded-xl text-sm font-medium transition',
                   active ? 'bg-ink text-on-ink' : 'bg-sunken text-ink-soft hover:text-ink')}>
                 <svg viewBox="0 0 100 100" className="size-4" aria-hidden>
                   <path d={path} stroke={stroke ? 'currentColor' : 'none'} strokeWidth={stroke} strokeLinecap="round" fill={stroke ? 'none' : 'currentColor'} />
@@ -48,50 +47,50 @@ export function MarkPanel({ settings, onSettings, selected, armed, onArm, onEdit
             )
           })}
         </div>
-        <p className="mt-1.5 text-[0.7rem] leading-relaxed text-muted">Pilih tanda, lalu ketuk setiap kotak yang perlu diisi.</p>
+        <p className="mt-2 text-sm leading-relaxed text-muted">Pilih tandanya, lalu tekan setiap kotak di halaman yang mau diisi.</p>
       </div>
 
       <div>
         <label className="block">
-          <span className="mb-1 block text-xs font-medium text-muted">{editing ? 'Ubah teks terpilih' : 'Teks baru'}</span>
+          <span className="mb-1 block text-sm text-ink-soft">{editing ? 'Ubah tulisan yang dipilih' : 'Tulisan'}</span>
           <textarea value={text} rows={2} placeholder="Contoh: Budi Santoso" aria-label="Isi teks"
             onFocus={() => { if (editing) onEditStart() }} onBlur={onEditEnd}
             onChange={(event) => editing ? onEditText(event.target.value) : setDraft(event.target.value)}
-            className="w-full rounded-xl bg-sunken px-3 py-2 text-sm outline-none ring-1 ring-transparent focus:bg-surface focus:ring-gold/60" />
+            className="w-full rounded-xl bg-sunken px-3.5 py-2.5 text-base outline-none ring-1 ring-transparent focus:bg-surface focus:ring-2 focus:ring-gold/60" />
         </label>
         <div className="mt-2 flex gap-2">
           {editing ? (
-            <button type="button" onClick={onDeselect} className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-sunken text-sm font-medium text-ink-soft">
-              <Plus className="size-4" /> Teks baru
+            <button type="button" onClick={onDeselect} className="flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-sunken font-medium text-ink-soft">
+              <Plus className="size-4.5" /> Tulisan baru
             </button>
           ) : (
             <>
-              <button type="button" onClick={() => setDraft(today())} className="flex h-10 items-center gap-1.5 rounded-xl bg-sunken px-3 text-sm font-medium text-ink-soft">
+              <button type="button" onClick={() => setDraft(today())} className="flex h-12 items-center gap-1.5 rounded-xl bg-sunken px-4 text-sm font-medium text-ink-soft">
                 <CalendarDays className="size-4" strokeWidth={1.8} /> Hari ini
               </button>
               <button type="button" disabled={!draft.trim()} onClick={() => onArm(textMark(draft.trimEnd(), settings.color, settings.bold))}
-                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-gold-soft text-sm font-semibold text-gold disabled:opacity-40">
-                <Type className="size-4" strokeWidth={2} /> Taruh teks
+                className="flex h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-ink font-medium text-on-ink disabled:opacity-40">
+                <Type className="size-4.5" strokeWidth={2} /> Taruh teks
               </button>
             </>
           )}
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2.5">
         {(Object.keys(markColors) as MarkColor[]).map((color) => (
           <button key={color} type="button" aria-label={`Warna ${markColors[color].label.toLowerCase()}`} aria-pressed={settings.color === color}
             onClick={() => onSettings({ ...settings, color })}
-            className={cx('size-7 rounded-full ring-offset-2 ring-offset-surface transition', settings.color === color ? 'ring-2 ring-ink' : 'ring-1 ring-line')}
+            className={cx('size-9 rounded-full ring-offset-2 ring-offset-surface transition', settings.color === color ? 'ring-2 ring-ink' : 'ring-1 ring-line')}
             style={{ backgroundColor: markColors[color].hex }} />
         ))}
         <button type="button" aria-pressed={settings.bold} onClick={() => onSettings({ ...settings, bold: !settings.bold })}
-          className={cx('ml-auto h-8 rounded-lg px-3 text-sm font-bold', settings.bold ? 'bg-ink text-on-ink' : 'bg-sunken text-ink-soft')}>
+          className={cx('ml-auto h-10 rounded-lg px-4 text-sm font-bold', settings.bold ? 'bg-ink text-on-ink' : 'bg-sunken text-ink-soft')}>
           Tebal
         </button>
       </div>
       <label className="block">
-        <span className="mb-1 block text-xs font-medium text-muted">Ukuran: {Math.round(settings.size)} pt</span>
+        <span className="mb-1 block text-sm text-ink-soft">Ukuran: {Math.round(settings.size)}</span>
         <input type="range" min={6} max={48} value={Math.round(settings.size)} aria-label="Ukuran teks dan tanda"
           onChange={(event) => onSettings({ ...settings, size: Number(event.target.value) })} className="w-full accent-[var(--gold)]" />
       </label>

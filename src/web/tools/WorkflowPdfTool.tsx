@@ -101,8 +101,8 @@ export default function WorkflowPdfTool() {
   return (
     <ToolBody>
       <fieldset disabled={busy} className="min-w-0 space-y-4 disabled:opacity-65" inert={busy}>
-        <DropZone accept="application/pdf,.pdf" multiple label="Pilih PDF yang akan diproses"
-          hint="Beberapa PDF akan digabung sesuai urutan daftar"
+        <DropZone accept="application/pdf,.pdf" multiple compact={files.length > 0} label={files.length ? 'Tambah PDF lagi' : 'Pilih PDF'}
+          hint={files.length ? undefined : 'Beberapa PDF akan digabung sesuai urutan daftar'}
           onFiles={(next) => setFiles((items) => [...items, ...next])} />
         <FileList files={files} onRemove={(index) => setFiles((items) => items.filter((_, i) => i !== index))}
           onMove={(from, to) => setFiles((items) => moveItem(items, from, to))} />
@@ -122,7 +122,7 @@ export default function WorkflowPdfTool() {
                       return <button key={offset} type="button" disabled={steps === settings.steps || !validOrder(steps)}
                         aria-label={`${offset < 0 ? 'Naikkan' : 'Turunkan'} ${labels[step]}`}
                         onClick={() => setSettings({ ...settings, steps })}
-                        className="size-8 rounded-lg bg-surface text-sm disabled:opacity-30">{offset < 0 ? '↑' : '↓'}</button>
+                        className="size-10 rounded-lg bg-surface text-sm disabled:opacity-30">{offset < 0 ? '↑' : '↓'}</button>
                     })}
                     <button type="button" className="rounded-lg px-2 text-sm text-loss" aria-label={`Hapus ${labels[step]}`}
                       onClick={() => setSettings({ ...settings, steps: settings.steps.filter((item) => item !== step) })}>Hapus</button>
@@ -159,7 +159,7 @@ export default function WorkflowPdfTool() {
 
       <ActionButton busy={busy} busyLabel={progress} disabled={!files.length || (files.length === 1 && !settings.steps.length)}
         onClick={() => void run()}>Jalankan dan unduh PDF</ActionButton>
-      {busy && <button type="button" className="text-sm text-gold hover:underline" onClick={() => { job.current?.abort(); setProgress('Membatalkan…') }}>Batalkan proses</button>}
+      {busy && <button type="button" className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline" onClick={() => { job.current?.abort(); setProgress('Membatalkan…') }}>Batalkan proses</button>}
       {message && <Status tone={message.tone}>{message.text}</Status>}
     </ToolBody>
   )

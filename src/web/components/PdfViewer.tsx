@@ -261,7 +261,7 @@ function Thumb({ doc, index, active, onPick }: ThumbProps) {
         />
         <span
           className={cx(
-            'mt-1 block text-center text-[0.65rem] tabular-nums',
+            'mt-1 block text-center text-xs tabular-nums',
             active ? 'font-semibold text-ink' : 'text-muted',
           )}
         >
@@ -413,7 +413,7 @@ function PageView({
         )
       })}
 
-      <span className="pointer-events-none absolute -top-5 left-0 text-[0.68rem] font-medium tracking-[0.1em] text-muted">
+      <span className="pointer-events-none absolute -top-5 left-0 text-xs font-medium tracking-[0.1em] text-muted">
         {index + 1}
       </span>
     </div>
@@ -599,7 +599,7 @@ function Overlay({
             onPointerDown={(event) => event.stopPropagation()}
             onClick={() => onDelete(placement.id)}
             aria-label={`Hapus ${noun} dari halaman`}
-            className={cx(mark ? '-top-7 -right-7' : '-top-2.5 -right-2.5', 'absolute grid size-6 place-items-center rounded-full bg-ink text-on-ink shadow-sm ring-2 ring-surface')}
+            className={cx(mark ? '-top-8 -right-8 pointer-coarse:-top-11 pointer-coarse:-right-12' : '-top-3 -right-3 pointer-coarse:-top-8 pointer-coarse:-right-7', 'absolute grid size-7 pointer-coarse:size-9 place-items-center rounded-full bg-ink text-on-ink shadow-sm ring-2 ring-surface')}
           >
             <X className="size-3.5" strokeWidth={2.4} />
           </button>
@@ -611,7 +611,7 @@ function Overlay({
             onPointerCancel={end}
             aria-label={`Putar ${noun}`}
             title={`Putar ${noun}`}
-            className="absolute -top-8 left-1/2 grid size-7 -translate-x-1/2 cursor-grab place-items-center rounded-full bg-surface text-gold shadow-sm ring-1 ring-line"
+            className="absolute -top-9 left-1/2 grid size-8 -translate-x-1/2 cursor-grab pointer-coarse:-top-12 pointer-coarse:size-10 place-items-center rounded-full bg-surface text-gold shadow-sm ring-1 ring-line"
           >
             <RotateCw className="size-3.5" strokeWidth={2} />
           </button>
@@ -622,8 +622,8 @@ function Overlay({
             onPointerUp={end}
             onPointerCancel={end}
             className={cx(
-              'absolute size-4 cursor-nwse-resize rounded-full bg-gold ring-2 ring-surface',
-              mark ? '-right-5 -bottom-5' : '-right-2 -bottom-2',
+              "absolute size-4.5 cursor-nwse-resize rounded-full bg-gold ring-2 ring-surface before:absolute before:-inset-2 before:content-[''] pointer-coarse:size-6",
+              mark ? '-right-6 -bottom-6 pointer-coarse:-right-10 pointer-coarse:-bottom-10' : '-right-2 -bottom-2 pointer-coarse:-right-4 pointer-coarse:-bottom-4',
             )}
           />
         </>

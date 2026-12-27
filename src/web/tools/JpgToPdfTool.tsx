@@ -42,8 +42,9 @@ export function JpgToPdfTool() {
         accept={PHOTO_ACCEPT}
         multiple
         onFiles={(next) => setFiles((current) => [...current, ...next])}
-        label="Pilih beberapa foto"
-        hint={`${PHOTO_HINT} sesuai dukungan browser`}
+        compact={files.length > 0}
+        label={files.length ? 'Tambah foto lagi' : 'Pilih beberapa foto'}
+        hint={files.length ? undefined : `${PHOTO_HINT} sesuai dukungan browser`}
       />
 
       <FileList files={files} onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))} onMove={move} />
@@ -62,8 +63,8 @@ export function JpgToPdfTool() {
                 aria-pressed={layout === value}
                 className={
                   layout === value
-                    ? 'rounded-lg bg-surface py-1.5 text-sm font-medium text-ink ring-1 ring-line'
-                    : 'rounded-lg py-1.5 text-sm text-muted'
+                    ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                    : 'rounded-lg min-h-10 text-sm text-muted'
                 }
               >
                 {label}

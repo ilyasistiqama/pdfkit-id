@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { Loader2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Eraser } from 'lucide-react'
 import { canvasToSignature } from '../../core/image'
 import type { SignatureImage } from '../../core/image'
 import { cx } from '../ui'
+import { SaveActions } from './SaveActions'
 
 const INKS = [
-  { name: 'Tinta', value: '#1b1915' },
+  { name: 'Hitam', value: '#1b1915' },
   { name: 'Biru', value: '#1d3f8f' },
   { name: 'Merah', value: '#9a2b22' },
 ]
@@ -47,10 +48,15 @@ function paint(ctx: CanvasRenderingContext2D, strokes: Stroke[]) {
 
 interface Props {
   onSave: (image: SignatureImage) => void
+  /** simpan tanpa langsung menempel; tombolnya hanya tampil bila diisi */
+  onKeep?: (image: SignatureImage) => void
+  saveLabel?: string
   busy?: boolean
+  /** isian tambahan di atas tombol simpan */
+  children?: ReactNode
 }
 
-export function SignaturePad({ onSave, busy }: Props) {
+export function SignaturePad({ onSave, onKeep, saveLabel = 'Simpan tanda tangan', busy, children }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const strokes = useRef<Stroke[]>([])
   const drawing = useRef<{ pointerId: number; stroke: Stroke } | null>(null)
@@ -122,11 +128,10 @@ export function SignaturePad({ onSave, busy }: Props) {
     redraw()
   }
 
-  const save = () => {
+  const finish = (done: Props['onSave']) => {
     const canvas = canvasRef.current
-    if (!canvas) return
-    const image = canvasToSignature(canvas)
-    if (image) onSave(image)
+    const image = canvas && canvasToSignature(canvas)
+    if (image) done(image)
   }
 
   return (
@@ -134,7 +139,7 @@ export function SignaturePad({ onSave, busy }: Props) {
       <div className="relative rounded-2xl bg-white ring-1 ring-line">
         <canvas
           ref={canvasRef}
-          className="block h-[172px] w-full touch-none rounded-2xl"
+          className="block h-[190px] w-full touch-none rounded-2xl"
           onPointerDown={handleDown}
           onPointerMove={handleMove}
           onPointerUp={handleUp}
@@ -143,8 +148,8 @@ export function SignaturePad({ onSave, busy }: Props) {
         />
         {empty && (
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2">
-            <span className="font-serif text-lg text-muted/70 italic">tanda tangan di sini</span>
-            <span className="h-px w-2/3 border-t border-dashed border-line" />
+            <span className="font-serif text-lg text-[#6a6457] italic">Tanda tangan di sini</span>
+            <span className="h-px w-2/3 border-t border-dashed border-[#c9c0b0]" />
           </div>
         )}
       </div>
@@ -159,7 +164,7 @@ export function SignaturePad({ onSave, busy }: Props) {
               aria-label={`Tinta ${color.name}`}
               aria-pressed={ink === color.value}
               className={cx(
-                'size-7 rounded-full ring-1 ring-line transition',
+                'size-9 rounded-full ring-1 ring-line transition',
                 ink === color.value && 'ring-2 ring-ink ring-offset-2 ring-offset-surface',
               )}
               style={{ background: color.value }}
@@ -174,7 +179,7 @@ export function SignaturePad({ onSave, busy }: Props) {
               onClick={() => setWidth(option.value)}
               aria-pressed={width === option.value}
               className={cx(
-                'rounded-full px-2.5 py-1 text-xs font-medium transition',
+                'h-9 rounded-full px-3 text-sm font-medium transition',
                 width === option.value ? 'bg-surface text-ink ring-1 ring-line' : 'text-muted',
               )}
             >
@@ -184,24 +189,15 @@ export function SignaturePad({ onSave, busy }: Props) {
         </div>
       </div>
 
-      <div className="mt-3 flex gap-2">
-        <button
-          type="button"
-          onClick={clear}
-          className="h-11 shrink-0 rounded-xl px-3 text-sm font-medium text-muted transition hover:bg-sunken hover:text-ink"
-        >
-          Hapus
-        </button>
-        <button
-          type="button"
-          onClick={save}
-          disabled={empty || busy}
-          className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-ink text-sm font-medium text-on-ink transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
-        >
-          {busy && <Loader2 className="size-4 animate-spin" />}
-          Simpan tanda tangan
+      <div className="mt-2 flex justify-end">
+        <button type="button" onClick={clear} disabled={empty}
+          className="inline-flex h-10 items-center gap-2 rounded-xl px-3 text-sm font-medium text-ink-soft transition hover:bg-sunken disabled:opacity-40">
+          <Eraser className="size-4.5" strokeWidth={1.8} /> Ulangi gambar
         </button>
       </div>
+
+      {children}
+      <SaveActions label={saveLabel} disabled={empty} busy={busy} onSave={() => finish(onSave)} onKeep={onKeep && (() => finish(onKeep))} />
     </div>
   )
 }

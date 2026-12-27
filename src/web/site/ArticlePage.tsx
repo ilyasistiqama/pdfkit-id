@@ -3,7 +3,7 @@ import { Link } from '../../router'
 import { ARTICLES, TOOLS, type ArticleMeta, type ToolSlug } from '../../site/routes'
 import { CONTACT_EMAIL } from '../../site/site'
 import { AdSlot } from './AdSlot'
-import { eyebrow } from '../ui'
+import { ChevronLeft } from 'lucide-react'
 
 export type Block =
   | { h2: string; p?: string[]; ul?: string[]; ol?: string[]; tools?: ToolSlug[] }
@@ -41,7 +41,7 @@ const BODIES: Record<string, ArticleBody> = {
           'Buka Tulis di PDF dan pilih formulirnya.',
           'Ketik jawaban, tekan “Taruh teks”, lalu ketuk tempatnya di halaman. Geser bila belum pas dengan garis.',
           'Pilih centang atau silang, lalu ketuk setiap kotak yang perlu ditandai.',
-          'Buka tab “Tanda tangan” untuk membubuhkan tanda tangan di dokumen yang sama.',
+          'Pilih “Tanda tangan” untuk membubuhkan tanda tangan di dokumen yang sama.',
           'Unduh atau bagikan hasilnya.',
         ],
       },
@@ -230,29 +230,30 @@ const BODIES: Record<string, ArticleBody> = {
       {
         h2: 'Langkah 1: buka dokumen',
         p: [
-          'Buka halaman utama alat ini, lalu pilih “Pilih PDF atau seret ke sini”. Di HP, tombol itu membuka pemilih berkas. Pilih PDF dari folder Unduhan atau dari aplikasi penyimpanan Anda.',
+          'Buka halaman utama alat ini, lalu tekan “Pilih PDF”. Pilih PDF dari folder Unduhan atau dari aplikasi penyimpanan Anda.',
           'Setelah dimuat, halaman akan tampil seperti aslinya. Geser ke atas atau ke bawah untuk berpindah halaman.',
         ],
       },
       {
-        h2: 'Langkah 2: buat tanda tangan',
+        h2: 'Langkah 2: buat dan tempel tanda tangan',
         p: [
-          'Tekan “Tambah isi” di bagian bawah layar, lalu pilih tab “Tanda tangan”. Ada dua pilihan. Pertama, tab “Gambar” untuk menggambar langsung dengan jari. Ini paling cepat kalau tanda tangan Anda sederhana. Kedua, tab “Pakai gambar” untuk memakai foto tanda tangan di kertas putih. Latar putihnya dihapus otomatis sehingga tersisa goresan tintanya. Setelah selesai, tekan “Simpan tanda tangan”.',
-          'Kalau dokumen membutuhkan nama dan jabatan di bawah tanda tangan, buka bagian “Keterangan nama & tanggal” sebelum menyimpannya. Blok keterangan itu digabung ke dalam gambar sehingga ikut tercetak di posisi yang sama.',
+          'Buka halaman yang mau ditandatangani, lalu tekan “Tanda tangan” di bagian bawah layar. Pilih “Gambar sendiri” untuk menggambar dengan jari, atau “Pakai foto” untuk memakai foto tanda tangan di kertas putih. Latar putih pada foto dihapus otomatis sehingga tersisa goresan tintanya.',
+          'Kalau dokumen membutuhkan nama dan jabatan di bawah tanda tangan, buka “Tambah nama dan tanggal”. Tulisannya menyatu dengan gambar, jadi ikut tercetak di posisi yang sama.',
+          'Tekan “Tempel di halaman”. Tanda tangan langsung muncul di halaman yang sedang Anda buka.',
         ],
       },
       {
-        h2: 'Langkah 3: tempel dan atur posisi',
+        h2: 'Langkah 3: atur posisi',
         p: [
-          'Tekan “Tempel di halaman”. Tanda tangan muncul di halaman yang sedang Anda lihat. Geser dengan jari ke posisi yang tepat, tarik titik emas di sudut untuk mengubah ukuran, dan gunakan tombol putar bila perlu dimiringkan sedikit agar sejajar dengan garis tanda tangan.',
+          'Geser tanda tangan dengan jari ke posisi yang tepat. Tarik titik emas di sudut untuk mengubah ukuran, dan pakai tombol putar bila perlu dimiringkan sedikit agar sejajar dengan garis tanda tangan.',
           'Untuk presisi, gunakan dua jari untuk memperbesar tampilan. Posisi tanda tangan tetap benar saat zoom berubah.',
         ],
       },
       {
         h2: 'Tambahkan paraf, teks, atau stempel',
         p: [
-          'Tekan “Tambah isi” lagi. Bila setiap halaman perlu diparaf, pilih gambar parafnya lalu buka “Paraf semua halaman”. Geser salah satu paraf, dan posisi di halaman lain ikut menyesuaikan.',
-          'Tab “Teks & centang” dipakai untuk mengisi nama, tanggal, atau kotak pilihan. Tab “Stempel” membubuhkan stempel dengan lebar dalam milimeter.',
+          'Bila setiap halaman perlu diparaf, tekan “Tanda tangan” lagi, buat gambar parafnya, lalu tekan “Simpan dulu, tempel nanti”. Setelah itu buka “Paraf semua halaman”. Geser salah satu paraf, dan posisi di halaman lain ikut menyesuaikan.',
+          'Tombol “Teks & centang” dipakai untuk mengisi nama, tanggal, atau kotak pilihan. Tombol “Stempel” untuk membubuhkan stempel, dengan lebar yang bisa diatur dalam milimeter.',
         ],
         tools: ['tulis-di-pdf', 'stempel-pdf'],
       },
@@ -425,41 +426,43 @@ export function ArticlePage({ article }: { article: ArticleMeta }) {
   const cta = body.cta ?? { label: 'Buka alat tanda tangan', to: '/' }
 
   return (
-    <article className="mx-auto w-full max-w-3xl px-5 pt-10 pb-4">
-      <p className={eyebrow}>Panduan</p>
-      <h1 className="mt-2 font-serif text-3xl leading-tight tracking-tight sm:text-[2.4rem]">
+    <article className="mx-auto w-full max-w-3xl px-5 pt-3 pb-4 sm:pt-8">
+      <Link to="/artikel" className="-ml-1.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-gold hover:underline">
+        <ChevronLeft className="size-4.5" aria-hidden /> Semua panduan
+      </Link>
+      <h1 className="mt-1 font-serif text-3xl leading-tight tracking-tight sm:text-[2.4rem]">
         {article.title}
       </h1>
-      <p className="mt-2 text-[0.75rem] text-muted">
+      <p className="mt-2 text-xs text-muted">
         {article.readingMinutes} menit baca · {article.updated ? 'Diperbarui' : 'Terbit'}{' '}
         <time dateTime={date}>{dateFormat.format(new Date(date))}</time>
       </p>
-      <p className="mt-4 text-[0.95rem] leading-relaxed text-ink-soft">{body.intro}</p>
+      <p className="mt-4 text-base leading-relaxed text-ink-soft">{body.intro}</p>
 
       <div className="mt-8 space-y-2">
         {body.blocks.map((block, index) => (
           <section key={index}>
             {'callout' in block ? (
-              <p className="my-5 rounded-2xl bg-gold-soft px-4 py-3 text-[0.88rem] leading-relaxed text-ink-soft">
+              <p className="my-5 rounded-2xl bg-gold-soft px-4 py-3 text-sm leading-relaxed text-ink-soft">
                 {block.callout}
               </p>
             ) : (
               <div className="mt-7 first:mt-0">
                 <h2 className="font-serif text-xl tracking-tight text-ink">{block.h2}</h2>
                 {block.p?.map((paragraph) => (
-                  <p key={paragraph} className="mt-2.5 text-[0.92rem] leading-relaxed text-ink-soft">
+                  <p key={paragraph} className="mt-2.5 text-base leading-relaxed text-ink-soft">
                     {paragraph}
                   </p>
                 ))}
                 {block.ul && (
-                  <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-[0.92rem] leading-relaxed text-ink-soft">
+                  <ul className="mt-2.5 list-disc space-y-1.5 pl-5 text-base leading-relaxed text-ink-soft">
                     {block.ul.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
                   </ul>
                 )}
                 {block.ol && (
-                  <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-[0.92rem] leading-relaxed text-ink-soft">
+                  <ol className="mt-2.5 list-decimal space-y-1.5 pl-5 text-base leading-relaxed text-ink-soft">
                     {block.ol.map((item) => (
                       <li key={item}>{item}</li>
                     ))}
@@ -483,7 +486,7 @@ export function ArticlePage({ article }: { article: ArticleMeta }) {
       </div>
 
       {body.closing && (
-        <p className="mt-7 border-l-2 border-gold pl-4 text-[0.92rem] leading-relaxed text-ink-soft">
+        <p className="mt-7 border-l-2 border-gold pl-4 text-base leading-relaxed text-ink-soft">
           {body.closing}
         </p>
       )}
@@ -512,7 +515,7 @@ export function ArticlePage({ article }: { article: ArticleMeta }) {
       <AdSlot slot="content" className="mt-8" />
 
       <section className="mt-10">
-        <p className={eyebrow}>Baca juga</p>
+        <h2 className="font-serif text-2xl tracking-tight">Baca juga</h2>
         <ul className="mt-3 space-y-2">
           {others.map((item) => (
             <li key={item.slug}>
@@ -520,12 +523,12 @@ export function ArticlePage({ article }: { article: ArticleMeta }) {
                 to={`/artikel/${item.slug}`}
                 className="block rounded-xl bg-surface/70 px-4 py-3 ring-1 ring-line/70 transition hover:ring-gold/60"
               >
-                <span className="text-[0.9rem] font-medium text-ink">{item.title}</span>
+                <span className="text-base font-medium text-ink">{item.title}</span>
               </Link>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[0.8rem] text-muted">
+        <p className="mt-4 text-sm text-muted">
           Ada pertanyaan? Kirim ke{' '}
           <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-gold hover:underline">
             {CONTACT_EMAIL}

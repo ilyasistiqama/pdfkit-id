@@ -78,7 +78,7 @@ export default function PdfToTextTool() {
       {progress && (
         <div className="flex items-center justify-between gap-3">
           <Status tone="info">{progress}</Status>
-          {pages && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan</button>}
+          {pages && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan</button>}
         </div>
       )}
       {pages && !progress && (

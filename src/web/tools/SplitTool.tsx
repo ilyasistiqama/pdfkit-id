@@ -69,7 +69,7 @@ export function SplitTool() {
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-[0.72rem] text-muted">
+            <p className="text-xs text-muted">
               {pageCount} halaman · {formatBytes(file.size)}
             </p>
           </div>
@@ -114,7 +114,7 @@ export function SplitTool() {
               <p className="text-sm font-medium text-ink">{outputs.length} berkas siap</p>
               <ul className="mt-2 space-y-1">
                 {outputs.map((item) => (
-                  <li key={item.name} className="flex justify-between gap-3 text-[0.8rem]">
+                  <li key={item.name} className="flex justify-between gap-3 text-sm">
                     <span className="truncate text-ink-soft">{item.name}</span>
                     <span className="shrink-0 text-muted tabular-nums">{formatBytes(item.size)}</span>
                   </li>
@@ -128,7 +128,7 @@ export function SplitTool() {
                 Unduh semua
               </button>
               {outputs.length > 1 && (
-                <p className="mt-2 text-[0.7rem] leading-relaxed text-muted">
+                <p className="mt-2 text-xs leading-relaxed text-muted">
                   Berkas digabung dalam satu ZIP agar dapat diunduh sekali klik.
                 </p>
               )}
@@ -143,7 +143,7 @@ export function SplitTool() {
               setPending([])
               setError('')
             }}
-            className="text-xs font-medium text-muted hover:text-ink"
+            className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
             Ganti berkas
           </button>

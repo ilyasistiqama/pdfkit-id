@@ -1,113 +1,54 @@
-import { ShieldCheck, MousePointerClick, Download } from 'lucide-react'
+import { ChevronRight, LayoutGrid } from 'lucide-react'
+import { Link } from '../../router'
+import { HOME_NEEDS, TOOLS } from '../../site/routes'
+import { ToolIcon } from '../site/ToolIcon'
 import { FileDrop } from './FileDrop'
-import { eyebrow } from '../ui'
-
-const STEPS = [
-  {
-    icon: MousePointerClick,
-    title: 'Buka PDF',
-    body: 'Pilih dokumen dari HP atau komputer. Halamannya langsung tampil.',
-  },
-  {
-    icon: ShieldCheck,
-    title: 'Tanda tangani dan isi',
-    body: 'Gambar tanda tangan atau pakai fotonya. Tambahkan paraf, teks, centang, atau stempel.',
-  },
-  {
-    icon: Download,
-    title: 'Unduh atau bagikan',
-    body: 'Simpan hasilnya, atau kirim langsung dari HP ke WhatsApp dan email.',
-  },
-]
-
-/** Ilustrasi kartu dokumen — hanya hiasan, disembunyikan di layar kecil. */
-function DocumentPreview() {
-  return (
-    <div className="relative hidden lg:block">
-      <div className="absolute -inset-8 -z-10 rounded-[42px] bg-gold-soft/70 blur-2xl" />
-      <div className="relative -rotate-2 rounded-[20px] bg-surface p-5 shadow-[0_30px_60px_-32px_rgb(0_0_0/0.35)] ring-1 ring-line/80">
-        <div className="flex items-center gap-2">
-          <span className="h-1.5 w-14 rounded-full bg-gold/40" />
-          <span className="ml-auto h-1.5 w-8 rounded-full bg-sunken" />
-        </div>
-        <div className="mt-5 space-y-2.5">
-          <span className="block h-1.5 w-full rounded-full bg-sunken" />
-          <span className="block h-1.5 w-11/12 rounded-full bg-sunken" />
-          <span className="block h-1.5 w-4/5 rounded-full bg-sunken" />
-          <span className="block h-1.5 w-2/3 rounded-full bg-sunken" />
-        </div>
-        <div className="mt-7 flex items-end justify-between">
-          <div className="space-y-2">
-            <span className="block h-1.5 w-16 rounded-full bg-sunken" />
-            <span className="block h-1.5 w-10 rounded-full bg-sunken" />
-          </div>
-          <svg viewBox="0 0 120 52" className="h-12 w-[104px] text-ink" aria-hidden>
-            <path
-              d="M6 34c5-1 8-6 11-11s5-10 8-10 2 5 1 9-1 9 3 9 6-4 11-6 8 1 7 5-3 6 1 7 8-3 12-5 9-2 9 2-4 6-1 7 10-4 15-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-            />
-            <path d="M6 46h108" stroke="currentColor" strokeWidth="1" opacity=".25" />
-          </svg>
-        </div>
-      </div>
-      <div className="absolute -top-3 -right-3 flex items-center gap-1.5 rounded-full bg-ink px-3 py-1.5 text-[0.7rem] font-medium tracking-wide text-on-ink shadow-[0_10px_24px_-12px_rgb(0_0_0/0.45)]">
-        <ShieldCheck className="size-3.5" strokeWidth={2} />
-        Ditandatangani
-      </div>
-    </div>
-  )
-}
 
 interface Props {
   onFile: (file: File) => void
   loading: boolean
 }
 
+const needClass =
+  'group flex h-full flex-col gap-2.5 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-gold/60 lg:flex-row lg:items-center lg:gap-4 lg:rounded-xl lg:bg-transparent lg:px-3 lg:py-2.5 lg:ring-0 lg:hover:bg-gold-soft'
+const iconClass = 'grid size-10 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold lg:group-hover:bg-surface'
+
 export function Landing({ onFile, loading }: Props) {
   return (
-    <div className="mx-auto w-full max-w-5xl px-5 pt-8 pb-20 sm:pt-14">
-      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-center">
-        <div className="max-w-2xl">
-          <p className={eyebrow}>Gratis · Tanpa akun · Langsung di browser</p>
-          <h1 className="mt-3 font-serif text-[2.15rem] leading-[1.12] tracking-tight sm:text-[2.9rem]">
-            Tanda tangani PDF
-            <br />
-            <span className="text-gold">langsung di halamannya</span>
-          </h1>
-          <p className="mt-4 text-[0.97rem] leading-relaxed text-ink-soft">
-            Bubuhkan tanda tangan, paraf semua halaman, isi formulir hasil scan, dan beri stempel tanpa
-            mencetak. PDF diproses di HP atau komputer Anda, bukan di server kami.
-          </p>
-        </div>
-        <DocumentPreview />
-      </div>
-
-      <div className="mt-10 max-w-3xl">
-        <FileDrop onFile={onFile} loading={loading} />
-
-        <div className="mt-12 grid gap-3 sm:grid-cols-3">
-          {STEPS.map(({ icon: Icon, title, body }, index) => (
-            <div key={title} className="rounded-2xl bg-surface/70 p-4 ring-1 ring-line/70">
-              <div className="flex items-center gap-2 text-muted">
-                <Icon className="size-4" strokeWidth={1.7} />
-                <span className="text-[0.68rem] font-semibold tracking-[0.14em] uppercase">
-                  Langkah {index + 1}
-                </span>
-              </div>
-              <p className="mt-2 font-medium text-ink">{title}</p>
-              <p className="mt-1 text-[0.82rem] leading-relaxed text-muted">{body}</p>
-            </div>
-          ))}
-        </div>
-
-        <p className="mt-10 text-[0.78rem] leading-relaxed text-muted">
-          Hasilnya berupa gambar tanda tangan pada PDF, bukan tanda tangan elektronik tersertifikasi.
-          Bila penerima mensyaratkan sertifikat, gunakan layanan PSrE resmi.
+    <div className="mx-auto grid w-full max-w-6xl gap-10 px-5 pt-7 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_24rem] lg:gap-16">
+      <div>
+        <h1 className="font-serif text-[2.35rem] leading-[1.1] tracking-tight sm:text-[3.4rem]">
+          Tanda tangani PDF
+          <br />
+          <span className="text-gold">tanpa perlu print</span>
+        </h1>
+        <p className="mt-4 max-w-xl text-[1.06rem] leading-relaxed text-ink-soft">
+          Pilih PDF-nya, gambar tanda tangan Anda, lalu unduh atau kirim ke WhatsApp. Gratis dan tidak perlu daftar.
         </p>
+        <FileDrop onFile={onFile} loading={loading} />
       </div>
+
+      <section aria-labelledby="keperluan-lain" className="lg:rounded-3xl lg:bg-surface lg:p-4 lg:ring-1 lg:ring-line">
+        <h2 id="keperluan-lain" className="font-serif text-xl tracking-tight lg:px-3 lg:pt-2">Keperluan lain</h2>
+        <ul className="mt-3 grid grid-cols-2 gap-2.5 lg:mt-2 lg:grid-cols-1 lg:gap-0.5">
+          {HOME_NEEDS.map(({ slug, label }) => (
+            <li key={slug}>
+              <Link to={`/alat/${slug}`} className={needClass}>
+                <span className={iconClass}><ToolIcon name={TOOLS.find((tool) => tool.slug === slug)!.icon} /></span>
+                <span className="font-medium leading-snug">{label}</span>
+                <ChevronRight className="ml-auto hidden size-4.5 text-muted lg:block" aria-hidden />
+              </Link>
+            </li>
+          ))}
+          <li className="col-span-2 lg:col-span-1">
+            <Link to="/alat" className="group flex min-h-13 items-center gap-4 rounded-2xl px-4 font-medium text-gold ring-1 ring-gold/35 transition hover:bg-gold-soft lg:rounded-xl lg:px-3 lg:py-2.5 lg:ring-0">
+              <span className="grid shrink-0 place-items-center lg:size-10"><LayoutGrid className="size-5" strokeWidth={1.7} aria-hidden /></span>
+              Lihat semua {TOOLS.length} alat
+              <ChevronRight className="ml-auto size-4.5" aria-hidden />
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   )
 }

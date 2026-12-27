@@ -1,11 +1,9 @@
 #!/usr/bin/env node
 /**
- * Prerender setiap rute menjadi HTML statis setelah `vite build`.
+ * Prerender setiap rute menjadi HTML statis. Dijalankan plugin di vite.config.ts pada akhir build.
  * Hasilnya: dist/index.html, dist/alat/gabung-pdf/index.html, dst., plus
  * sitemap.xml, robots.txt, 404.html, dan ads.txt. Semua tetap statis
  * (cocok untuk GitHub Pages) tanpa server.
- *
- *   npm run build
  */
 import fs from 'node:fs'
 import path from 'node:path'

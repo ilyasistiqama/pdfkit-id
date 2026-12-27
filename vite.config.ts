@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createRequire } from 'node:module'
@@ -71,6 +72,22 @@ function routeFallback(): Plugin {
   }
 }
 
+/**
+ * Cetak HTML tiap rute sebelum plugin PWA mendata berkas offline. Kalau terbalik,
+ * hanya beranda yang bisa dibuka tanpa internet.
+ */
+function prerenderPages(): Plugin {
+  return {
+    name: 'prerender-pages',
+    apply: 'build',
+    closeBundle: {
+      order: 'pre',
+      sequential: true,
+      handler: () => void execFileSync('node', ['scripts/prerender.mjs'], { stdio: 'inherit' }),
+    },
+  }
+}
+
 export default defineConfig({
   base,
   plugins: [
@@ -78,10 +95,11 @@ export default defineConfig({
     tailwindcss(),
     ocrAssets(),
     routeFallback(),
+    prerenderPages(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png'],
+      includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png'],
       manifest: {
         name: 'UrusPDF',
         short_name: 'UrusPDF',
@@ -95,6 +113,17 @@ export default defineConfig({
         background_color: '#f5f2ec',
         theme_color: '#f5f2ec',
         categories: ['productivity', 'utilities'],
+        // Muncul saat ikon aplikasi ditekan lama (HP) atau diklik kanan (laptop).
+        shortcuts: [
+          { name: 'Tanda tangan PDF', url: base },
+          { name: 'Foto kertas jadi PDF', url: `${base}alat/scan-dokumen/` },
+          { name: 'Kompres PDF', url: `${base}alat/kompres-pdf/` },
+          { name: 'Gabung PDF', url: `${base}alat/gabung-pdf/` },
+        ].map((item) => ({ ...item, icons: [{ src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' }] })),
+        screenshots: [
+          { src: 'layar-hp.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Tanda tangan PDF di HP' },
+          { src: 'layar-laptop.png', sizes: '1366x768', type: 'image/png', form_factor: 'wide', label: 'Tanda tangan PDF di laptop' },
+        ],
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -108,6 +137,9 @@ export default defineConfig({
           '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           '**/ocr/core/**',
           '**/worker.min-*.js',
+          '404.html',
+          'og.png',
+          'layar-*.png',
         ],
         // Tiap rute punya HTML hasil prerender sendiri, jadi tidak ada fallback
         // ke beranda: fallback justru menukar HTML rute lain dan memicu

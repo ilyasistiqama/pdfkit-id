@@ -323,8 +323,7 @@ try {
   await section('Stempel PDF', async () => {
     await go('/alat/stempel-pdf/')
     await upload([PLAIN])
-    await click('Buat stempel')
-    await click('Tempel stempel di halaman')
+    await click('Tempel di halaman')
     await until(`document.querySelector('[data-overlay]')`)
     await shot('stempel')
     await click('Unduh PDF')
@@ -339,12 +338,10 @@ try {
     await go('/')
     await upload([PLAIN])
     await until(`document.querySelector('[data-page="0"] canvas')`)
-    await click('Pakai gambar')
+    await click('Pakai foto')
     await upload([SIGNATURE], 'input[type=file][accept*="image"], input[type=file][accept*="png"]')
     await sleep(700)
-    if (await evaluate(`Boolean(${button('Simpan tanda tangan')} ?? ${button('Simpan')} ?? ${button('Gunakan')})`)) {
-      await evaluate(`(${button('Simpan tanda tangan')} ?? ${button('Simpan')} ?? ${button('Gunakan')}).click()`)
-    }
+    await click('Simpan dulu, tempel nanti')
     await click('Paraf semua halaman')
     await click('Tempel paraf di 3 halaman')
     await until(`document.querySelectorAll('[data-overlay]').length >= 1`)

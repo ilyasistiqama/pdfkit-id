@@ -134,8 +134,9 @@ export function BatchSignTool() {
           accept="application/pdf,.pdf"
           multiple
           onFiles={(next) => { setFiles((current) => [...current, ...next]); clearResult() }}
-          label="Pilih beberapa PDF"
-          hint="Semua berkas akan ditandatangani dengan pengaturan yang sama"
+          compact={files.length > 0}
+          label={files.length ? 'Tambah PDF lagi' : 'Pilih beberapa PDF'}
+          hint={files.length ? undefined : 'Semua berkas akan ditandatangani dengan pengaturan yang sama'}
         />
         <FileList files={files} onRemove={(index) => { setFiles((current) => current.filter((_, i) => i !== index)); clearResult() }} />
         <SignedPdfNotice source={files} />
@@ -152,7 +153,7 @@ export function BatchSignTool() {
                 onClick={() => setTab(value)}
                 aria-pressed={tab === value}
                 className={cx(
-                  'flex-1 rounded-lg py-1.5 text-sm font-medium transition',
+                  'flex-1 rounded-lg min-h-10 text-sm font-medium transition',
                   tab === value ? 'bg-surface text-ink ring-1 ring-line' : 'text-muted',
                 )}
               >
@@ -186,7 +187,7 @@ export function BatchSignTool() {
                 ))}
               </ul>
             ) : (
-              <p className="text-[0.82rem] text-muted">
+              <p className="text-sm text-muted">
                 Belum ada tanda tangan. Buat dulu di tab “Buat baru”.
               </p>
             )
@@ -280,7 +281,7 @@ export function BatchSignTool() {
       </fieldset>
 
       {progress.total > 0 && busy === 'batch' && (
-        <p className="text-[0.75rem] text-muted tabular-nums">
+        <p className="text-xs text-muted tabular-nums">
           Memproses {progress.done} / {progress.total} berkas…
         </p>
       )}
@@ -295,7 +296,7 @@ export function BatchSignTool() {
         <section className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">
           <div className="flex items-center justify-between gap-3">
             <h2 className="min-w-0 truncate text-sm font-medium">Pratinjau {preview.name}</h2>
-            <button type="button" className="shrink-0 text-sm text-gold hover:underline" onClick={() => setPreview(null)}>Tutup</button>
+            <button type="button" className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline" onClick={() => setPreview(null)}>Tutup</button>
           </div>
           <PdfResultPreview bytes={preview.bytes} firstPage={preview.primaryPage} />
         </section>
@@ -308,14 +309,14 @@ export function BatchSignTool() {
       >
         Tandatangani {files.length || ''} PDF
       </ActionButton>
-      {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan proses</button>}
+      {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan proses</button>}
 
       {outputs.length > 0 && (
         <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
           <p className="text-sm font-medium text-ink">{outputs.length} berkas siap</p>
           <ul className="mt-2 space-y-1">
             {outputs.map((item) => (
-              <li key={item.name} className="flex justify-between gap-3 text-[0.8rem]">
+              <li key={item.name} className="flex justify-between gap-3 text-sm">
                 <span className="truncate text-ink-soft">{item.name}</span>
                 <span className="shrink-0 text-muted tabular-nums">{formatBytes(item.size)}</span>
               </li>

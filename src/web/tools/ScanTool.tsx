@@ -260,7 +260,7 @@ export default function ScanTool() {
               <button type="button" aria-label={`Halaman scan ${index + 1}`} aria-pressed={page.id === activeId} data-scan-ready={Boolean(page.result)} onClick={() => setActiveId(page.id)}
                 className={cx('relative grid h-28 w-20 place-items-center overflow-hidden rounded-lg bg-sunken', page.id === activeId ? 'ring-2 ring-gold' : 'ring-1 ring-line')}>
                 {page.resultUrl ? <img src={page.resultUrl} alt="" className="max-h-full max-w-full" /> : <span className="text-xs text-muted">{page.failed ? 'Gagal' : '…'}</span>}
-                <span className="absolute bottom-1 left-1 rounded bg-ink px-1.5 text-[0.65rem] text-on-ink">{index + 1}</span>
+                <span className="absolute bottom-1 left-1 rounded bg-ink px-1.5 text-xs text-on-ink">{index + 1}</span>
               </button>
             </li>
           ))}
@@ -281,7 +281,7 @@ export default function ScanTool() {
           <div className="grid gap-4 md:grid-cols-2">
             <div className="px-4 py-3">
               <CornerEditor key={active.id} page={active} onChange={(quad) => update(active, { quad, detected: true })} />
-              <button type="button" onClick={() => update(active, { quad: FULL_PHOTO, detected: true })} className="mt-4 text-sm font-medium text-gold hover:underline">Pakai seluruh foto</button>
+              <button type="button" onClick={() => update(active, { quad: FULL_PHOTO, detected: true })} className="mt-2 min-h-10 text-sm font-medium text-gold hover:underline">Pakai seluruh foto</button>
             </div>
             <div className="grid min-h-40 place-items-center rounded-lg bg-sunken p-3">
               {active.resultUrl ? <img src={active.resultUrl} alt="Hasil scan" className={cx('max-h-[60dvh] max-w-full shadow', !active.result && 'opacity-50')} />

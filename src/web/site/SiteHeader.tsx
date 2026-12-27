@@ -1,92 +1,60 @@
-import { useState } from 'react'
-import { Menu, X } from 'lucide-react'
-import { Link, useIsActive, usePath } from '../../router'
-import { FEATURED_TOOLS } from '../../site/routes'
+import { BookOpen, CircleHelp, LayoutGrid, PenLine } from 'lucide-react'
+import { Link, useIsActive } from '../../router'
 import { SITE_NAME } from '../../site/site'
 import { cx } from '../ui'
+import { InstallButton } from './InstallCard'
 
 const NAV = [
-  { to: '/', label: 'Tanda tangan' },
-  { to: '/alat', label: 'Alat PDF' },
-  { to: '/artikel', label: 'Panduan' },
-  { to: '/faq', label: 'FAQ' },
+  { to: '/', label: 'Tanda tangan', icon: PenLine },
+  { to: '/alat', label: 'Semua alat', icon: LayoutGrid },
+  { to: '/artikel', label: 'Panduan', icon: BookOpen },
+  { to: '/faq', label: 'Bantuan', icon: CircleHelp },
 ]
 
 export function SiteHeader() {
-  const [open, setOpen] = useState(false)
-  const path = usePath()
-  const onTools = path === '/alat' || path.startsWith('/alat/')
-
   return (
-    <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur">
-      <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-5 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, beranda`}>
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8 rounded-lg" />
-          <span className="font-serif text-[1.05rem] tracking-tight">{SITE_NAME}</span>
-        </Link>
-
-        <nav aria-label="Navigasi utama" className="ml-auto hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
-            <NavLink key={item.to} to={item.to} label={item.label} />
-          ))}
-        </nav>
-
-        <button
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-label={open ? 'Tutup menu' : 'Buka menu'}
-          className="ml-auto grid size-9 place-items-center rounded-full text-muted transition hover:bg-sunken hover:text-ink md:hidden"
-        >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
-        </button>
-      </div>
-
-      {open && (
-        <div className="border-t border-line/70 px-5 pb-4 md:hidden">
-          <nav aria-label="Navigasi seluler" className="grid gap-1 pt-2">
-            {NAV.map((item) => (
-              <Link
-                key={item.to}
-                to={item.to}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-sunken"
-              >
-                {item.label}
-              </Link>
-            ))}
-            <p className="mt-2 px-3 pt-2 text-[0.68rem] font-semibold tracking-[0.14em] text-muted uppercase">
-              Sering dipakai
-            </p>
-            {FEATURED_TOOLS.slice(0, 6).map((tool) => (
-              <Link
-                key={tool.slug}
-                to={`/alat/${tool.slug}`}
-                onClick={() => setOpen(false)}
-                className="rounded-xl px-3 py-2 text-sm text-muted hover:bg-sunken hover:text-ink"
-              >
-                {tool.name}
-              </Link>
-            ))}
-            {onTools && <span className="sr-only">Halaman alat</span>}
+    <>
+      <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
+        <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-5">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, beranda`}>
+            <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-9 rounded-lg" />
+            <span className="font-serif text-xl tracking-tight">{SITE_NAME}</span>
+          </Link>
+          <nav aria-label="Navigasi utama" className="ml-auto hidden items-center gap-1 md:flex">
+            {NAV.map((item) => <HeaderLink key={item.to} {...item} />)}
           </nav>
+          <div className="ml-auto md:ml-2"><InstallButton /></div>
         </div>
-      )}
-    </header>
+      </header>
+
+      {/* Di HP semua menu selalu terlihat dan mudah dijangkau jempol. */}
+      <nav aria-label="Navigasi bawah" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-4">
+          {NAV.map((item) => <TabLink key={item.to} {...item} />)}
+        </div>
+      </nav>
+    </>
   )
 }
 
-function NavLink({ to, label }: { to: string; label: string }) {
+type Item = (typeof NAV)[number]
+
+function HeaderLink({ to, label }: Item) {
   const active = useIsActive(to)
   return (
-    <Link
-      to={to}
-      aria-current={active ? 'page' : undefined}
-      className={cx(
-        'rounded-full px-3 py-1.5 text-sm font-medium transition',
-        active ? 'bg-ink text-on-ink' : 'text-ink-soft hover:bg-sunken',
-      )}
-    >
+    <Link to={to} aria-current={active ? 'page' : undefined}
+      className={cx('rounded-full px-4 py-2 text-sm font-medium transition', active ? 'bg-ink text-on-ink' : 'text-ink-soft hover:bg-sunken')}>
+      {label}
+    </Link>
+  )
+}
+
+function TabLink({ to, label, icon: Icon }: Item) {
+  const active = useIsActive(to)
+  return (
+    <Link to={to} aria-current={active ? 'page' : undefined}
+      className={cx('flex h-16 flex-col items-center justify-center gap-1 text-xs', active ? 'font-semibold text-gold' : 'text-ink-soft')}>
+      <Icon className="size-5.5" strokeWidth={active ? 2.1 : 1.7} aria-hidden />
       {label}
     </Link>
   )

@@ -4,12 +4,15 @@ import { useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
-  FileText,
+  Download,
   Loader2,
   Minus,
+  PenLine,
   Plus,
   Redo2,
+  Stamp,
   Trash2,
+  Type,
   Undo2,
   X,
 } from 'lucide-react'
@@ -27,7 +30,7 @@ import { ResultBar } from './ResultBar'
 import { SignedPdfNotice } from '../tools/SignedPdfNotice'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Modal } from './Modal'
-import { btnIcon, btnPrimary, card, cx, eyebrow } from '../ui'
+import { btnIcon, btnPrimary, card, cx } from '../ui'
 import { href } from '../../site/site'
 import { TOOLS } from '../../site/routes'
 
@@ -37,11 +40,12 @@ const RELATED_TOOLS = TOOLS.filter((tool) =>
 
 export type PanelTab = 'ttd' | 'teks' | 'stempel'
 
-const PANELS: Record<PanelTab, { label: string; title: string; hint: string }> = {
-  ttd: { label: 'Tanda tangan', title: 'Buat tanda tangan', hint: 'Gambar langsung, atau pakai foto tanda tangan. Bagian kosongnya dipangkas otomatis.' },
-  teks: { label: 'Teks & centang', title: 'Tulis di halaman', hint: 'Isi nama, tanggal, atau centang di titik mana pun, termasuk pada formulir hasil scan.' },
-  stempel: { label: 'Stempel', title: 'Bubuhkan stempel', hint: 'Buat stempel teks atau pakai gambar stempel. Ukurannya diatur dalam milimeter.' },
+const PANELS: Record<PanelTab, { label: string; icon: typeof PenLine; verb: string }> = {
+  ttd: { label: 'Tanda tangan', icon: PenLine, verb: 'ditandatangani' },
+  teks: { label: 'Teks & centang', icon: Type, verb: 'diisi' },
+  stempel: { label: 'Stempel', icon: Stamp, verb: 'distempel' },
 }
+const PANEL_TABS = Object.keys(PANELS) as PanelTab[]
 
 interface Props {
   tab: PanelTab
@@ -58,7 +62,7 @@ interface Props {
   onStampSettings: (settings: StampSettings) => void
   selectedStampId: string | null
   onSelectStamp: (id: string) => void
-  onAddStamp: (image: SignatureImage) => void
+  onAddStamp: (image: SignatureImage, place: boolean) => void
   onPlaceStamp: () => void
   onApplyInitials: (options: InitialsOptions) => void
   applyingInitials: boolean
@@ -78,7 +82,7 @@ interface Props {
   savedCopyNeedsReview: boolean
   onTogglePersist: (value: boolean) => void
   onSelectSignature: (id: string) => void
-  onAddSignature: (image: SignatureImage) => void
+  onAddSignature: (image: SignatureImage, place: boolean) => void
   onRemoveSignature: (id: string) => void
   placements: Placement[]
   selectedPlacementId: string | null
@@ -127,34 +131,20 @@ export function Workspace(props: Props) {
   }
 
   const buildPanel = (closeSheet: () => void) => (
-    <div className="space-y-4">
-      <section className={cx(card, 'p-5')}>
-        <div className="flex items-baseline justify-between">
-          <p className={eyebrow}>Langkah 2</p>
-          <span className="text-xs text-muted">{props.doc.numPages} halaman</span>
-        </div>
-        <div role="group" aria-label="Yang ingin ditambahkan" className="mt-2 mb-4 grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
-          {(Object.keys(PANELS) as PanelTab[]).map((tab) => (
-            <button key={tab} type="button" aria-pressed={props.tab === tab} onClick={() => props.onTab(tab)}
-              className={cx('h-9 rounded-lg text-[0.78rem] font-medium whitespace-nowrap transition',
-                props.tab === tab ? 'bg-surface text-ink ring-1 ring-line/70' : 'text-muted hover:text-ink')}>
-              {PANELS[tab].label}
-            </button>
-          ))}
-        </div>
-        <h2 className="mt-1 font-serif text-xl tracking-tight">{PANELS[props.tab].title}</h2>
-        <p className="mt-1 mb-4 text-[0.82rem] leading-relaxed text-muted">{PANELS[props.tab].hint}</p>
-        {props.tab === 'teks' && (
-          <MarkPanel settings={props.markSettings} onSettings={props.onMarkSettings} selected={selectedMark} armed={props.armed}
-            onArm={(mark) => { props.onArm(mark); if (mark) closeSheet() }}
-            onEditText={props.onEditText} onEditStart={props.onEditStart} onEditEnd={props.onEditEnd} onDeselect={() => props.onSelectPlacement(null)} />
-        )}
-        {props.tab === 'stempel' && (
-          <StampPanel stamps={stamps} selectedId={props.selectedStampId} activePage={props.activePage + 1} settings={props.stampSettings}
-            onSettings={props.onStampSettings} onSelect={props.onSelectStamp} onAdd={props.onAddStamp} onRemove={props.onRemoveSignature}
-            onPlace={() => { props.onPlaceStamp(); closeSheet() }} />
-        )}
-        {props.tab === 'ttd' && <><SignatureStudio
+    <>
+      {props.tab === 'teks' && (
+        <MarkPanel settings={props.markSettings} onSettings={props.onMarkSettings} selected={selectedMark} armed={props.armed}
+          onArm={(mark) => { props.onArm(mark); if (mark) closeSheet() }}
+          onEditText={props.onEditText} onEditStart={props.onEditStart} onEditEnd={props.onEditEnd} onDeselect={() => props.onSelectPlacement(null)} />
+      )}
+      {props.tab === 'stempel' && (
+        <StampPanel stamps={stamps} selectedId={props.selectedStampId} activePage={props.activePage + 1} settings={props.stampSettings}
+          onSettings={props.onStampSettings} onSelect={props.onSelectStamp} onRemove={props.onRemoveSignature}
+          onAdd={(image, place) => { props.onAddStamp(image, place); if (place) closeSheet() }}
+          onPlace={() => { props.onPlaceStamp(); closeSheet() }} />
+      )}
+      {props.tab === 'ttd' && <>
+        <SignatureStudio
           signatures={signatures}
           selectedId={props.selectedSignatureId}
           activePage={props.activePage + 1}
@@ -163,166 +153,96 @@ export function Workspace(props: Props) {
           savedCopyNeedsReview={props.savedCopyNeedsReview}
           onTogglePersist={props.onTogglePersist}
           onSelect={props.onSelectSignature}
-          onAdd={props.onAddSignature}
+          onAdd={(image, place) => { props.onAddSignature(image, place); if (place) closeSheet() }}
           onRemove={props.onRemoveSignature}
           onPlace={() => { props.onPlace(); closeSheet() }}
         />
         {props.selectedSignatureId && props.doc.numPages > 1 && (
           <InitialsPanel pages={props.doc.numPages} busy={props.applyingInitials} onApply={(options) => { props.onApplyInitials(options); closeSheet() }} />
-        )}</>}
-      </section>
+        )}
+      </>}
 
-      <section className={cx(card, 'p-5')}>
-        <div className="flex items-baseline justify-between">
-          <p className={eyebrow}>Langkah 3</p>
-          <span className="text-xs text-muted">{props.placements.length} tempel</span>
-        </div>
-        <h2 className="mt-1 font-serif text-xl tracking-tight">Atur & unduh</h2>
-        <p className="mt-1 text-[0.82rem] leading-relaxed text-muted">
-          Geser hasil tempelan di halaman, tarik titik emas untuk mengubah ukuran, atau pakai tombol
-          putar untuk memiringkannya.
-        </p>
-
-        {props.placements.length > 0 ? (
-          <ul className="mt-3 space-y-1.5">
+      {rows.length > 0 && (
+        <section className="mt-6 border-t border-line pt-4">
+          <h2 className="font-medium">Sudah ditempel</h2>
+          <ul className="mt-2 space-y-1">
             {rows.map((placement) => {
               const signature = props.signatures.find((s) => s.id === placement.signatureId)
               return (
-                <li
-                  key={placement.id}
-                  className={cx(
-                    'flex items-center gap-2 rounded-xl px-2 py-1.5 transition',
-                    props.selectedPlacementId === placement.id ? 'bg-gold-soft' : 'hover:bg-sunken',
-                  )}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      props.onSelectPlacement(placement.id)
-                      jumpTo(placement.pageIndex)
-                    }}
-                    className="flex min-w-0 flex-1 items-center gap-2 text-left"
-                  >
-                    <span className="grid size-7 shrink-0 place-items-center rounded-lg bg-surface text-muted ring-1 ring-line">
-                      <FileText className="size-3.5" strokeWidth={1.8} />
-                    </span>
-                    <span className="truncate text-sm font-medium">
-                      {describe(placement)}
-                    </span>
-                    {signature && (
-                      <img
-                        src={signature.dataUrl}
-                        alt=""
-                        className="ml-auto h-5 w-14 shrink-0 object-contain opacity-70"
-                      />
-                    )}
+                <li key={placement.id}
+                  className={cx('flex items-center gap-1 rounded-xl pl-3 transition', props.selectedPlacementId === placement.id ? 'bg-gold-soft' : 'hover:bg-sunken')}>
+                  <button type="button" onClick={() => { props.onSelectPlacement(placement.id); jumpTo(placement.pageIndex); closeSheet() }}
+                    className="flex min-h-12 min-w-0 flex-1 items-center gap-2 text-left text-sm">
+                    <span className="truncate">{describe(placement)}</span>
+                    {signature && <img src={signature.dataUrl} alt="" className="ml-auto h-6 w-14 shrink-0 object-contain" />}
                   </button>
                   {placement.group && (
                     <button type="button" onClick={() => props.onUnlinkGroup(placement.group!)} title="Atur tiap halaman sendiri-sendiri"
-                      className="shrink-0 text-[0.7rem] font-medium text-gold hover:underline">Lepas</button>
+                      className="h-10 shrink-0 px-2 text-sm font-medium text-gold hover:underline">Lepas</button>
                   )}
-                  <button
-                    type="button"
+                  <button type="button" aria-label={`Hapus ${describe(placement)}`}
                     onClick={() => placement.group ? props.onDeleteGroup(placement.group) : props.onDeletePlacement(placement.id)}
-                    aria-label={`Hapus ${describe(placement)}`}
-                    className="grid size-7 shrink-0 place-items-center rounded-full text-muted transition hover:text-loss"
-                  >
-                    <Trash2 className="size-3.5" strokeWidth={1.8} />
+                    className="grid size-10 shrink-0 place-items-center rounded-full text-muted transition hover:text-loss">
+                    <Trash2 className="size-4.5" strokeWidth={1.8} />
                   </button>
                 </li>
               )
             })}
           </ul>
-        ) : (
-          <p className="mt-3 rounded-xl bg-sunken px-3 py-2.5 text-xs text-muted">
-            Halaman masih seperti aslinya. Tambahkan tanda tangan, teks, atau stempel lewat panel di atas.
-          </p>
-        )}
+        </section>
+      )}
+      {consentNeeded() && <button type="button" className="mt-4 min-h-10 w-full text-center text-sm text-gold hover:underline"
+        onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Pengaturan privasi</button>}
+    </>
+  )
 
-        <button
-          type="button"
-          onClick={props.onExport}
-          disabled={props.placements.length === 0 || props.exporting}
-          className={cx(btnPrimary, 'mt-4 w-full')}
-        >
-          {props.exporting ? (
-            <Loader2 className="size-4 animate-spin" />
-          ) : (
-            <FileText className="size-4" strokeWidth={1.8} />
-          )}
-          {props.exporting ? 'Menyiapkan…' : 'Unduh PDF'}
-        </button>
-        <p className="mt-2 text-center text-[0.68rem] leading-relaxed text-muted">
-          Diproses di perangkat Anda. PDF asli tidak berubah.
-        </p>
-        {consentNeeded() && <button type="button" className="mt-2 w-full text-center text-xs text-gold hover:underline"
-          onClick={() => window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))}>Pengaturan privasi</button>}
-        <div className="mt-3 border-t border-line pt-2.5">
-          <p className="text-[0.68rem] font-semibold tracking-[0.12em] text-muted uppercase">
-            Alat lain
-          </p>
-          <div className="mt-1.5 flex flex-wrap gap-1.5">
-            {RELATED_TOOLS.map((item) => (
-              <a
-                key={item.slug}
-                href={href(`/alat/${item.slug}`)}
-                target="_blank"
-                rel="noopener"
-                className="rounded-full bg-sunken px-2.5 py-1 text-[0.7rem] font-medium text-ink-soft transition hover:text-ink"
-              >
-                {item.name}
-              </a>
-            ))}
-          </div>
-        </div>
-        <p className="mt-3 border-t border-line pt-2.5 text-[0.68rem] leading-relaxed text-muted">
-          Pintasan: <span className="font-medium text-ink-soft">panah</span> geser ·{' '}
-          <span className="font-medium text-ink-soft">Shift+panah</span> geser cepat ·{' '}
-          <span className="font-medium text-ink-soft">Del</span> hapus ·{' '}
-          <span className="font-medium text-ink-soft">Ctrl/Cmd+Z</span> undo
-        </p>
-      </section>
-    </div>
+  const canDownload = props.placements.length > 0 && !props.exporting
+  const DownloadIcon = props.exporting ? Loader2 : Download
+  const downloadContent = (
+    <>
+      <DownloadIcon className={cx('size-5', props.exporting && 'animate-spin')} strokeWidth={1.9} />
+      {props.exporting ? 'Menyiapkan…' : 'Unduh PDF'}
+    </>
   )
 
   return (
     <div className="flex h-[100dvh] flex-col">
       <header className="z-30 shrink-0 border-b border-line/70 bg-bg/85 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-[1440px] items-center gap-2 px-3 py-2.5 sm:px-8 sm:py-3">
+        <div className="mx-auto flex w-full max-w-[1440px] items-center gap-2 px-2 py-2.5 sm:px-8 sm:py-3">
           <button
             type="button"
             onClick={requestClose}
             aria-label="Tutup dokumen"
-            className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-sunken hover:text-ink"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-ink-soft transition hover:bg-sunken"
           >
-            <ChevronLeft className="size-5" strokeWidth={1.8} />
+            <ChevronLeft className="size-6" strokeWidth={1.8} />
           </button>
           <div className="min-w-0">
             <p className="truncate text-sm font-medium">{props.fileName}</p>
-            <p className="text-[0.7rem] text-muted">
+            <p className="text-sm text-muted">
               Halaman {props.activePage + 1} dari {props.doc.numPages}
             </p>
           </div>
 
-          <div className="ml-auto flex items-center gap-1">
-            <div className="flex items-center rounded-full bg-surface ring-1 ring-line/80">
+          <div className="ml-auto flex items-center gap-1.5">
+            <div className="hidden items-center rounded-full sm:flex bg-surface ring-1 ring-line/80">
               <button
                 type="button"
                 onClick={() => jumpTo(props.activePage - 1)}
                 disabled={props.activePage <= 0}
                 aria-label="Halaman sebelumnya"
-                className={cx(btnIcon, 'size-8 disabled:opacity-30')}
+                className={cx(btnIcon, 'size-10 disabled:opacity-30')}
               >
-                <ChevronLeft className="size-3.5" strokeWidth={2.2} />
+                <ChevronLeft className="size-4.5" strokeWidth={2} />
               </button>
               <button
                 type="button"
                 onClick={() => jumpTo(props.activePage + 1)}
                 disabled={props.activePage >= props.doc.numPages - 1}
                 aria-label="Halaman berikutnya"
-                className={cx(btnIcon, 'size-8 disabled:opacity-30')}
+                className={cx(btnIcon, 'size-10 disabled:opacity-30')}
               >
-                <ChevronRight className="size-3.5" strokeWidth={2.2} />
+                <ChevronRight className="size-4.5" strokeWidth={2} />
               </button>
             </div>
 
@@ -332,14 +252,14 @@ export function Workspace(props: Props) {
                 onClick={() => props.onZoom(props.zoom - 0.15)}
                 disabled={props.zoom <= 0.5}
                 aria-label="Perkecil"
-                className={cx(btnIcon, 'size-8')}
+                className={cx(btnIcon, 'size-10')}
               >
-                <Minus className="size-3.5" strokeWidth={2} />
+                <Minus className="size-4.5" strokeWidth={2} />
               </button>
               <button
                 type="button"
                 onClick={() => props.onZoom(1)}
-                className="min-w-11 text-center text-xs font-medium tabular-nums text-ink-soft"
+                className="h-10 min-w-12 text-center text-xs font-medium tabular-nums text-ink-soft"
                 aria-label="Kembalikan zoom ke 100%"
               >
                 {Math.round(props.zoom * 100)}%
@@ -349,9 +269,9 @@ export function Workspace(props: Props) {
                 onClick={() => props.onZoom(props.zoom + 0.15)}
                 disabled={props.zoom >= 2.4}
                 aria-label="Perbesar"
-                className={cx(btnIcon, 'size-8')}
+                className={cx(btnIcon, 'size-10')}
               >
-                <Plus className="size-3.5" strokeWidth={2} />
+                <Plus className="size-4.5" strokeWidth={2} />
               </button>
             </div>
 
@@ -362,9 +282,9 @@ export function Workspace(props: Props) {
                 disabled={!props.canUndo}
                 aria-label="Urungkan"
                 title="Urungkan (Ctrl/Cmd+Z)"
-                className={cx(btnIcon, 'size-9 disabled:opacity-30')}
+                className={cx(btnIcon, 'size-11 disabled:opacity-30')}
               >
-                <Undo2 className="size-4" strokeWidth={1.9} />
+                <Undo2 className="size-5" strokeWidth={1.9} />
               </button>
               <button
                 type="button"
@@ -372,11 +292,15 @@ export function Workspace(props: Props) {
                 disabled={!props.canRedo}
                 aria-label="Ulangi"
                 title="Ulangi (Shift+Ctrl/Cmd+Z)"
-                className={cx(btnIcon, 'size-9 disabled:opacity-30')}
+                className={cx(btnIcon, 'size-11 disabled:opacity-30')}
               >
-                <Redo2 className="size-4" strokeWidth={1.9} />
+                <Redo2 className="size-5" strokeWidth={1.9} />
               </button>
             </div>
+
+            <button type="button" onClick={props.onExport} disabled={!canDownload} className={cx(btnPrimary, 'ml-2 max-lg:hidden')}>
+              {downloadContent}
+            </button>
           </div>
         </div>
       </header>
@@ -384,7 +308,7 @@ export function Workspace(props: Props) {
       <div className="mx-auto w-full max-w-[1440px] shrink-0 px-3 sm:px-8">
         <SignedPdfNotice source={props.bytes} />
       </div>
-      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 gap-6 px-0 pb-24 sm:px-6 lg:grid-cols-[minmax(0,1fr)_384px] lg:px-8 lg:pb-6">
+      <main className="mx-auto grid min-h-0 w-full max-w-[1440px] flex-1 gap-6 px-0 sm:px-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:px-8 lg:pt-5 lg:pb-6">
         <section className="min-h-0 overflow-hidden sm:rounded-[22px] sm:ring-1 sm:ring-line/60 lg:h-full">
           <PdfViewer
             ref={viewerRef}
@@ -405,38 +329,76 @@ export function Workspace(props: Props) {
           />
         </section>
 
-        <aside className="hidden min-h-0 overflow-y-auto pb-4 lg:block">
-          <div className="sticky top-0">{buildPanel(() => {})}</div>
+        <aside className="hidden min-h-0 overflow-y-auto p-0.5 pb-4 lg:block">
+          <section className={cx(card, 'p-5')}>
+            <div role="group" aria-label="Yang ingin ditambahkan" className="mb-5 grid grid-cols-3 gap-2">
+              {PANEL_TABS.map((tab) => {
+                const { label, icon: Icon } = PANELS[tab]
+                return (
+                  <button key={tab} type="button" aria-pressed={props.tab === tab} onClick={() => props.onTab(tab)}
+                    className={cx('flex h-17 flex-col items-center justify-center gap-1.5 rounded-xl text-xs font-medium transition',
+                      props.tab === tab ? 'bg-gold-soft text-gold ring-2 ring-gold/60' : 'text-ink-soft ring-1 ring-line hover:bg-sunken')}>
+                    <Icon className="size-5" strokeWidth={1.8} aria-hidden /> {label}
+                  </button>
+                )
+              })}
+            </div>
+            {buildPanel(() => {})}
+          </section>
+
+          <div className="px-2 pt-5 text-sm leading-relaxed text-muted">
+            <p>PDF asli tidak berubah. Hasilnya diunduh sebagai berkas baru.</p>
+            <p className="mt-3">
+              Alat lain:{' '}
+              {RELATED_TOOLS.map((item, index) => (
+                <span key={item.slug}>
+                  {index > 0 && ', '}
+                  <a href={href(`/alat/${item.slug}`)} target="_blank" rel="noopener" className="text-gold hover:underline">{item.name}</a>
+                </span>
+              ))}
+            </p>
+            <details className="mt-3">
+              <summary className="cursor-pointer">Pintasan papan ketik</summary>
+              <p className="mt-1">Panah untuk menggeser, Shift+panah untuk menggeser cepat, Del untuk menghapus, Ctrl+Z untuk mengurungkan.</p>
+            </details>
+          </div>
         </aside>
       </main>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-bg/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-3xl gap-2">
-          <button
-            type="button"
-            onClick={() => setSheet(true)}
-            className="h-12 flex-1 rounded-2xl bg-surface text-sm font-medium ring-1 ring-line"
-          >
-            Tambah isi
-          </button>
-          <button
-            type="button"
-            onClick={props.onExport}
-            disabled={props.placements.length === 0 || props.exporting}
-            className="h-12 flex-1 rounded-2xl bg-ink text-sm font-medium text-on-ink disabled:opacity-40"
-          >
-            {props.exporting ? 'Menyiapkan…' : 'Unduh PDF'}
-          </button>
+      <div className="relative z-30 shrink-0">
+        {props.armed ? (
+          <div role="status" className="absolute bottom-full left-1/2 mb-3 flex w-[min(94vw,26rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink py-2 pr-2 pl-4 text-sm text-on-ink shadow-xl">
+            <span className="min-w-0 flex-1">{props.armed.kind === 'teks' ? 'Tekan tempat tulisan akan ditaruh.' : `Tekan setiap tempat yang mau diberi ${symbolShapes[props.armed.kind].label.toLowerCase()}.`}</span>
+            <button type="button" onClick={() => props.onArm(null)} className="h-10 rounded-xl bg-on-ink px-4 font-medium text-ink">Selesai</button>
+          </div>
+        ) : (
+          <ResultBar className="absolute bottom-full left-1/2 mb-3 w-[min(94vw,28rem)] -translate-x-1/2" />
+        )}
+
+        <div className="border-t border-line bg-surface px-3 pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:hidden">
+          <div className="mx-auto max-w-xl">
+            {props.placements.length ? (
+              <button type="button" onClick={props.onExport} disabled={!canDownload} className={cx(btnPrimary, 'w-full')}>{downloadContent}</button>
+            ) : (
+              <p className="flex min-h-13 items-center justify-center text-center text-sm leading-snug text-ink-soft">
+                {props.doc.numPages > 1 ? `Buka halaman yang mau ${PANELS[props.tab].verb}, lalu` : 'Untuk mulai,'} tekan “{PANELS[props.tab].label}”.
+              </p>
+            )}
+            <div role="group" aria-label="Yang ingin ditambahkan" className="mt-1.5 grid grid-cols-3">
+              {PANEL_TABS.map((tab) => {
+                const { label, icon: Icon } = PANELS[tab]
+                const next = !props.placements.length && tab === props.tab
+                return (
+                  <button key={tab} type="button" onClick={() => { props.onTab(tab); setSheet(true) }}
+                    className={cx('flex h-15 flex-col items-center justify-center gap-1 rounded-xl text-xs', next ? 'bg-gold-soft font-semibold text-gold' : 'text-ink-soft')}>
+                    <Icon className="size-5.5" strokeWidth={1.8} aria-hidden /> {label}
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       </div>
-
-      {props.armed && (
-        <div role="status" className="fixed bottom-24 left-1/2 z-40 flex w-[min(92vw,24rem)] -translate-x-1/2 items-center gap-3 rounded-2xl bg-ink px-4 py-3 text-sm text-on-ink shadow-xl lg:bottom-6">
-          <span className="min-w-0 flex-1">{props.armed.kind === 'teks' ? 'Ketuk tempat teks akan ditaruh.' : `Ketuk setiap titik untuk menaruh ${symbolShapes[props.armed.kind].label.toLowerCase()}.`}</span>
-          <button type="button" onClick={() => props.onArm(null)} className="font-semibold underline underline-offset-4">Selesai</button>
-        </div>
-      )}
-      {!props.armed && <ResultBar className="fixed bottom-24 left-1/2 w-[min(92vw,28rem)] -translate-x-1/2 lg:bottom-6" />}
 
       <Modal
         open={sheet}
@@ -447,16 +409,16 @@ export function Workspace(props: Props) {
       >
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-line" />
         <div className="mb-3 flex items-center justify-between">
-          <p id="sheet-title" className="font-serif text-lg">
-            Tambah ke halaman
+          <p id="sheet-title" className="font-serif text-xl">
+            {PANELS[props.tab].label}
           </p>
           <button
             type="button"
             onClick={() => setSheet(false)}
             aria-label="Tutup panel"
-            className="grid size-8 place-items-center rounded-full text-muted transition hover:bg-sunken"
+            className="grid size-11 place-items-center rounded-full text-muted transition hover:bg-sunken"
           >
-            <X className="size-4" />
+            <X className="size-5" />
           </button>
         </div>
         {buildPanel(() => setSheet(false))}

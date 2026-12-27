@@ -78,7 +78,7 @@ export default function RedactPdfTool() {
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 truncate text-sm font-medium">{selected.file.name}</p>
-            <button type="button" disabled={busy} className="text-sm text-gold hover:underline"
+            <button type="button" disabled={busy} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline"
               onClick={() => { clear(); changePage(1); setAreas({}); setSaved(false); setError('') }}>Ganti PDF</button>
           </div>
           <SignedPdfNotice source={selected.file} />
@@ -132,7 +132,7 @@ export default function RedactPdfTool() {
           <ActionButton busy={busy} busyLabel={progress || 'Menyiapkan sensor…'} disabled={!count} onClick={() => void save()}>
             Unduh PDF disensor ({count} area)
           </ActionButton>
-          {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan sensor</button>}
+          {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan sensor</button>}
           {saved && <Status tone="ok">PDF yang sudah disensor berhasil dibuat.</Status>}
         </>
       )}

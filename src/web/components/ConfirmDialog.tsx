@@ -27,7 +27,7 @@ export function ConfirmDialog({
       <h2 id="confirm-title" className="font-serif text-xl tracking-tight">
         {title}
       </h2>
-      <p className="mt-2 text-[0.86rem] leading-relaxed text-muted">{body}</p>
+      <p className="mt-2 text-sm leading-relaxed text-muted">{body}</p>
       <div className="mt-5 flex gap-2">
         <button type="button" onClick={onCancel} className={cx(btnGhost, 'flex-1 ring-1 ring-line')}>
           {cancelLabel}

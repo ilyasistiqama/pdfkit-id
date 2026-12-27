@@ -57,10 +57,10 @@ export default function OrganizePdfTool() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="min-w-0 truncate text-sm font-medium">{selected.file.name} · {pages.length} halaman</p>
             <div className="flex gap-3 text-sm text-gold">
-              <button type="button" disabled={busy} className="hover:underline" onClick={() =>
+              <button type="button" disabled={busy} className="min-h-10 font-medium hover:underline" onClick={() =>
                 setPages(Array.from({ length: selected.session.doc.numPages }, (_, index) => ({ index, rotation: 0 })))
               }>Atur ulang</button>
-              <button type="button" disabled={busy} className="hover:underline" onClick={() => { clear(); setError('') }}>Ganti PDF</button>
+              <button type="button" disabled={busy} className="min-h-10 font-medium hover:underline" onClick={() => { clear(); setError('') }}>Ganti PDF</button>
             </div>
           </div>
           <SignedPdfNotice source={selected.file} />
@@ -83,14 +83,14 @@ export default function OrganizePdfTool() {
                 <p className="mt-2 text-xs text-muted">Halaman asal {page.index + 1}</p>
                 <div className="mt-1 flex justify-between gap-1 text-sm">
                   <button type="button" disabled={busy || position === 0} aria-label={`Majukan halaman ${page.index + 1}`}
-                    className="size-8 rounded hover:bg-sunken disabled:opacity-30" onClick={() => move(position, position - 1)}>←</button>
+                    className="size-10 rounded hover:bg-sunken disabled:opacity-30" onClick={() => move(position, position - 1)}>←</button>
                   <button type="button" disabled={busy || position === pages.length - 1} aria-label={`Mundurkan halaman ${page.index + 1}`}
-                    className="size-8 rounded hover:bg-sunken disabled:opacity-30" onClick={() => move(position, position + 1)}>→</button>
-                  <button type="button" disabled={busy} aria-label={`Putar halaman ${page.index + 1}`} className="size-8 rounded hover:bg-sunken"
+                    className="size-10 rounded hover:bg-sunken disabled:opacity-30" onClick={() => move(position, position + 1)}>→</button>
+                  <button type="button" disabled={busy} aria-label={`Putar halaman ${page.index + 1}`} className="size-10 rounded hover:bg-sunken"
                     onClick={() => setPages((current) => current.map((item) => item.index === page.index
                       ? { ...item, rotation: (item.rotation + 90) % 360 } : item))}>↻</button>
                   <button type="button" disabled={busy || pages.length === 1} aria-label={`Hapus halaman ${page.index + 1}`}
-                    className="size-8 rounded hover:bg-sunken disabled:opacity-30"
+                    className="size-10 rounded hover:bg-sunken disabled:opacity-30"
                     onClick={() => setPages((current) => current.filter((item) => item.index !== page.index))}>×</button>
                 </div>
               </li>

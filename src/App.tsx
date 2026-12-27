@@ -15,7 +15,6 @@ import { ArticlePage } from './web/site/ArticlePage'
 import { ResultBar } from './web/components/ResultBar'
 import type { PanelTab } from './web/components/Workspace'
 import { Link } from './router'
-import { eyebrow } from './web/ui'
 
 const MergeTool = lazy(() =>
   import('./web/tools/BasicTools').then((module) => ({ default: module.MergeTool })),
@@ -215,9 +214,8 @@ function PageChrome({ match }: { match: Match }) {
 function NotFound() {
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pt-16 pb-4 text-center">
-      <p className={eyebrow}>404</p>
-      <h1 className="mt-2 font-serif text-3xl tracking-tight">Halaman tidak ditemukan</h1>
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-muted">
+      <h1 className="font-serif text-3xl tracking-tight">Halaman tidak ditemukan</h1>
+      <p className="mt-3 text-base leading-relaxed text-muted">
         Alamatnya mungkin salah atau halaman sudah dipindahkan. Coba mulai dari beranda.
       </p>
       <div className="mt-6 flex flex-wrap justify-center gap-2">
@@ -234,7 +232,7 @@ function NotFound() {
           Lihat alat PDF
         </Link>
       </div>
-      <p className="mt-6 text-[0.8rem] text-muted">
+      <p className="mt-6 text-sm text-muted">
         Menemukan tautan rusak? Kirim ke{' '}
         <a href={`mailto:${CONTACT_EMAIL}`} className="font-medium text-gold hover:underline">
           {CONTACT_EMAIL}
@@ -254,14 +252,14 @@ function ToolsChrome({ slug, immersive, onImmersiveChange }: { slug: ToolSlug; i
   return (
     <>
       {!immersive && <ToolIntro tool={tool} />}
-      <div className={immersive ? '' : 'mx-auto w-full max-w-4xl px-5'}>
+      <div className={immersive ? '' : 'mx-auto w-full max-w-3xl px-5'}>
         <ClientOnly fallback={<ToolPlaceholder />}>
           {mode ? (
             <SignWorkspace key={slug} mode={mode} onImmersiveChange={onImmersiveChange} />
           ) : Tool && (
             <Suspense fallback={<ToolPlaceholder />}>
               <Tool key={slug} />
-              <ResultBar key={`hasil-${slug}`} className="sticky bottom-3 mt-4" />
+              <ResultBar key={`hasil-${slug}`} className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] mt-4 md:bottom-4" />
             </Suspense>
           )}
         </ClientOnly>
@@ -275,7 +273,7 @@ function ToolsChrome({ slug, immersive, onImmersiveChange }: { slug: ToolSlug; i
 function ToolPlaceholder() {
   return (
     <div className="mt-6 space-y-4" aria-hidden>
-      <div className="h-[152px] animate-pulse rounded-[22px] border border-dashed border-line bg-surface/60" />
+      <div className="h-[136px] animate-pulse rounded-3xl border-2 border-dashed border-gold/25 bg-surface/60 sm:h-[186px]" />
       <div className="h-12 animate-pulse rounded-2xl bg-sunken/70" />
     </div>
   )

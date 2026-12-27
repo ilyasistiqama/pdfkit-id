@@ -1015,6 +1015,17 @@ try {
   check((await evaluate('document.body.innerText')).includes('Tanda tangani PDF'), 'beranda tampil')
   await go('/artikel/')
   check((await evaluate('document.body.innerText')).includes('Panduan PDF dan tanda tangan dokumen'), 'daftar panduan tampil')
+  await go('/alat/')
+  const search = (query) => evaluate(`(async () => {
+    const input = document.querySelector('input[aria-label="Cari alat"]')
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, ${JSON.stringify(query)})
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await new Promise((resolve) => setTimeout(resolve, 200))
+    return document.querySelector('main').innerText
+  })()`)
+  const found = await search('kecilkan ukuran')
+  check(found.includes('Kompres PDF') && !found.includes('Kunci PDF'), 'pencarian alat memakai kata sehari-hari')
+  check((await search('zzz')).includes('Tidak ada alat yang cocok'), 'pencarian kosong memberi saran')
   await go('/halaman-tidak-ada/')
   check((await evaluate('document.body.innerText')).includes('tidak ditemukan'), 'halaman 404 tampil')
 

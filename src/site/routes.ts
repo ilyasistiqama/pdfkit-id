@@ -5,11 +5,11 @@
  */
 
 export const TOOL_GROUPS = {
-  'tanda-tangan': 'Tanda tangan dan pengisian',
+  'tanda-tangan': 'Tanda tangan dan isi',
   'scan': 'Scan dan foto',
   'ubah': 'Ubah format',
   'halaman': 'Atur halaman',
-  'ukuran': 'Perkecil dan periksa',
+  'ukuran': 'Perkecil dan bandingkan',
   'lindungi': 'Lindungi dokumen',
 } as const
 
@@ -71,7 +71,7 @@ export const TOOLS: ToolMeta[] = [
     description: 'Buat stempel teks seperti LUNAS atau pakai gambar stempel sendiri. Atur lebarnya dalam milimeter dan kepekatan tintanya.',
   },
   {
-    slug: 'tanda-tangan-massal', name: 'Tanda Tangan Massal', group: 'tanda-tangan', icon: 'layers',
+    slug: 'tanda-tangan-massal', name: 'Tanda Tangan Massal', group: 'tanda-tangan', icon: 'stack',
     tagline: 'Tanda tangani banyak PDF sekaligus dengan satu template.',
     description: 'Atur posisi tanda tangan dan paraf sekali, periksa pratinjaunya, lalu terapkan ke banyak PDF. Posisinya bisa disimpan sebagai template.',
   },
@@ -86,7 +86,7 @@ export const TOOLS: ToolMeta[] = [
     description: 'Gabungkan foto JPG, PNG, WebP, atau AVIF menjadi satu PDF berukuran A4 atau mengikuti ukuran gambar.',
   },
   {
-    slug: 'foto-ke-word', name: 'Foto ke Word', group: 'scan', icon: 'word',
+    slug: 'foto-ke-word', name: 'Foto ke Word', group: 'scan', icon: 'photo-word',
     tagline: 'Ubah foto dokumen menjadi Word yang bisa diedit.',
     description: 'Baca teks dari foto dokumen, periksa hasilnya, lalu unduh sebagai satu Word (.docx). Bisa beberapa foto sekaligus.',
   },
@@ -121,7 +121,7 @@ export const TOOLS: ToolMeta[] = [
     description: 'Ambil rentang halaman tertentu dari PDF, atau simpan setiap halaman sebagai berkas sendiri.',
   },
   {
-    slug: 'susun-pdf', name: 'Susun Halaman PDF', group: 'halaman', icon: 'layers',
+    slug: 'susun-pdf', name: 'Susun Halaman PDF', group: 'halaman', icon: 'order',
     tagline: 'Seret, putar, atau hapus halaman lewat pratinjau.',
     description: 'Lihat semua halaman, seret untuk mengubah urutan, putar yang miring, dan hapus yang tidak diperlukan.',
   },
@@ -147,12 +147,12 @@ export const TOOLS: ToolMeta[] = [
   },
   {
     slug: 'kompres-pdf', name: 'Kompres PDF', group: 'ukuran', icon: 'gauge',
-    tagline: 'Perkecil PDF sampai muat di batas unggahan.',
+    tagline: 'Kecilkan ukuran PDF sampai batas yang diminta.',
     description: 'Kompres PDF ke target KB atau MB. Pilih cara yang mempertahankan teks dan tautan, atau perkecil lebih jauh dengan mengubah halaman menjadi gambar.',
   },
   {
-    slug: 'kompres-jpg', name: 'Kompres JPG', group: 'ukuran', icon: 'image',
-    tagline: 'Perkecil foto ke 100 KB, 200 KB, atau batas lain.',
+    slug: 'kompres-jpg', name: 'Kompres JPG', group: 'ukuran', icon: 'image-down',
+    tagline: 'Kecilkan foto ke 100 KB, 200 KB, atau batas lain.',
     description: 'Kompres foto JPG ke ukuran maksimum tertentu, misalnya 200 KB untuk syarat pendaftaran. Simpan sebagai JPG, JPEG, WebP, atau PNG.',
   },
   {
@@ -185,6 +185,55 @@ export const TOOLS: ToolMeta[] = [
     tagline: 'Satukan isian formulir dengan halaman.',
     description: 'Ubah kolom formulir dan catatan menjadi bagian tetap dari halaman, supaya isinya tampil sama di semua perangkat dan tidak mudah diubah.',
   },
+]
+
+/** Kata yang biasa diketik orang saat mencari alat, di luar nama dan keterangannya. */
+export const TOOL_KEYWORDS: Record<ToolSlug, string> = {
+  'tulis-di-pdf': 'edit ketik isi formulir form checklist ceklis tulisan nama tanggal',
+  'isi-formulir-pdf': 'form edit pendaftaran isian',
+  'stempel-pdf': 'cap lunas toko materai logo',
+  'tanda-tangan-massal': 'ttd banyak sekaligus paraf',
+  'scan-dokumen': 'kamera foto kertas ktp nota kuitansi pindai',
+  'foto-ke-pdf': 'jpg png gambar image convert ubah jadi pdf galeri',
+  'foto-ke-word': 'gambar tulisan docx ocr salin teks ketik ulang',
+  'pdf-bisa-dicari': 'ocr teks scan copy',
+  'pdf-ke-word': 'docx convert konversi edit ubah microsoft',
+  'pdf-ke-teks': 'copy salin txt tulisan ocr',
+  'pdf-ke-jpg': 'gambar foto png image convert konversi',
+  'gabung-pdf': 'satukan merge jadi satu lampiran',
+  'pisah-pdf': 'split potong ambil halaman bagi',
+  'susun-pdf': 'urutkan hapus halaman pindah atur',
+  'putar-pdf': 'rotate miring terbalik balik',
+  'nomor-halaman-pdf': 'penomoran angka page',
+  'potong-margin-pdf': 'crop pinggir tepi kosong',
+  'workflow-pdf': 'otomatis banyak langkah gabung ocr watermark',
+  'kompres-pdf': 'kecilkan perkecil ukuran size mb kb kebesaran compress',
+  'kompres-jpg': 'kecilkan perkecil foto gambar ukuran size kb pas foto compress',
+  'bandingkan-pdf': 'beda revisi perbedaan cek versi',
+  'kunci-pdf': 'password sandi proteksi aman enkripsi',
+  'buka-kunci-pdf': 'password sandi hapus unlock terkunci',
+  'sensor-pdf': 'tutup blok hitam nik ktp rahasia hapus data blur',
+  'watermark-pdf': 'tanda air cap rahasia salinan',
+  'ratakan-pdf': 'flatten permanen formulir',
+}
+
+/** Alat yang cocok dengan semua kata pencarian. */
+export function searchTools(query: string): ToolMeta[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return TOOLS.filter((tool) => {
+    const text = `${tool.name} ${tool.tagline} ${tool.description} ${TOOL_KEYWORDS[tool.slug]}`.toLowerCase()
+    return words.every((word) => text.includes(word))
+  })
+}
+
+/** Keperluan yang paling sering, ditulis seperti orang menyebutnya. */
+export const HOME_NEEDS: { slug: ToolSlug; label: string }[] = [
+  { slug: 'scan-dokumen', label: 'Foto kertas jadi PDF' },
+  { slug: 'tulis-di-pdf', label: 'Isi formulir tanpa print' },
+  { slug: 'kompres-pdf', label: 'Kecilkan ukuran PDF' },
+  { slug: 'gabung-pdf', label: 'Gabungkan beberapa PDF' },
+  { slug: 'pdf-ke-word', label: 'Ubah PDF ke Word' },
+  { slug: 'kunci-pdf', label: 'Kunci PDF dengan sandi' },
 ]
 
 /** Alat yang tampil di beranda, menu seluler, dan footer. */

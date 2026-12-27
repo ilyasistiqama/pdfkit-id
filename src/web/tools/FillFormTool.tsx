@@ -75,7 +75,7 @@ export function FillFormTool() {
             Berkas ini tidak punya kolom isian, biasanya karena hasil scan. Tulis langsung di atas halamannya
             lewat <Link to="/alat/tulis-di-pdf" className="font-medium text-gold underline">Tulis di PDF</Link>.
           </Status>
-          <button type="button" onClick={clear} className="text-xs font-medium text-muted hover:text-ink">
+          <button type="button" onClick={clear} className="min-h-10 text-sm font-medium text-gold hover:underline">
             Ganti berkas
           </button>
         </>
@@ -83,7 +83,7 @@ export function FillFormTool() {
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-[0.72rem] text-muted">{fields.length} kolom terdeteksi</p>
+            <p className="text-xs text-muted">{fields.length} kolom terdeteksi</p>
           </div>
 
           <SignedPdfNotice source={file} />
@@ -170,7 +170,7 @@ export function FillFormTool() {
           <ActionButton busy={busy} onClick={() => void run()} busyLabel="Menyimpan…">
             Simpan dan unduh PDF terisi
           </ActionButton>
-          <button type="button" onClick={clear} className="text-xs font-medium text-muted hover:text-ink">
+          <button type="button" onClick={clear} className="min-h-10 text-sm font-medium text-gold hover:underline">
             Ganti berkas
           </button>
         </>

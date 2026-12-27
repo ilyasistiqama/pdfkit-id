@@ -13,9 +13,9 @@
   --sunken: #efebe3;
   --ink: #1b1915;
   --ink-soft: #3a362f;
-  --muted: #8b8478;
-  --line: #e6e0d5;
-  --gold: #9c7a45;
+  --muted: #6a6457;
+  --line: #ddd6c8;
+  --gold: #7f5d2a;
   --gold-soft: #f3ecdf;
   --on-ink: #f7f3ea;
   --ok: #2f6b4f;
@@ -30,8 +30,8 @@
     --sunken: #141310;
     --ink: #f2ede4;
     --ink-soft: #d9d3c8;
-    --muted: #8f887c;
-    --line: #2b2925;
+    --muted: #aaa294;
+    --line: #35322c;
     --gold: #d4b483;
     --gold-soft: #2a2419;
     --on-ink: #11100e;
@@ -53,6 +53,10 @@
   --color-on-ink: var(--on-ink);
   --color-ok: var(--ok);
   --color-loss: var(--loss);
+
+  /* Sedikit lebih besar dari bawaan supaya nyaman dibaca di HP. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-serif: 'Fraunces Variable', Georgia, serif;
@@ -139,4 +143,13 @@
     0 6px,
     6px -6px,
     -6px 0;
+}
+
+/* iOS memperbesar layar sendiri saat kolom bertulisan di bawah 16px disentuh. */
+@media (pointer: coarse) {
+  input:not([type='range'], [type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 1rem;
+  }
 }

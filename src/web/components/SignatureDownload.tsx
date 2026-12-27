@@ -20,11 +20,11 @@ export function SignatureDownload({
       aria-label={`Unduh tanda tangan ${number} sebagai PNG`}
       title="Unduh PNG"
       className={cx(
-        'absolute -top-1.5 grid size-6 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-gold',
+        'absolute -top-2 grid size-8 place-items-center rounded-full bg-surface text-muted ring-1 ring-line transition hover:text-gold',
         className,
       )}
     >
-      <Download className="size-3.5" strokeWidth={1.8} />
+      <Download className="size-4" strokeWidth={1.8} />
     </button>
   )
 }

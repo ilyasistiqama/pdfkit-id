@@ -96,8 +96,9 @@ export default function CompressImageTool() {
       <DropZone
         accept={PHOTO_ACCEPT}
         multiple
-        label="Pilih foto JPG/JPEG"
-        hint={`Bisa beberapa sekaligus. Juga menerima JFIF, ${PHOTO_HINT.replace('JPG/JPEG, ', '')}.`}
+        compact={files.length > 0}
+        label={files.length ? 'Tambah foto lagi' : 'Pilih foto'}
+        hint={files.length ? undefined : `Bisa beberapa sekaligus. Juga menerima JFIF, ${PHOTO_HINT.replace('JPG/JPEG, ', '')}.`}
         onFiles={(next) => { if (busy) return; setFiles((current) => [...current, ...next]); reset() }}
       />
       <FileList files={files} onRemove={(index) => { if (busy) return; setFiles((current) => current.filter((_, i) => i !== index)); reset() }} />
@@ -112,8 +113,8 @@ export default function CompressImageTool() {
                   title={disabled ? 'Browser ini belum bisa membuat WebP' : undefined}
                   onClick={() => { setFormat(value); reset() }}
                   className={format === value
-                    ? 'rounded-lg bg-surface py-1.5 text-sm font-medium text-ink ring-1 ring-line'
-                    : 'rounded-lg py-1.5 text-sm text-muted disabled:opacity-40'}>
+                    ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                    : 'rounded-lg min-h-10 text-sm text-muted disabled:opacity-40'}>
                   {label}
                 </button>
               )
@@ -139,7 +140,7 @@ export default function CompressImageTool() {
             return (
               <button key={value + unit} type="button" aria-pressed={active}
                 onClick={() => { setTargetValue(value); setTargetUnit(unit); reset() }}
-                className={cx('rounded-full px-3 py-1 text-[0.8rem] ring-1 transition',
+                className={cx('min-h-10 rounded-full px-4 text-sm ring-1 transition',
                   active ? 'bg-gold-soft font-semibold text-gold ring-gold/50' : 'bg-surface text-ink-soft ring-line hover:ring-gold/60')}>
                 {value} {unit}
               </button>
@@ -158,7 +159,7 @@ export default function CompressImageTool() {
       <ActionButton busy={busy} disabled={!files.length || invalidTarget} onClick={() => void run()} busyLabel="Mengompres…">
         Kompres {files.length > 1 ? `${files.length} foto` : 'foto'} ke {format.toUpperCase()}
       </ActionButton>
-      {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan</button>}
+      {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan</button>}
 
       {items.length > 0 && !busy && (
         <section className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">

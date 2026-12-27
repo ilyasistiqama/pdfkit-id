@@ -260,7 +260,12 @@ try {
   }
   await drag(points[0], points.at(-1))
   // goresan melengkung: dispatch manual supaya membentuk kurva
-  check(await clickText('Simpan tanda tangan'), 'tanda tangan disimpan')
+  const placeLabel = await evaluate(`(() => {
+    const el = [...document.querySelectorAll('button')].find((button) => button.textContent.trim().startsWith('Tempel di halaman'))
+    return el ? el.textContent.trim() : 'tidak ada'
+  })()`)
+  check(placeLabel === 'Tempel di halaman 1', 'halaman aktif = 1 sebelum menempel', placeLabel)
+  check(await clickText('Tempel di halaman'), 'tanda tangan dibuat dan ditempel sekali tekan')
 
   const stored = async () => evaluate(`JSON.parse(localStorage.getItem('ttd-pdf:signatures') ?? 'null')`)
   await sleep(300)
@@ -276,13 +281,7 @@ try {
   const firstStore = await stored()
   check(firstStore?.signatures?.length === 1, 'tanda tangan tersimpan di perangkat')
 
-  console.log('\nMenempel, menggeser, memutar')
-  const placeLabel = await evaluate(`(() => {
-    const el = [...document.querySelectorAll('button')].find((button) => button.textContent.trim().startsWith('Tempel di halaman'))
-    return el ? el.textContent.trim() : 'tidak ada'
-  })()`)
-  check(placeLabel === 'Tempel di halaman 1', 'halaman aktif = 1 sebelum menempel', placeLabel)
-  check(await clickText('Tempel di halaman'), 'tanda tangan ditempel')
+  console.log('\nMenggeser, memutar')
   await sleep(700)
   check(
     (await evaluate(`document.querySelector('[data-overlay]')?.closest('[data-page]')?.dataset.page`)) === '0',
@@ -444,7 +443,9 @@ print(f"{(min(xs)+max(xs))/2/W:.3f} {(min(ys)+max(ys))/2/H:.3f}" if xs else "non
   }
   await sleep(500)
 
-  check(await clickText('Keterangan nama'), 'panel keterangan terbuka')
+  check(await clickText('Buat baru'), 'tanda tangan tersimpan ditawarkan lebih dulu')
+  await sleep(200)
+  check(await clickText('Tambah nama'), 'isian nama terbuka')
   await sleep(250)
   await evaluate(`(() => {
     const input = document.querySelector('input[placeholder="Nama lengkap"]')
@@ -456,13 +457,36 @@ print(f"{(min(xs)+max(xs))/2/W:.3f} {(min(ys)+max(ys))/2/H:.3f}" if xs else "non
   await sleep(200)
   const captionPad = await boxOf('canvas[aria-label="Area gambar tanda tangan"]')
   await drag({ x: captionPad.x + captionPad.w * 0.2, y: captionPad.y + captionPad.h * 0.5 }, { x: captionPad.x + captionPad.w * 0.75, y: captionPad.y + captionPad.h * 0.45 })
-  check(await clickText('Simpan tanda tangan'), 'tanda tangan dengan keterangan disimpan')
+  check(await clickText('Simpan dulu'), 'tanda tangan dengan keterangan disimpan')
   await sleep(400)
   const withCaption = await stored()
   const first = withCaption?.signatures?.[0]
   const last = withCaption?.signatures?.at(-1)
   check(withCaption?.signatures?.length === 2, 'dua tanda tangan tersimpan')
   check(Boolean(last && first && last.aspect < first.aspect), 'keterangan menambah tinggi gambar', `aspect ${first?.aspect?.toFixed(2)} → ${last?.aspect?.toFixed(2)}`)
+
+  if (server) {
+    console.log('\nTanpa internet')
+    const cached = await evaluate(`(async () => {
+      await navigator.serviceWorker.ready
+      for (let i = 0; i < 80 && !navigator.serviceWorker.controller; i++) await new Promise((r) => setTimeout(r, 250))
+      return Boolean(navigator.serviceWorker.controller)
+    })()`)
+    check(cached, 'service worker aktif')
+    server.kill()
+    await sleep(500)
+    check(!(await fetch(BASE_URL).then(() => true).catch(() => false)), 'server benar-benar mati')
+    await send('Page.navigate', { url: new URL('alat/putar-pdf/', BASE_URL).href })
+    await sleep(1500)
+    check((await evaluate('document.body.innerText')).includes('Putar PDF'), 'halaman alat tetap terbuka')
+    const offlineInput = await send('Runtime.evaluate', { expression: `document.querySelector('input[type=file]')` })
+    await send('DOM.setFileInputFiles', { files: [PDF_PATH], objectId: offlineInput.result.objectId })
+    const countPdf = () => fs.readdirSync(DOWNLOADS).filter((name) => name.endsWith('.pdf')).length
+    const before = countPdf()
+    for (let i = 0; i < 40 && !(await clickText('Putar dan unduh')); i++) await sleep(150)
+    for (let i = 0; i < 40 && countPdf() <= before; i++) await sleep(150)
+    check(countPdf() > before, 'PDF tetap bisa diproses tanpa internet', (await evaluate('document.querySelector("main").innerText')).slice(0, 300))
+  }
 
   check(errors.length === 0, 'tidak ada error di konsol', errors.join(' | '))
   ws.close()

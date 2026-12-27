@@ -48,7 +48,7 @@ export function PdfToJpgTool() {
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-[0.72rem] text-muted">{formatBytes(file.size)}</p>
+            <p className="text-xs text-muted">{formatBytes(file.size)}</p>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
@@ -65,8 +65,8 @@ export function PdfToJpgTool() {
                     aria-pressed={format === value}
                     className={
                       format === value
-                        ? 'rounded-lg bg-surface py-1.5 text-sm font-medium text-ink ring-1 ring-line'
-                        : 'rounded-lg py-1.5 text-sm text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm text-muted'
                     }
                   >
                     {label}
@@ -89,8 +89,8 @@ export function PdfToJpgTool() {
                     aria-pressed={scale === value}
                     className={
                       scale === value
-                        ? 'rounded-lg bg-surface py-1.5 text-xs font-medium text-ink ring-1 ring-line'
-                        : 'rounded-lg py-1.5 text-xs text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm text-muted'
                     }
                   >
                     {label}
@@ -139,7 +139,7 @@ export function PdfToJpgTool() {
                 Unduh semua gambar
               </button>
               {outputs.length > 1 && (
-                <p className="mt-2 text-[0.7rem] leading-relaxed text-muted">
+                <p className="mt-2 text-xs leading-relaxed text-muted">
                   Gambar digabung dalam satu ZIP agar dapat diunduh sekali klik.
                 </p>
               )}
@@ -154,7 +154,7 @@ export function PdfToJpgTool() {
               setProgress({ done: 0, total: 0 })
               setError('')
             }}
-            className="text-xs font-medium text-muted hover:text-ink"
+            className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
             Ganti berkas
           </button>

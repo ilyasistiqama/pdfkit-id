@@ -64,7 +64,7 @@ export default function PdfToWordTool() {
             rumit bisa berubah, jadi periksa hasilnya di Word.
           </Status>
           <ActionButton busy={busy} busyLabel={progress} onClick={() => void run()}>Ubah ke Word (.docx)</ActionButton>
-          {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan</button>}
+          {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan</button>}
           {done && <Status tone="ok">Word sudah diunduh: {done}.</Status>}
         </>
       )}

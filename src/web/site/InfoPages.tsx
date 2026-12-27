@@ -5,15 +5,13 @@ import { Link } from '../../router'
 import { TOOLS } from '../../site/routes'
 import { CONTACT_EMAIL, SITE_NAME } from '../../site/site'
 import { consentNeeded } from '../../site/consent'
-import { eyebrow } from '../ui'
 
 export function Page({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
   return (
     <article className="mx-auto w-full max-w-3xl px-5 pt-10 pb-4">
-      <p className={eyebrow}>Halaman</p>
-      <h1 className="mt-2 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">{title}</h1>
-      <p className="mt-3 text-[0.95rem] leading-relaxed text-ink-soft">{lede}</p>
-      <div className="mt-7 space-y-5 text-[0.92rem] leading-relaxed text-ink-soft">{children}</div>
+      <h1 className="font-serif text-3xl leading-tight tracking-tight sm:text-4xl">{title}</h1>
+      <p className="mt-3 text-base leading-relaxed text-ink-soft">{lede}</p>
+      <div className="mt-7 space-y-5 text-base leading-relaxed text-ink-soft">{children}</div>
     </article>
   )
 }
@@ -109,7 +107,7 @@ export function PrivacyPage() {
       title="Kebijakan Privasi"
       lede="Dokumen Anda tetap di perangkat. Halaman ini menjelaskan apa yang disimpan browser, apa yang dicatat penyedia hosting, dan pilihan yang Anda punya."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 27 Desember 2026</p>
+      <p className="text-xs text-muted">Terakhir diperbarui 27 Desember 2026</p>
 
       <H2>1. Dokumen dan hosting</H2>
       <P>Semua alat membaca dan mengolah berkas di browser Anda. Isi berkas, nama berkas, kata sandi PDF, dan gambar tanda tangan tidak dikirim ke server. Hasilnya tersimpan di folder unduhan perangkat.</P>
@@ -154,7 +152,7 @@ export function TermsPage() {
       title="Syarat dan Ketentuan"
       lede="Dengan memakai situs ini, Anda menyetujui ketentuan berikut."
     >
-      <p className="text-[0.78rem] text-muted">Terakhir diperbarui 27 Desember 2026</p>
+      <p className="text-xs text-muted">Terakhir diperbarui 27 Desember 2026</p>
 
       <H2>1. Penggunaan layanan</H2>
       <P>
@@ -246,6 +244,10 @@ const FAQ_ITEMS = [
     a: 'Setelah berkas jadi, tekan “Bagikan” pada panel hasil lalu pilih WhatsApp, email, atau aplikasi lain. Tombol ini muncul bila browser Anda mendukungnya.',
   },
   {
+    q: 'Bagaimana memasang UrusPDF seperti aplikasi?',
+    a: 'Di Android atau laptop, buka lewat Chrome atau Edge lalu tekan “Pasang”. Di iPhone, tekan tombol Bagikan di browser lalu pilih “Tambah ke Layar Utama”. Setelah terpasang, sebagian besar alat tetap bisa dipakai tanpa internet.',
+  },
+  {
     q: 'Berapa ukuran dokumen yang didukung?',
     a: 'Tidak ada batas tetap. Berkas dengan ratusan halaman atau puluhan megabita bergantung pada memori perangkat, jadi di HP lama prosesnya bisa lambat.',
   },
@@ -271,7 +273,7 @@ export function FaqPage() {
         {FAQ_ITEMS.map((item) => (
           <div key={item.q} className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <dt className="font-medium text-ink">{item.q}</dt>
-            <dd className="mt-1.5 text-[0.88rem] leading-relaxed text-muted">{item.a}</dd>
+            <dd className="mt-1.5 text-sm leading-relaxed text-muted">{item.a}</dd>
           </div>
         ))}
       </dl>

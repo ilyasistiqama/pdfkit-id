@@ -26,7 +26,7 @@ export default function ComparePdfTool() {
                   <p className="text-xs text-muted">{pdf.selected.session.doc.numPages} halaman</p>
                 </div>
                 <button type="button" onClick={pdf.clear} aria-label={`Ganti ${name.toLowerCase()}`}
-                  className="shrink-0 text-sm text-gold hover:underline">Ganti</button>
+                  className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Ganti</button>
               </div>
             ) : pdf.opening ? <Status tone="info">Membuka {name.toLowerCase()}…</Status> : (
               <DropZone accept="application/pdf,.pdf" label={`Pilih ${name.toLowerCase()}`} compact onFiles={(files) => void pdf.open(files)} />
@@ -106,7 +106,7 @@ function CompareWorkspace({ before, after }: { before: PDFDocumentProxy; after: 
       {busy && (
         <div className="space-y-2">
           <Progress value={results.length} total={total} />
-          <button type="button" className="text-sm text-gold hover:underline" onClick={() => job.current?.abort()}>Batalkan perbandingan</button>
+          <button type="button" className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline" onClick={() => job.current?.abort()}>Batalkan perbandingan</button>
         </div>
       )}
       {error && <Status tone="error">{error}</Status>}
@@ -125,7 +125,7 @@ function CompareWorkspace({ before, after }: { before: PDFDocumentProxy; after: 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sunken px-3 py-2">
         <div className="flex items-center gap-2 text-sm">
           <button type="button" aria-label="Halaman sebelumnya" disabled={number <= 1} onClick={() => setNumber(number - 1)}
-            className="size-8 rounded-lg bg-surface disabled:opacity-35">←</button>
+            className="size-10 rounded-lg bg-surface disabled:opacity-35">←</button>
           <label className="flex items-center gap-1 text-xs">
             Halaman
             <select className="rounded-md bg-surface p-1.5 tabular-nums" aria-label="Nomor halaman" value={number}
@@ -135,7 +135,7 @@ function CompareWorkspace({ before, after }: { before: PDFDocumentProxy; after: 
             / {total}
           </label>
           <button type="button" aria-label="Halaman berikutnya" disabled={number >= total} onClick={() => setNumber(number + 1)}
-            className="size-8 rounded-lg bg-surface disabled:opacity-35">→</button>
+            className="size-10 rounded-lg bg-surface disabled:opacity-35">→</button>
         </div>
         <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={sync}
           className="accent-[var(--gold)]" onChange={(event) => setSync(event.target.checked)} /> Gulir bersama</label>

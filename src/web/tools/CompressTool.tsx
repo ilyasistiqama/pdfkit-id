@@ -85,7 +85,7 @@ export default function CompressTool() {
           <p className="truncate text-sm font-medium">{file.name}</p>
           <p className="text-xs text-muted">{formatBytes(file.size)}</p>
         </div>
-        <button type="button" disabled={busy} className="shrink-0 text-sm text-gold hover:underline disabled:opacity-40"
+        <button type="button" disabled={busy} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline disabled:opacity-40"
           onClick={() => { setFile(null); resetResult() }}>Ganti berkas</button>
       </div>
       <SignedPdfNotice source={file} />
@@ -127,7 +127,7 @@ export default function CompressTool() {
       {error && <Status tone="error">{error}</Status>}
       {invalidTarget && <Status tone="info">Masukkan ukuran maksimum yang lebih besar dari nol.</Status>}
       <ActionButton busy={busy} disabled={invalidTarget} onClick={() => void run()} busyLabel="Mengompres…">Kompres PDF</ActionButton>
-      {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan kompresi</button>}
+      {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan kompresi</button>}
 
       {result && (
         <section className="space-y-3 rounded-2xl bg-surface p-4 ring-1 ring-line/70">

@@ -1,6 +1,8 @@
-import { TOOL_GROUPS, TOOLS, type ToolMeta, type ToolSlug } from '../../site/routes'
+import { ChevronLeft } from 'lucide-react'
+import { TOOLS, type ToolMeta, type ToolSlug } from '../../site/routes'
 import { Link } from '../../router'
-import { eyebrow } from '../ui'
+import { PrivacyLine } from '../components/PickArea'
+import { ToolIcon } from '../site/ToolIcon'
 
 const STEPS: Record<ToolSlug, string[]> = {
   'kunci-pdf': [
@@ -135,66 +137,50 @@ const STEPS: Record<ToolSlug, string[]> = {
   ],
 }
 
-/** Kop halaman alat dirender statis agar isinya terbaca mesin pencari. */
+/** Kop halaman alat dibuat pendek supaya tombol pilih berkas langsung terlihat. */
 export function ToolIntro({ tool }: { tool: ToolMeta }) {
-  const steps = STEPS[tool.slug]
-
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pt-10">
-      <p className={eyebrow}>{TOOL_GROUPS[tool.group]}</p>
-      <h1 className="mt-2 font-serif text-3xl leading-tight tracking-tight sm:text-4xl">
-        {tool.name}
-      </h1>
-      <p className="mt-3 max-w-2xl text-[0.95rem] leading-relaxed text-ink-soft">{tool.description}</p>
-
-      <ol className="mt-5 grid gap-2 sm:grid-cols-3">
-        {steps.map((step, index) => (
-          <li key={step} className="rounded-2xl bg-surface/70 p-3.5 ring-1 ring-line/70">
-            <p className="text-[0.66rem] font-semibold tracking-[0.14em] text-muted uppercase">
-              Langkah {index + 1}
-            </p>
-            <p className="mt-1 text-[0.84rem] leading-relaxed text-ink-soft">{step}</p>
-          </li>
-        ))}
-      </ol>
+    <div className="mx-auto w-full max-w-3xl px-5 pt-3 sm:pt-7">
+      <Link to="/alat" className="-ml-1.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-gold hover:underline">
+        <ChevronLeft className="size-4.5" aria-hidden /> Semua alat
+      </Link>
+      <h1 className="mt-1 font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">{tool.name}</h1>
+      <p className="mt-1.5 text-[1.06rem] leading-relaxed text-ink-soft">{tool.tagline}</p>
     </div>
   )
 }
 
-/** Penutup halaman berisi catatan privasi dan tautan ke alat lain. */
+/** Cara pakai, penjelasan, dan alat sejenis. Dirender statis agar terbaca mesin pencari. */
 export function ToolFooter({ tool }: { tool: ToolMeta }) {
-  const related = TOOLS.filter((item) => item.group === tool.group && item.slug !== tool.slug).slice(0, 5)
+  const related = TOOLS.filter((item) => item.group === tool.group && item.slug !== tool.slug).slice(0, 4)
   return (
-    <div className="mx-auto w-full max-w-4xl px-5 pb-4">
-      <p className="mt-6 rounded-xl bg-sunken px-3 py-2.5 text-[0.75rem] leading-relaxed text-muted">
-        Berkas diproses di perangkat Anda dan tidak dikirim ke server. Isinya hilang dari memori saat tab ditutup.
-      </p>
+    <div className="mx-auto w-full max-w-3xl px-5 pb-4">
+      <PrivacyLine className="mt-5" />
 
-      <section className="mt-8">
-        <p className={eyebrow}>Alat lain</p>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Link
-            to="/alat"
-            className="rounded-full bg-surface px-3 py-1.5 text-[0.8rem] font-medium text-ink-soft ring-1 ring-line hover:ring-gold/60"
-          >
-            Semua alat PDF
-          </Link>
-          {related.map((item) => (
-            <Link
-              key={item.slug}
-              to={`/alat/${item.slug}`}
-              className="rounded-full bg-surface px-3 py-1.5 text-[0.8rem] font-medium text-ink-soft ring-1 ring-line hover:ring-gold/60"
-            >
-              {item.name}
-            </Link>
+      <section aria-labelledby="cara-pakai" className="mt-12 border-t border-line pt-8">
+        <h2 id="cara-pakai" className="font-serif text-2xl tracking-tight">Cara pakai</h2>
+        <ol className="mt-4 space-y-3.5">
+          {STEPS[tool.slug].map((step, index) => (
+            <li key={step} className="flex gap-3.5 leading-relaxed">
+              <span className="grid size-7 shrink-0 place-items-center rounded-full bg-gold-soft text-sm font-semibold text-gold">{index + 1}</span>
+              {step}
+            </li>
           ))}
-          <Link
-            to="/"
-            className="rounded-full bg-surface px-3 py-1.5 text-[0.8rem] font-medium text-ink-soft ring-1 ring-line hover:ring-gold/60"
-          >
-            Tanda tangani PDF
-          </Link>
-        </div>
+        </ol>
+        <p className="mt-5 leading-relaxed text-ink-soft">{tool.description}</p>
+      </section>
+
+      <section aria-labelledby="alat-sejenis" className="mt-10">
+        <h2 id="alat-sejenis" className="font-serif text-2xl tracking-tight">Mungkin Anda juga perlu</h2>
+        <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
+          {related.map((item) => (
+            <li key={item.slug}>
+              <Link to={`/alat/${item.slug}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 font-medium ring-1 ring-line transition hover:ring-gold/60">
+                <ToolIcon name={item.icon} className="size-5 shrink-0 text-gold" /> {item.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )

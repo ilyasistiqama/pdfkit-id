@@ -1,18 +1,22 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { ImageUp, Loader2 } from 'lucide-react'
 import { fileToSignature } from '../../core/image'
 import type { SignatureImage } from '../../core/image'
 import { PHOTO_ACCEPT } from '../../core/photoInput'
 import { cx } from '../ui'
+import { SaveActions } from './SaveActions'
 
 interface Props {
   onSave: (image: SignatureImage) => void
+  onKeep?: (image: SignatureImage) => void
+  saveLabel?: string
   busy?: boolean
+  children?: ReactNode
   /** kata benda yang dipakai di label */
   noun?: string
 }
 
-export function SignatureUpload({ onSave, busy, noun = 'tanda tangan' }: Props) {
+export function SignatureUpload({ onSave, onKeep, busy, noun = 'tanda tangan', saveLabel = `Simpan ${noun}`, children }: Props) {
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<SignatureImage | null>(null)
   const [dropBackground, setDropBackground] = useState(true)
@@ -68,8 +72,8 @@ export function SignatureUpload({ onSave, busy, noun = 'tanda tangan' }: Props) 
           accept(e.dataTransfer.files[0])
         }}
         className={cx(
-          'flex h-[132px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed text-center transition',
-          over ? 'border-gold bg-gold-soft' : 'border-line bg-sunken/60 hover:border-gold/70',
+          'flex min-h-[132px] cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed p-4 text-center transition',
+          over ? 'border-gold bg-gold-soft' : 'border-gold/35 bg-sunken/60 hover:border-gold/70',
         )}
       >
         <input
@@ -82,12 +86,12 @@ export function SignatureUpload({ onSave, busy, noun = 'tanda tangan' }: Props) 
           }}
         />
          {processing ? (
-          <Loader2 className="size-5 animate-spin text-muted" />
+          <Loader2 className="size-6 animate-spin text-gold" />
         ) : (
-          <ImageUp className="size-5 text-muted" strokeWidth={1.6} />
+          <ImageUp className="size-6 text-gold" strokeWidth={1.6} />
         )}
-        <span className="text-sm font-medium text-ink-soft">Pilih gambar {noun}</span>
-        <span className="text-xs text-muted">PNG transparan atau foto dari perangkat</span>
+        <span className="text-base font-medium">Pilih foto {noun}</span>
+        <span className="text-sm text-muted">Foto di kertas putih, atau gambar PNG</span>
       </label>
 
       <button
@@ -124,15 +128,8 @@ export function SignatureUpload({ onSave, busy, noun = 'tanda tangan' }: Props) 
           <div className="checker grid h-24 place-items-center rounded-xl p-2 ring-1 ring-line">
             <img src={preview.dataUrl} alt={`Pratinjau ${noun}`} className="max-h-full max-w-full" />
           </div>
-          <button
-            type="button"
-            onClick={() => onSave(preview)}
-            disabled={busy}
-            className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-ink text-sm font-medium text-on-ink transition active:scale-[0.99] disabled:pointer-events-none disabled:opacity-40"
-          >
-            {busy && <Loader2 className="size-4 animate-spin" />}
-            Simpan {noun}
-          </button>
+          {children && <div className="mt-3">{children}</div>}
+          <SaveActions label={saveLabel} busy={busy} onSave={() => onSave(preview)} onKeep={onKeep && (() => onKeep(preview))} />
         </div>
       )}
     </div>

@@ -44,8 +44,9 @@ export function MergeTool() {
         accept="application/pdf,.pdf"
         multiple
         onFiles={(next) => setFiles((current) => [...current, ...next])}
-        label="Pilih atau seret beberapa PDF"
-        hint="Tambahkan dua berkas atau lebih"
+        compact={files.length > 0}
+        label={files.length ? 'Tambah PDF lagi' : 'Pilih beberapa PDF'}
+        hint={files.length ? undefined : 'Pilih dua berkas atau lebih'}
       />
 
       <SignedPdfNotice source={files} />
@@ -119,7 +120,7 @@ export function RotateTool() {
         <>
           <div className="rounded-2xl bg-surface p-4 ring-1 ring-line/70">
             <p className="text-sm font-medium text-ink">{file.name}</p>
-            <p className="text-[0.72rem] text-muted">{pageCount} halaman</p>
+            <p className="text-xs text-muted">{pageCount} halaman</p>
           </div>
 
           <SignedPdfNotice source={file} />
@@ -135,8 +136,8 @@ export function RotateTool() {
                     aria-pressed={angle === value}
                     className={
                       angle === value
-                        ? 'rounded-lg bg-surface py-1.5 text-sm font-medium text-ink ring-1 ring-line'
-                        : 'rounded-lg py-1.5 text-sm text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm text-muted'
                     }
                   >
                     {value}°
@@ -159,8 +160,8 @@ export function RotateTool() {
                     aria-pressed={scope === value}
                     className={
                       scope === value
-                        ? 'rounded-lg bg-surface py-1.5 text-sm font-medium text-ink ring-1 ring-line'
-                        : 'rounded-lg py-1.5 text-sm text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm text-muted'
                     }
                   >
                     {label}
@@ -181,7 +182,7 @@ export function RotateTool() {
               setFile(null)
               setError('')
             }}
-            className="text-xs font-medium text-muted hover:text-ink"
+            className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
             Ganti berkas
           </button>
@@ -250,8 +251,8 @@ export function WatermarkTool() {
                     aria-pressed={color === value}
                     className={
                       color === value
-                        ? 'rounded-lg bg-surface py-1.5 text-sm font-medium capitalize text-ink ring-1 ring-line'
-                        : 'rounded-lg py-1.5 text-sm capitalize text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium capitalize text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm capitalize text-muted'
                     }
                   >
                     {value}
@@ -306,7 +307,7 @@ export function WatermarkTool() {
               setFile(null)
               setError('')
             }}
-            className="text-xs font-medium text-muted hover:text-ink"
+            className="min-h-10 text-sm font-medium text-gold hover:underline"
           >
             Ganti berkas
           </button>

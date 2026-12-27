@@ -44,6 +44,8 @@ interface Props {
   mode?: PanelTab
 }
 
+const PLACED = 'Sudah ditempel. Geser untuk memindahkan, tarik titik emas untuk mengubah ukuran.'
+
 export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props) {
   const [stored] = useState(loadSignatures)
   const [doc, setDoc] = useState<PDFDocumentProxy | null>(null)
@@ -220,20 +222,6 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     setZoom(1)
   }, [history])
 
-  const addSignature = useCallback((image: SignatureImage) => {
-    const signature: Signature = { id: newId(), ...image }
-    setSignatures((prev) => [...prev, signature])
-    setSelectedSignatureId(signature.id)
-    setNotice('Tanda tangan siap dipakai. Tekan “Tempel di halaman” untuk memasangnya.')
-  }, [])
-
-  const addStamp = useCallback((image: SignatureImage) => {
-    const stamp: Signature = { id: newId(), ...image, kind: 'stempel' }
-    setSignatures((prev) => [...prev, stamp])
-    setSelectedStampId(stamp.id)
-    setNotice('Stempel siap. Tekan “Tempel stempel” untuk memasangnya.')
-  }, [])
-
   const removeSignature = useCallback(
     (id: string) => {
       setSignatures((prev) => prev.filter((signature) => signature.id !== id))
@@ -256,8 +244,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     return size
   }, [])
 
-  const placeSignature = useCallback(async () => {
-    const signature = signatures.find((item) => item.id === selectedSignatureId)
+  const placeSignature = useCallback(async (signature: Signature | undefined) => {
     const size = await pageSize(activePage)
     if (!signature || !size) return
     const width = 0.26
@@ -270,8 +257,16 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     }
     history.set((prev) => [...prev, placement])
     setSelectedPlacementId(placement.id)
-    setNotice(`Ditempel di halaman ${activePage + 1}. Geser untuk mengatur posisi.`)
-  }, [activePage, history, pageSize, selectedSignatureId, signatures])
+    setNotice(PLACED)
+  }, [activePage, history, pageSize])
+
+  const addSignature = (image: SignatureImage, place: boolean) => {
+    const signature: Signature = { id: newId(), ...image }
+    setSignatures((prev) => [...prev, signature])
+    setSelectedSignatureId(signature.id)
+    if (place) void placeSignature(signature)
+    else setNotice('Tanda tangan disimpan. Buka halaman tujuan, lalu tekan “Tempel di halaman”.')
+  }
 
   /** Tinggi penempatan sebagai pecahan halaman; ukuran halamannya selalu sudah pernah dibaca saat menempel. */
   const heightOn = useCallback((placement: Placement, width = placement.rect.w) => {
@@ -389,8 +384,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     } : item))
   }
 
-  const placeStamp = async () => {
-    const stamp = signatures.find((item) => item.id === selectedStampId)
+  const placeStamp = async (stamp: Signature | undefined) => {
     const size = await pageSize(activePage)
     if (!stamp || !size) return
     const w = Math.min(0.9, (stampDefaults.widthMm * POINTS_PER_MM) / size.w)
@@ -401,6 +395,14 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
     }
     history.set((prev) => [...prev, placement])
     setSelectedPlacementId(placement.id)
+    setNotice(PLACED)
+  }
+
+  const addStamp = (image: SignatureImage, place: boolean) => {
+    const stamp: Signature = { id: newId(), ...image, kind: 'stempel' }
+    setSignatures((prev) => [...prev, stamp])
+    setSelectedStampId(stamp.id)
+    if (place) void placeStamp(stamp)
   }
 
   const applyInitials = async ({ corner, width, skipSigned }: InitialsOptions) => {
@@ -461,7 +463,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
       const suffix = signed ? 'ttd' : placements.some((item) => !item.mark) ? 'stempel' : 'terisi'
       downloadBlob(pdfBlob(output), `${fileName.replace(/\.pdf$/i, '')}-${suffix}.pdf`)
       trackDownload(mode === 'teks' ? 'tulis-di-pdf' : mode === 'stempel' ? 'stempel-pdf' : 'tanda-tangan-pdf')
-      setNotice('PDF selesai dibuat dan sudah diunduh.')
+      setNotice('')
     } catch {
       setNotice('Gagal membuat PDF. Coba lagi dengan file lain.')
     } finally {
@@ -568,7 +570,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           selectedStampId={selectedStampId}
           onSelectStamp={setSelectedStampId}
           onAddStamp={addStamp}
-          onPlaceStamp={() => void placeStamp()}
+          onPlaceStamp={() => void placeStamp(signatures.find(({ id }) => id === selectedStampId))}
           onApplyInitials={(options) => void applyInitials(options)}
           applyingInitials={applyingInitials}
           onDeleteGroup={(group) => history.set((prev) => prev.filter((item) => item.group !== group))}
@@ -597,7 +599,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
           onDragEnd={endDrag}
           onDeletePlacement={deletePlacement}
           onActivePage={setActivePage}
-          onPlace={() => void placeSignature()}
+          onPlace={() => void placeSignature(signatures.find(({ id }) => id === selectedSignatureId))}
           onExport={() => void exportPdf()}
           exporting={exporting}
           canUndo={history.canUndo}
@@ -624,7 +626,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
         <div
           role="status"
           aria-live="polite"
-          className="pointer-events-none fixed top-[4.4rem] left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 animate-fade rounded-2xl bg-ink px-4 py-3 text-center text-[0.82rem] leading-snug text-on-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)]"
+          className="pointer-events-none fixed top-[4.75rem] left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 animate-fade rounded-2xl bg-ink px-4 py-3 text-center text-sm leading-snug text-on-ink shadow-[0_18px_40px_-18px_rgb(0_0_0/0.5)]"
         >
           {notice}
         </div>
@@ -647,7 +649,7 @@ export default function SignWorkspace({ onImmersiveChange, mode = 'ttd' }: Props
         <h2 id="password-title" className="font-serif text-xl tracking-tight">
           PDF terkunci
         </h2>
-        <p className="mt-2 text-[0.86rem] leading-relaxed text-muted">
+        <p className="mt-2 text-sm leading-relaxed text-muted">
           Masukkan kata sandi dokumen untuk membukanya. Kata sandi tidak disimpan.
         </p>
         <form

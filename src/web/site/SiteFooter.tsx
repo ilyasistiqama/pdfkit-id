@@ -7,56 +7,56 @@ const year = new Date().getFullYear()
 
 export function SiteFooter() {
   return (
-    <footer className="mt-16 border-t border-line/70 bg-surface/50">
+    <footer className="mt-20 border-t border-line bg-surface/50 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <p className="font-serif text-base tracking-tight">{SITE_NAME}</p>
-            <p className="mt-2 max-w-xs text-[0.8rem] leading-relaxed text-muted">
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">
               Tanda tangani dan olah PDF langsung di browser. Dokumen Anda tidak dikirim ke server.
             </p>
           </div>
 
-          <nav aria-label="Alat PDF">
-            <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-muted uppercase">
+          <nav aria-label="Alat PDF" className="max-sm:hidden">
+            <p className="text-sm font-medium text-muted">
               Alat
             </p>
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 space-y-0.5">
               {FEATURED_TOOLS.slice(0, 6).map((tool) => (
                 <li key={tool.slug}>
                   <Link
                     to={`/alat/${tool.slug}`}
-                    className="text-[0.82rem] text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {tool.name}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/alat" className="text-[0.82rem] font-medium text-gold hover:underline">
+                <Link to="/alat" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
                   Semua {TOOLS.length} alat
                 </Link>
               </li>
             </ul>
           </nav>
 
-          <nav aria-label="Artikel">
-            <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-muted uppercase">
+          <nav aria-label="Artikel" className="max-sm:hidden">
+            <p className="text-sm font-medium text-muted">
               Panduan
             </p>
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 space-y-0.5">
               {ARTICLES.slice(0, 3).map((article) => (
                 <li key={article.slug}>
                   <Link
                     to={`/artikel/${article.slug}`}
-                    className="text-[0.82rem] text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {article.title}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/artikel" className="text-[0.82rem] font-medium text-gold hover:underline">
+                <Link to="/artikel" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
                   Semua panduan
                 </Link>
               </li>
@@ -64,15 +64,15 @@ export function SiteFooter() {
           </nav>
 
           <nav aria-label="Informasi situs">
-            <p className="text-[0.68rem] font-semibold tracking-[0.14em] text-muted uppercase">
+            <p className="text-sm font-medium text-muted">
               Situs
             </p>
-            <ul className="mt-2 space-y-1.5">
+            <ul className="mt-2 space-y-0.5">
               {Object.values(STATIC_PAGES).map((page) => (
                 <li key={page.path}>
                   <Link
                     to={page.path}
-                    className="text-[0.82rem] text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {page.title}
                   </Link>
@@ -85,7 +85,7 @@ export function SiteFooter() {
                     onClick={() =>
                       window.dispatchEvent(new CustomEvent('ttd:open-cookie-settings'))
                     }
-                    className="text-[0.82rem] text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     Pengaturan privasi
                   </button>
@@ -95,7 +95,7 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-line/70 pt-5 text-[0.72rem] leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-8 flex flex-col gap-2 border-t border-line/70 pt-5 text-xs leading-relaxed text-muted sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p>© {year} {SITE_NAME}. Gratis untuk dipakai.</p>
             <p className="mt-1">

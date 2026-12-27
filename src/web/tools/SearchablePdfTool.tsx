@@ -51,7 +51,7 @@ export default function SearchablePdfTool() {
         <>
           <div className="flex items-center justify-between gap-3 rounded-xl bg-sunken p-3">
             <p className="min-w-0 truncate text-sm">{file.name}</p>
-            <button type="button" disabled={busy} className="shrink-0 text-sm text-gold hover:underline"
+            <button type="button" disabled={busy} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline"
               onClick={() => { setFile(null); setResult(null); setError('') }}>Ganti PDF</button>
           </div>
           <SignedPdfNotice source={file} />
@@ -63,7 +63,7 @@ export default function SearchablePdfTool() {
             </select>
           </Field>
           <ActionButton busy={busy} busyLabel={progress} onClick={() => void run()}>Buat PDF yang bisa dicari</ActionButton>
-          {busy && <button type="button" onClick={() => job.current?.abort()} className="text-sm text-gold hover:underline">Batalkan pembacaan</button>}
+          {busy && <button type="button" onClick={() => job.current?.abort()} className="min-h-10 shrink-0 text-sm font-medium text-gold hover:underline">Batalkan pembacaan</button>}
           {result && (
             <Status tone={result.unreadable ? 'info' : 'ok'}>
               Teks ditambahkan pada {result.added} halaman. {result.existing} halaman sudah berisi teks.
