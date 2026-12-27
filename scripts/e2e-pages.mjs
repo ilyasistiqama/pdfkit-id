@@ -129,6 +129,10 @@ try {
   await send('Page.navigate', { url: `${BASE}/alat/kompres-pdf/` })
   check(await until(() => at('/tools/compress-pdf/')) && await heading('Kompres PDF'), 'alamat lama dialihkan')
 
+  const pages = fs.readdirSync(DIST, { recursive: true }).filter((file) => file.endsWith('.html'))
+  const inline = pages.filter((file) => (read(file).match(/<script[^>]*>/g) ?? []).some((tag) => !tag.includes(' src=') && !tag.includes('application/ld+json')))
+  check(pages.length > 80 && inline.length === 0, 'tidak ada skrip di dalam HTML (diblokir CSP server)', inline.slice(0, 3).join(' '))
+
   console.log('\nHalaman galat')
   check(errors.length === 0, 'tidak ada galat konsol sebelum galat buatan', errors.slice(0, 3).join(' | '))
   await open('/halaman-yang-tidak-ada/')

@@ -4,8 +4,14 @@ import { OPEN_PRIVACY_SETTINGS } from '../../site/privacyPreferences'
 import { BATCH_TEMPLATE_KEY, clearBrowserCopy, hasBrowserCopy, SIGNATURE_STORAGE_KEY, WORKFLOW_PRESET_KEY } from '../signatureStore'
 import { Link } from '../../router'
 import { TOOLS } from '../../site/routes'
-import { CONTACT_EMAIL, SITE_NAME } from '../../site/site'
+import { BASE_PATH, CONTACT_EMAIL, SITE_NAME } from '../../site/site'
 import { consentNeeded } from '../../site/consent'
+
+/** GitHub Pages menyajikan situs di bawah nama repo; alamat sendiri berarti server sendiri di belakang Cloudflare. */
+const ON_GITHUB = BASE_PATH !== ''
+const HOSTING_COOKIES = ON_GITHUB
+  ? t('Penyedia hosting, GitHub Pages, mencatat alamat IP untuk keamanan.', 'Our hosting provider, GitHub Pages, records IP addresses for security.')
+  : t('Cloudflare, yang melindungi situs ini, dapat memasang cookie keamanan untuk menyaring robot.', 'Cloudflare, which protects this site, may set a security cookie to filter out bots.')
 
 export function Page({ title, lede, children }: { title: string; lede: string; children: ReactNode }) {
   return (
@@ -106,7 +112,9 @@ export function PrivacyPage() {
 
       <H2>{t('1. Dokumen dan hosting', '1. Documents and hosting')}</H2>
       <P>{t('Semua alat membaca dan mengolah berkas di browser Anda. Isi berkas, nama berkas, kata sandi PDF, dan gambar tanda tangan tidak dikirim ke server. Hasilnya tersimpan di folder unduhan perangkat.', "Every tool reads and processes files in your browser. File contents, file names, PDF passwords, and signature images are not sent to a server. Results are saved in your device's downloads folder.")}</P>
-      <P>{t('GitHub Pages sebagai penyedia hosting mencatat alamat IP pengunjung untuk keamanan, termasuk saat analitik dan iklan opsional dimatikan. ', "GitHub Pages, our hosting provider, records visitors' IP addresses for security, even when optional analytics and ads are off. ")}<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" className="text-gold underline">{t('Penjelasan GitHub Pages', 'GitHub Pages explanation')}</a></P>
+      {ON_GITHUB
+        ? <P>{t('GitHub Pages sebagai penyedia hosting mencatat alamat IP pengunjung untuk keamanan, termasuk saat analitik dan iklan opsional dimatikan. ', "GitHub Pages, our hosting provider, records visitors' IP addresses for security, even when optional analytics and ads are off. ")}<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection" className="text-gold underline">{t('Penjelasan GitHub Pages', 'GitHub Pages explanation')}</a></P>
+        : <P>{t('Server kami mencatat alamat IP, waktu kunjungan, dan halaman yang dibuka untuk keamanan. Kunjungan melewati Cloudflare, yang juga memproses alamat IP dan dapat memasang cookie keamanan untuk menyaring robot. ', 'Our server records IP addresses, visit times, and the pages opened, for security. Visits pass through Cloudflare, which also processes IP addresses and may set a security cookie to filter out bots. ')}<a href="https://www.cloudflare.com/privacypolicy/" className="text-gold underline">{t('Kebijakan privasi Cloudflare', 'Cloudflare privacy policy')}</a></P>}
 
       <H2>{t('2. Kamera, kata sandi, dan tombol Bagikan', '2. Camera, passwords, and the Share button')}</H2>
       <P>{t('Scan Dokumen memakai kamera hanya setelah Anda memberi izin dan selama layar kamera terbuka. Fotonya diolah di perangkat dan tidak dikirim ke server.', 'Scan Document uses the camera only after you allow it and while the camera screen is open. Photos are processed on your device and not sent to a server.')}</P>
@@ -248,8 +256,8 @@ const FAQ_ITEMS = [
   {
     q: t('Apakah situs ini memakai cookie?', 'Does this site use cookies?'),
     a: consentNeeded()
-      ? t('Iklan dan analitik hanya berjalan bila Anda mengizinkannya, dan pilihannya bisa diubah lewat Pengaturan privasi. Penyedia hosting, GitHub Pages, mencatat alamat IP untuk keamanan.', 'Ads and analytics only run if you allow them, and you can change your choice in Privacy settings. Our hosting provider, GitHub Pages, records IP addresses for security.')
-      : t('Saat ini tidak ada iklan atau analitik yang aktif. Penyedia hosting, GitHub Pages, mencatat alamat IP untuk keamanan.', 'No ads or analytics are active right now. Our hosting provider, GitHub Pages, records IP addresses for security.'),
+      ? t('Iklan dan analitik hanya berjalan bila Anda mengizinkannya, dan pilihannya bisa diubah lewat Pengaturan privasi. ', 'Ads and analytics only run if you allow them, and you can change your choice in Privacy settings. ') + HOSTING_COOKIES
+      : t('Saat ini tidak ada iklan atau analitik yang aktif. ', 'No ads or analytics are active right now. ') + HOSTING_COOKIES,
   },
 ]
 

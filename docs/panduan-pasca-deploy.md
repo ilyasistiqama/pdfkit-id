@@ -204,6 +204,28 @@ tetap ditentukan Google melalui peninjauan situs. Tidak ada jaminan diterima han
 karena fitur dan halaman pendukung sudah tersedia.
 Sumber: [menghubungkan situs ke AdSense](https://support.google.com/adsense/answer/7584263).
 
+### Deploy ke VPS
+
+Job `vps` di `.github/workflows/deploy.yml` mem-build untuk `https://uruspdf.ilyasistiqama.id`, mengirimnya dengan
+rsync, lalu mencocokkan isinya. Job itu aktif setelah variabel repo `VPS_SITE_URL` dan empat secret `VPS_*` terisi.
+Semuanya diisi skrip pemasangan milik pemilik server, yang tidak disimpan di repo publik ini.
+
+Setelan server yang wajib ada, karena setelan situs statis biasa merusak aplikasi ini:
+
+- `.mjs` dikirim sebagai `application/javascript`. Kalau tidak, tidak ada PDF yang bisa dibuka.
+- `Permissions-Policy` mengizinkan `camera=(self)` untuk Scan Dokumen.
+- Batas permintaan per IP cukup longgar: pemasangan PWA mengunduh sekitar 155 berkas dalam dua detik.
+- `sw.js`, halaman HTML, dan `theme.js` tidak disimpan lama; `/assets/` boleh satu tahun.
+- CSP melarang skrip di dalam HTML dan koneksi ke alamat lain. Skrip kecil ditaruh di `public/`, bukan di `index.html`
+  (dijaga `npm run test:pages`). AdSense dan analitik perlu ditambahkan ke CSP lebih dulu.
+
+Sesudah alamat baru terbukti jalan:
+
+- [ ] Ubah job Pages supaya hanya menerbitkan halaman pengalih ke alamat baru, dengan `sw.js` yang menghapus dirinya
+      sendiri. Tanpa itu, aplikasi yang sudah terpasang terus membuka versi lama dari simpanannya.
+- [ ] Ganti tautan di README, portofolio, dan profil GitHub.
+- [ ] Daftarkan alamat baru ke Search Console.
+
 ### Iklan di alamat github.io
 
 Selama UrusPDF masih di `https://ilyasistiqama.github.io/pdfkit-id/`, biarkan variabel
@@ -216,10 +238,10 @@ AdSense menerima pengajuan untuk alamat `ilyasistiqama.github.io` tanpa path `/p
 ### AdSense untuk UrusPDF di subdomain
 
 `ilyasistiqama.id` sudah dipakai untuk situs profil dan tetap bebas iklan. Usulan alamat UrusPDF:
-`uruspdf.ilyasistiqama.id`, dengan unit iklan manual. Nama itu belum dibuat di DNS (dicek
-27 Desember 2026) dan menunggu keputusan pemilik.
+`uruspdf.ilyasistiqama.id`, dengan unit iklan manual. Pemilik memutuskan pindah ke VPS pada
+27 Desember 2026; caranya di bagian "Deploy ke VPS" di bawah.
 
-Sebaiknya disajikan dari VPS. GitHub Pages masih mengizinkan sebagian monetisasi, tetapi tidak
+Alasannya: GitHub Pages masih mengizinkan sebagian monetisasi, tetapi tidak
 ditujukan untuk hosting usaha, dan aturannya tidak menyebut AdSense secara khusus.
 [Batas GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
 

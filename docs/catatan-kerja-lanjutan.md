@@ -33,7 +33,7 @@
   `t('Indonesia', 'English')` dari `src/i18n.ts`, jadi menambah teks berarti mengisi keduanya.
   `npm run test:pages` gagal bila ada teks Indonesia yang tertinggal di halaman Inggris.
 - **Nama kode, slug, dan alamat** memakai bahasa Inggris. Alamat lama dialihkan lewat `src/site/legacyPaths.ts`.
-- **Tema** otomatis, terang, atau gelap (`src/web/theme.ts`). Skrip kecil di `index.html` memasangnya
+- **Tema** otomatis, terang, atau gelap (`src/web/theme.ts`). `public/theme.js` memasangnya
   sebelum halaman digambar.
 - **Halaman galat** (`src/web/site/ProblemPage.tsx`): tidak ada internet, tidak ditemukan, aplikasi rusak, dan
   versi baru. Yang terakhir muncul bila tab lama membuka alat sesudah situs diperbarui.
@@ -95,9 +95,9 @@
 
 ### 1. Domain dan hosting
 
-- [ ] `ilyasistiqama.id` sudah dipakai untuk profil. Putuskan alamat UrusPDF (usulan `uruspdf.ilyasistiqama.id`),
-      lalu arahkan ke deployment-nya. Alamat github.io lama perlu dialihkan; aplikasi yang sudah terpasang
-      dan simpanan di browser tidak ikut pindah.
+- [ ] Pindah ke `uruspdf.ilyasistiqama.id` di VPS (diputuskan 27 Desember 2026). Langkah dan sisanya di
+      [panduan pasca deploy](panduan-pasca-deploy.md#deploy-ke-vps). Aplikasi yang sudah terpasang dan simpanan di
+      browser tidak ikut pindah alamat.
 - [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://uruspdf.ilyasistiqama.id` agar canonical, Open Graph,
       `sitemap.xml`, dan `robots.txt` memakai URL final.
 - [ ] Bila pindah ke VPS: tambahkan header cache, kompresi Brotli, dan HTTP/2 atau HTTP/3 di reverse

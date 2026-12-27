@@ -33,7 +33,7 @@ export const langPrefix = (lang: Lang) => (lang === 'en' ? '/en' : '')
 
 export const LANG_STORAGE_KEY = 'ttd-pdf:lang'
 
-/** Diingat supaya aplikasi terpasang terbuka dalam bahasa terakhir; dibaca skrip di index.html. */
+/** Diingat supaya aplikasi terpasang terbuka dalam bahasa terakhir; dibaca public/theme.js. */
 export function rememberLang(lang: Lang) {
   try {
     localStorage.setItem(LANG_STORAGE_KEY, lang)
