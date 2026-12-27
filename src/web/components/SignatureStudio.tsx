@@ -129,7 +129,7 @@ function SavedSignatures({ signatures, selectedId, activePage, persist, canPersi
         {signatures.map((signature, index) => (
           <li key={signature.id} className="relative">
             <button type="button" onClick={() => onSelect(signature.id)} aria-label={t('Pilih tanda tangan', 'Choose signature')} aria-pressed={selectedId === signature.id}
-              className={cx('checker grid h-20 w-full place-items-center rounded-xl p-2 transition',
+              className={cx('checker flex h-20 w-full items-center justify-center rounded-xl p-2 transition',
                 selectedId === signature.id ? 'ring-2 ring-ink' : 'ring-1 ring-line hover:ring-gold')}>
               <img src={signature.dataUrl} alt={t('Tanda tangan tersimpan', 'Saved signature')} className="max-h-full max-w-full" />
             </button>

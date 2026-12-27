@@ -23,8 +23,23 @@
 - Cross-link "alat lain" setelah unduh untuk menahan sesi.
 - Ekspor tanda tangan tersimpan sebagai PNG transparan (tombol unduh di kartu tanda tangan, di
   halaman tanda tangan utama dan Tanda Tangan Massal). Berkas `tanda-tangan-N.png` bisa diimpor
-  ulang lewat "Pakai gambar"; keterangan nama/tanggal ikut di gambar.
+  ulang lewat "Pakai foto"; keterangan nama/tanggal ikut di gambar.
 - Workflow GitHub Actions untuk build + deploy ke GitHub Pages.
+
+## Rancang ulang, dua bahasa, dan tema (27 Desember 2026)
+
+- **Nama** aplikasi menjadi UrusPDF. Repo, alamat situs, dan kunci penyimpanan `ttd-pdf:*` tidak diganti.
+- **Bahasa:** Indonesia di `/`, Inggris di `/en/`. Teks ditulis berpasangan di tempatnya lewat
+  `t('Indonesia', 'English')` dari `src/i18n.ts`, jadi menambah teks berarti mengisi keduanya.
+  `npm run test:pages` gagal bila ada teks Indonesia yang tertinggal di halaman Inggris.
+- **Nama kode, slug, dan alamat** memakai bahasa Inggris. Alamat lama dialihkan lewat `src/site/legacyPaths.ts`.
+- **Tema** otomatis, terang, atau gelap (`src/web/theme.ts`). Skrip kecil di `index.html` memasangnya
+  sebelum halaman digambar.
+- **Halaman galat** (`src/web/site/ProblemPage.tsx`): tidak ada internet, tidak ditemukan, aplikasi rusak, dan
+  versi baru. Yang terakhir muncul bila tab lama membuka alat sesudah situs diperbarui.
+- **PWA:** halaman tiap alat kini ikut tersimpan. Dulu service worker dibuat sebelum prerender, sehingga
+  hanya beranda yang terbuka saat luring. Urutannya dijaga plugin `prerenderPages` di `vite.config.ts`.
+- Mesin OCR dan qpdf tetap diunduh saat pertama dipakai; tanpa internet, alatnya menjelaskan hal itu.
 
 ## Penambahan fitur (24 Desember 2026)
 

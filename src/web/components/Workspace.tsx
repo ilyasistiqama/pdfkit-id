@@ -175,7 +175,7 @@ export function Workspace(props: Props) {
                   <button type="button" onClick={() => { props.onSelectPlacement(placement.id); jumpTo(placement.pageIndex); closeSheet() }}
                     className="flex min-h-12 min-w-0 flex-1 items-center gap-2 text-left text-sm">
                     <span className="truncate">{describe(placement)}</span>
-                    {signature && <img src={signature.dataUrl} alt="" className="ml-auto h-6 w-14 shrink-0 object-contain" />}
+                    {signature && <img src={signature.dataUrl} alt="" className="ml-auto h-7 w-14 shrink-0 rounded-md bg-white object-contain p-0.5" />}
                   </button>
                   {placement.group && (
                     <button type="button" onClick={() => props.onUnlinkGroup(placement.group!)} title={t('Atur tiap halaman sendiri-sendiri', 'Adjust each page separately')}

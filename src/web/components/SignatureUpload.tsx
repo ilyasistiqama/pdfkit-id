@@ -126,7 +126,7 @@ export function SignatureUpload({ onSave, onKeep, busy, noun = t('tanda tangan',
 
       {preview && (
         <div className="mt-3">
-          <div className="checker grid h-24 place-items-center rounded-xl p-2 ring-1 ring-line">
+          <div className="checker flex h-24 items-center justify-center rounded-xl p-2 ring-1 ring-line">
             <img src={preview.dataUrl} alt={t(`Pratinjau ${noun}`, `Preview of ${noun}`)} className="max-h-full max-w-full" />
           </div>
           {children && <div className="mt-3">{children}</div>}

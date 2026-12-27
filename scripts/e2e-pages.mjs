@@ -3,6 +3,8 @@
  * Uji bahasa, tema, halaman galat, dan pengalihan alamat lama pada hasil build.
  *
  *   npm run build && npm run test:pages
+ *
+ * Pakai BASE_PATH yang sama dengan saat build, misalnya /pdfkit-id/ seperti di GitHub Pages.
  */
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -11,7 +13,8 @@ import path from 'node:path'
 
 const PORT = Number(process.env.E2E_PORT ?? 4176)
 const CDP_PORT = Number(process.env.E2E_CDP_PORT ?? 9336)
-const BASE = `http://localhost:${PORT}`
+const ROOT = (process.env.BASE_PATH ?? '/').replace(/\/+$/, '')
+const BASE = `http://localhost:${PORT}${ROOT}`
 const WORK = fs.mkdtempSync(path.join(os.tmpdir(), 'uruspdf-pages-'))
 const DIST = path.join(process.cwd(), 'dist')
 
@@ -67,12 +70,13 @@ const open = async (url) => {
 }
 const heading = (text) => until(() => evaluate(`document.querySelector('h1')?.innerText.replace(/\\s+/g, ' ').includes(${JSON.stringify(text)})`))
 const click = (selector) => evaluate(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); e?.click(); return Boolean(e) })()`)
+const at = async (url) => await evaluate('location.pathname') === ROOT + url
 const background = () => evaluate('getComputedStyle(document.body).backgroundColor')
 
 try {
   server = spawn('node_modules/.bin/vite', ['preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore' })
   chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${path.join(WORK, 'chrome')}`, '--no-first-run', '--window-size=1280,900', 'about:blank'], { stdio: 'ignore' })
-  await until(async () => (await fetch(BASE)).ok, 150)
+  await until(async () => (await fetch(`${BASE}/`)).ok, 150)
   const target = await until(async () => (await (await fetch(`http://localhost:${CDP_PORT}/json`)).json()).find(({ type }) => type === 'page'), 150)
   ws = new WebSocket(target.webSocketDebuggerUrl)
   await new Promise((resolve) => ws.addEventListener('open', resolve, { once: true }))
@@ -93,16 +97,16 @@ try {
   await open('/tools/merge-pdf/')
   check(await heading('Gabung PDF'), 'alamat biasa berbahasa Indonesia')
   await click('header a[hreflang="en"]')
-  check(await heading('Merge PDF') && await evaluate('location.pathname') === '/en/tools/merge-pdf/', 'tombol EN membuka halaman yang sama dalam bahasa Inggris')
+  check(await heading('Merge PDF') && await at('/en/tools/merge-pdf/'), 'tombol EN membuka halaman yang sama dalam bahasa Inggris')
   check(await evaluate('document.documentElement.lang') === 'en' && await evaluate(`document.querySelectorAll('link[hreflang]').length`) === (process.env.VITE_SITE_URL ? 3 : 0), 'bahasa dan pasangan halaman tercatat di kepala dokumen')
-  await click('header a[href="/en/"]')
+  await click(`header a[href="${ROOT}/en/"]`)
   check(await heading('Sign a PDF'), 'tautan di dalam situs tetap berbahasa Inggris')
   await open('/')
-  check(await heading('Sign a PDF') && await evaluate('location.pathname') === '/en/', 'beranda mengingat pilihan bahasa Inggris')
+  check(await heading('Sign a PDF') && await at('/en/'), 'beranda mengingat pilihan bahasa Inggris')
   await click('header a[hreflang="id"]')
   check(await heading('Tanda tangani PDF'), 'tombol ID kembali ke bahasa Indonesia')
   await open('/')
-  check(await evaluate('location.pathname') === '/', 'beranda mengingat pilihan bahasa Indonesia')
+  check(await at('/'), 'beranda mengingat pilihan bahasa Indonesia')
 
   console.log('\nTema')
   const light = await background()
@@ -121,9 +125,9 @@ try {
 
   console.log('\nAlamat lama')
   const legacy = Object.entries(Object.fromEntries([...fs.readFileSync('src/site/legacyPaths.ts', 'utf8').matchAll(/'(\/[^']+)': '(\/[^']+)'/g)].map((m) => [m[1], m[2]])))
-  check(legacy.length > 35 && legacy.every(([from, to]) => read(`${from}/index.html`).includes(`url=${to}/`) || read(`${from}/index.html`).includes(`${to}/"`)) && legacy.every(([, to]) => fs.existsSync(path.join(DIST, to, 'index.html'))), 'semua alamat lama menuju halaman yang ada', String(legacy.length))
+  check(legacy.length > 35 && legacy.every(([from, to]) => read(`${from}/index.html`).includes(`url=${ROOT}${to}/`)) && legacy.every(([, to]) => fs.existsSync(path.join(DIST, to, 'index.html'))), 'semua alamat lama menuju halaman yang ada', String(legacy.length))
   await send('Page.navigate', { url: `${BASE}/alat/kompres-pdf/` })
-  check(await until(async () => await evaluate('location.pathname') === '/tools/compress-pdf/') && await heading('Kompres PDF'), 'alamat lama dialihkan')
+  check(await until(() => at('/tools/compress-pdf/')) && await heading('Kompres PDF'), 'alamat lama dialihkan')
 
   console.log('\nHalaman galat')
   check(errors.length === 0, 'tidak ada galat konsol sebelum galat buatan', errors.slice(0, 3).join(' | '))
@@ -134,9 +138,9 @@ try {
 
   await open('/')
   await evaluate(`Object.defineProperty(Intl.DateTimeFormat.prototype, 'format', { get() { throw new Error('galat buatan') } })`)
-  await evaluate(`(() => { const a = document.createElement('a'); a.href = '/guides/sign-pdf-on-phone/'; history.pushState(null, '', a.href); dispatchEvent(new PopStateEvent('popstate')) })()`)
+  await evaluate(`(() => { const a = document.createElement('a'); a.href = '${ROOT}/guides/sign-pdf-on-phone/'; history.pushState(null, '', a.href); dispatchEvent(new PopStateEvent('popstate')) })()`)
   check(await heading('Ada yang tidak beres') && await evaluate(`document.querySelector('main').innerText.includes('Muat ulang')`), 'aplikasi rusak: halaman galat, bukan layar kosong')
-  await click('main a[href="/"]')
+  await click(`main a[href="${ROOT}/"]`)
   check(await heading('Tanda tangani PDF'), 'tombol beranda memulihkan aplikasi')
 
   await evaluate('navigator.serviceWorker?.getRegistrations().then((all) => Promise.all(all.map((one) => one.unregister())))')
@@ -150,7 +154,7 @@ try {
   await open('/tools/')
   await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
   check(await until(() => evaluate(`document.querySelector('[role=status]')?.innerText.includes('Tidak ada internet')`)), 'pemberitahuan muncul saat koneksi putus')
-  await click('main a[href="/tools/organize-pdf/"]')
+  await click(`main a[href="${ROOT}/tools/organize-pdf/"]`)
   check(await heading('Tidak ada internet'), 'alat yang belum tersimpan: halaman tidak ada internet')
   await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 })
   check(await until(() => evaluate(`!document.querySelector('[role=status]')?.innerText.includes('Tidak ada internet')`)), 'pemberitahuan hilang saat tersambung lagi')

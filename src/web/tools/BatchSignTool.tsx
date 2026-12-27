@@ -173,7 +173,7 @@ export function BatchSignTool() {
                       onClick={() => { setSelectedId(signature.id); clearResult() }}
                       aria-pressed={selectedId === signature.id}
                       className={cx(
-                        'checker grid h-16 w-full place-items-center rounded-xl p-1.5 transition',
+                        'checker flex h-16 w-full items-center justify-center rounded-xl p-1.5 transition',
                         selectedId === signature.id ? 'ring-2 ring-ink' : 'ring-1 ring-line hover:ring-gold',
                       )}
                     >

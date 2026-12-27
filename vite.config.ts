@@ -140,7 +140,7 @@ export default defineConfig({
           '404.html',
           // Halaman pengalih alamat lama.
           '{alat,artikel,tentang,privasi,syarat}/**',
-          'og.png',
+          'og*.png',
           'screenshot-*.png',
         ],
         // Tiap rute punya HTML hasil prerender sendiri, jadi tidak ada fallback

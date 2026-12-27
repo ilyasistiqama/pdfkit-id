@@ -1,5 +1,8 @@
 import { LANG, LANGS } from '../i18n'
-import { CONTENT_UPDATED, SITE_NAME, SITE_URL, absolute } from './site'
+import { CONTENT_UPDATED, SITE_NAME, absolute } from './site'
+
+/** Gambar pratinjau saat tautan dibagikan. */
+const OG_IMAGE = LANG === 'en' ? '/og-en.png' : '/og.png'
 
 /** Escape minimal untuk atribut dan isi teks. */
 const esc = (value: string) =>
@@ -26,7 +29,7 @@ export type HeadInput = {
 /** Daftar tag yang perlu ada di <head> untuk satu rute. */
 export function headTags(input: HeadInput): string {
   const url = absolute(input.path)
-  const image = absolute(input.image ?? '/og.png')
+  const image = absolute(input.image ?? OG_IMAGE)
   const tags: string[] = [
     `<title>${esc(input.title)}</title>`,
     `<meta name="description" content="${esc(input.description)}" />`,
@@ -69,4 +72,4 @@ export function headTags(input: HeadInput): string {
 }
 
 /** URL gambar sosial default. */
-export const DEFAULT_OG_IMAGE = SITE_URL ? `${SITE_URL}/og.png` : '/og.png'
+export const DEFAULT_OG_IMAGE = absolute(OG_IMAGE)

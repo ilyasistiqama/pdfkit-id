@@ -259,7 +259,7 @@ export default function ScanTool() {
           {pages.map((page, index) => (
             <li key={page.id}>
               <button type="button" aria-label={t(`Halaman scan ${index + 1}`, `Scanned page ${index + 1}`)} aria-pressed={page.id === activeId} data-scan-ready={Boolean(page.result)} onClick={() => setActiveId(page.id)}
-                className={cx('relative grid h-28 w-20 place-items-center overflow-hidden rounded-lg bg-sunken', page.id === activeId ? 'ring-2 ring-gold' : 'ring-1 ring-line')}>
+                className={cx('relative flex h-28 w-20 items-center justify-center overflow-hidden rounded-lg bg-sunken', page.id === activeId ? 'ring-2 ring-gold' : 'ring-1 ring-line')}>
                 {page.resultUrl ? <img src={page.resultUrl} alt="" className="max-h-full max-w-full" /> : <span className="text-xs text-muted">{page.failed ? t('Gagal', 'Failed') : '…'}</span>}
                 <span className="absolute bottom-1 left-1 rounded bg-ink px-1.5 text-xs text-on-ink">{index + 1}</span>
               </button>

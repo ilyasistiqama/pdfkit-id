@@ -2,10 +2,11 @@
 
 A browser-only PDF toolkit. Sign a document by drawing with mouse or finger, or import an existing
 signature image, place it on any page, then download or share a signed copy. There are also 26 tools
-for scanning, filling, converting, arranging, compressing, and protecting PDFs. Nothing about the
-document is uploaded to a server.
+for scanning, filling, converting, arranging, compressing, and protecting PDFs. Documents are
+processed on the device and never sent to a server. The interface is available in Indonesian and English.
 
-**Live app:** https://ilyasistiqama.github.io/pdfkit-id/
+**Live app:** https://ilyasistiqama.github.io/pdfkit-id/ (Indonesian) ·
+https://ilyasistiqama.github.io/pdfkit-id/en/ (English)
 
 ## Features
 
@@ -30,44 +31,48 @@ document is uploaded to a server.
   `Esc` deselects, `Ctrl`/`Cmd`+`Z` undoes.
 - **Comfortable on long documents.** Thumbnail rail, lazy rendering, and canvases released once pages
   leave the viewport.
-- **Works offline.** Installable PWA with precached assets; every route has its own prerendered HTML.
+- **Works offline.** Installable PWA. Every page and most tools are saved on the first visit; OCR and
+  the lock engine are saved after their first use.
+- **Two languages.** Indonesian at `/`, English at `/en/`, with the same slugs. The choice is remembered.
+- **Light and dark.** Follows the device by default, or choose one.
+- **Helpful error pages.** No connection, page not found, crash, and new version released, each with a way out.
 
 ### Tools
 
 | Tool | What it does |
 | --- | --- |
-| Tulis di PDF | Type, check, cross, and dot anywhere on a page, including scanned forms |
-| Isi Formulir PDF | Fill AcroForm fields, optionally flattened |
-| Stempel PDF | Place text or image stamps with real-world width and opacity |
-| Tanda Tangan Massal | Apply signature images, initials, and captions to many PDFs with templates |
-| Scan Dokumen | Camera or photos, paper edge detection, perspective correction, clean-up, PDF export |
-| Foto ke PDF | Compose photos/scans into a PDF (A4 or image-sized) |
-| Foto ke Word | Arrange multiple photos and export one editable DOCX or photo copy |
-| PDF Scan Bisa Dicari | Add searchable Indonesian/English OCR text to scanned PDF pages |
-| PDF ke Word | Paragraphs, tables, images, links, and OCR for scanned pages as DOCX |
-| Ambil Teks PDF | Copy or download all text, with OCR for scanned pages |
-| PDF ke JPG | Render pages to JPG/PNG at selectable resolution |
-| Gabung PDF | Merge several PDFs into one, order adjustable |
-| Pisah PDF | Extract ranges or split into one file per page |
-| Susun Halaman PDF | Reorder, rotate, and remove pages with thumbnails |
-| Putar PDF | Rotate all/odd/even pages by 90/180/270 |
-| Nomor Halaman PDF | Page numbers with position, format, start page, and preview |
-| Potong Margin PDF | Crop by dragging or by detected content (sets CropBox, content is hidden, not removed) |
-| Proses PDF Sekaligus | Run merge, OCR, rotation, and watermark in one pass, with local presets |
-| Kompres PDF | Set a maximum file size and preview the result, with a mode that retains text and links |
-| Kompres JPG | Compress photos below a size limit |
-| Bandingkan PDF | Review two versions side by side, with synced scrolling and change markers by page |
-| Kunci PDF | AES-256 password with print/copy/edit permissions |
-| Buka Kunci PDF | Remove a password the user already knows |
-| Sensor PDF | Permanently cover selected regions and export a new image-only PDF |
+| Write on PDF | Type, check, cross, and dot anywhere on a page, including scanned forms |
+| Fill PDF Form | Fill AcroForm fields, optionally flattened |
+| Stamp PDF | Place text or image stamps with real-world width and opacity |
+| Batch Sign | Apply signature images, initials, and captions to many PDFs with templates |
+| Scan Document | Camera or photos, paper edge detection, perspective correction, clean-up, PDF export |
+| Photo to PDF | Compose photos/scans into a PDF (A4 or image-sized) |
+| Photo to Word | Arrange multiple photos and export one editable DOCX or photo copy |
+| Searchable PDF | Add searchable Indonesian/English OCR text to scanned PDF pages |
+| PDF to Word | Paragraphs, tables, images, links, and OCR for scanned pages as DOCX |
+| PDF to Text | Copy or download all text, with OCR for scanned pages |
+| PDF to JPG | Render pages to JPG/PNG at selectable resolution |
+| Merge PDF | Merge several PDFs into one, order adjustable |
+| Split PDF | Extract ranges or split into one file per page |
+| Organize PDF | Reorder, rotate, and remove pages with thumbnails |
+| Rotate PDF | Rotate all/odd/even pages by 90/180/270 |
+| PDF Page Numbers | Page numbers with position, format, start page, and preview |
+| Crop PDF Margins | Crop by dragging or by detected content (sets CropBox, content is hidden, not removed) |
+| PDF Workflow | Run merge, OCR, rotation, and watermark in one pass, with local presets |
+| Compress PDF | Set a maximum file size and preview the result, with a mode that retains text and links |
+| Compress JPG | Compress photos below a size limit |
+| Compare PDF | Review two versions side by side, with synced scrolling and change markers by page |
+| Lock PDF | AES-256 password with print/copy/edit permissions |
+| Unlock PDF | Remove a password the user already knows |
+| Redact PDF | Permanently cover selected regions and export a new image-only PDF |
 | Watermark PDF | Text watermark with color, size, opacity, diagonal |
-| Ratakan PDF | Merge form fields and annotations into the page |
+| Flatten PDF | Merge form fields and annotations into the page |
 
 Multi-file results are delivered as a single ZIP (browsers block multiple automatic downloads).
 
 ### OCR accuracy
 
-Foto ke Word and PDF Scan Bisa Dicari run Tesseract (LSTM, `best_int` Indonesian/English models)
+Photo to Word and Searchable PDF run Tesseract (LSTM, `best_int` Indonesian/English models)
 in the browser. Skewed scans are straightened before recognition and the recognized text is mapped
 back onto the original page, so the invisible text layer follows the tilt of the scan and search
 highlights land on the printed words. Edge specks and stains are dropped, and the common form label
@@ -75,7 +80,7 @@ highlights land on the printed words. Edge specks and stains are dropped, and th
 
 Measured with `npm run test:ocr` on photos degraded like phone shots (character accuracy):
 
-| Scenario | Foto ke Word | PDF scan |
+| Scenario | Photo to Word | PDF scan |
 | --- | --- | --- |
 | Clean, tilted camera, heavy shadow, dull paper, blur | 100% | 100% |
 | Tilted 6°, small serif/sans text, combined heavy damage | 100% | 100% |
@@ -90,17 +95,19 @@ The site is a static multi-page build, not a single-page app:
 
 - Every route is prerendered to its own `index.html` at build time (`scripts/prerender.mjs`), so
   crawlers see real content without JavaScript. React hydrates the markup afterwards.
+- Each language is rendered in its own Node process, and pages link to each other with `hreflang`.
+- Old Indonesian addresses (`/alat/...`, `/artikel/...`) redirect to the new ones (`src/site/legacyPaths.ts`).
 - Per-route `<title>`, description, canonical, Open Graph, Twitter card, and JSON-LD
   (`SoftwareApplication`, `Article`, `FAQPage`).
 - `sitemap.xml`, `robots.txt`, `ads.txt`, and `404.html` are generated on build.
-- Content pages: Tentang, Kontak (via email), Privasi, Syarat, FAQ, plus articles on PDF workflows and signing.
+- Content pages: about, contact (by email), privacy, terms, and FAQ, plus articles on PDF workflows and signing.
 - Client-side navigation uses the History API with trailing-slash URLs, matching GitHub Pages.
 
 ## Monetisation
 
 Ads are built in but disabled until configured:
 
-- `AdSlot` lazy-loads and shows the "Iklan" frame only when AdSense fills the slot. Empty or
+- `AdSlot` lazy-loads and shows the "Advertisement" frame only when AdSense fills the slot. Empty or
   unconfigured placements leave no gap. Ads sit outside the document area and away from download buttons.
 - No ad or analytics script loads before the visitor accepts the cookie notice.
 - Configure the publisher, slot IDs, and a certified CMP. Ads are restricted to the tool directory and guides.
@@ -129,7 +136,7 @@ npm run dev
 ```
 
 ```bash
-npm run build     # typecheck + vite build + prerender all routes
+npm run build     # typecheck, build, prerender both languages, then write the service worker
 npm run preview   # preview the production build (serves per-route HTML)
 ```
 
@@ -162,9 +169,11 @@ Also enable **Settings → Pages → Source: GitHub Actions**.
 ```bash
 npm test                            # unit tests
 npm run test:dev                     # dev routes and Vite bootstrap modules
-npm run build && npm run test:e2e        # signing flow in headless Chrome
-npm run build && node scripts/e2e-tools.mjs   # every PDF tool in headless Chrome
-npm run build && npm run test:features    # marks, stamps, lock, Word/text export, and scanning
+npm run build                        # the browser tests below use dist/
+npm run test:e2e                     # signing flow and offline use
+npm run test:tools                   # every PDF tool
+npm run test:features                # marks, stamps, lock, Word/text export, and scanning
+npm run test:pages                   # languages, themes, error pages, and old addresses
 npm run test:ocr                     # OCR accuracy on degraded photos (fails below 99%)
 ```
 
@@ -194,9 +203,9 @@ analytics are the only third-party scripts, and they load only after cookie cons
 
 - This produces an **electronic signature image**, not a certified digital signature.
 - Password-protected PDFs open through a password prompt; the signed copy is unlocked and can be
-  locked again with Kunci PDF.
+  locked again with Lock PDF.
 - The raster compression mode turns pages into images, so text stops being selectable.
-- PDF ke Word rebuilds the layout from positions; complex designs need manual clean-up.
+- PDF to Word rebuilds the layout from positions; complex designs need manual clean-up.
 - Export adds an image layer; it does not remove or alter existing content.
 
 ## Project layout
@@ -204,13 +213,15 @@ analytics are the only third-party scripts, and they load only after cookie cons
 ```
 src/
   App.tsx           router + page shell (prerendered per route)
+  i18n.ts           current language, `t(indonesian, english)`, plurals, dates
   router.tsx        History API router, Link, usePath
   prerender.tsx     SSR entry used by scripts/prerender.mjs
   site/
     routes.ts       single source of truth: routes, tools, articles, metadata
-    site.ts       site identity, base path, canonical helpers
+    legacyPaths.ts  old Indonesian addresses and where they lead
+    site.ts         site identity, base path, canonical helpers
     head.ts, useSeo.ts   per-route meta tags and JSON-LD
-    consent.ts, analytics.ts, ads.ts
+    consent.ts, privacyPreferences.ts, analytics.ts, ads.ts
   core/
     geometry.ts     coordinate mapping (fractions → PDF points, rotation, tilt, snapping)
     image.ts        canvas trimming, background removal, caption composition
@@ -219,23 +230,27 @@ src/
     raster.ts       PDF page → image, re-assemble compressed PDF
     photoOcr.ts     Tesseract worker, deskew, scan line reading
     photoLayout.ts  OCR rows → lines, columns, tabs, text fixes
-    photoDocx.ts    Word (.docx) export for Foto ke Word
+    photoDocx.ts    Word (.docx) export for Photo to Word
     searchablePdf.ts  invisible OCR text layer for scanned PDFs
     qpdf.ts, pdfLock.ts, flattenPdf.ts   encryption and flattening through qpdf WASM
     pdfText.ts, pdfWordLayout.ts, pdfDocx.ts   text extraction, layout analysis, DOCX export
     docScan.ts, scanPage.ts   paper detection, perspective correction, clean-up
     zip.ts          dependency-free ZIP writer for multi-file downloads
     download.ts     download helpers
+    online.ts       connection status and engine download errors
   web/
     components/     signing workspace, viewer, signature pad/upload, dialogs
-    site/           header, footer, ad slot, consent notice, content pages
+    theme.ts        light, dark, or automatic
+    install.ts      PWA install prompt
+    site/           header, footer, error pages, display settings, consent notice, content pages
     tools/          one component per PDF tool
     sign/           the signing workspace screen
 scripts/
-  prerender.mjs     writes per-route HTML, sitemap, robots, 404, ads.txt
+  prerender.mjs     writes per-route HTML in both languages, redirects, sitemap, robots, 404, ads.txt
   e2e.mjs           signing flow e2e
   e2e-tools.mjs     every tool e2e
   e2e-features.mjs  text, stamps, lock, share, Word/text, and scan e2e
+  e2e-pages.mjs     languages, themes, error pages, and redirects e2e
   ocr-bench.mjs     OCR accuracy benchmark on degraded photos
 docs/
   rencana-monetisasi-iklan.md   monetisation plan

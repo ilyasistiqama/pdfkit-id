@@ -90,7 +90,7 @@ function SavedStamps({ stamps, selectedId, activePage, settings, onSettings, onS
         {stamps.map((stamp) => (
           <li key={stamp.id} className="relative">
             <button type="button" aria-label={t('Pilih stempel', 'Choose stamp')} aria-pressed={selectedId === stamp.id} onClick={() => onSelect(stamp.id)}
-              className={cx('checker grid h-20 w-full place-items-center rounded-xl p-2', selectedId === stamp.id ? 'ring-2 ring-ink' : 'ring-1 ring-line')}>
+              className={cx('checker flex h-20 w-full items-center justify-center rounded-xl p-2', selectedId === stamp.id ? 'ring-2 ring-ink' : 'ring-1 ring-line')}>
               <img src={stamp.dataUrl} alt={t('Stempel tersimpan', 'Saved stamp')} className="max-h-full max-w-full" />
             </button>
             <button type="button" onClick={() => onRemove(stamp.id)} aria-label={t('Hapus stempel tersimpan', 'Delete saved stamp')}

@@ -14,7 +14,7 @@ Diperbarui 20 November 2026.
 | Email kontak | ilyasistiqama@gmail.com |
 
 Pada pengecekan 20 November 2026, beranda dan halaman gabung PDF dapat dibuka,
-canonical mengarah ke URL GitHub Pages, dan sitemap berisi 20 halaman. Jumlah
+canonical mengarah ke URL GitHub Pages, dan sitemap berisi 84 halaman (42 per bahasa). Jumlah
 halaman dapat bertambah setelah konten baru dibuat. Ini bukan pengganti pengujian
 seluruh fitur pada perangkat nyata.
 

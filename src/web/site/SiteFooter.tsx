@@ -29,14 +29,14 @@ export function SiteFooter() {
                 <li key={tool.slug}>
                   <Link
                     to={`/tools/${tool.slug}`}
-                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-2 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {tool.name}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/tools" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
+                <Link to="/tools" className="inline-block py-2 text-sm font-medium text-gold hover:underline">
                   {t('Semua ', 'All ')}{TOOLS.length}{t(' alat', ' tools')}
                 </Link>
               </li>
@@ -52,14 +52,14 @@ export function SiteFooter() {
                 <li key={article.slug}>
                   <Link
                     to={`/guides/${article.slug}`}
-                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-2 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {article.title}
                   </Link>
                 </li>
               ))}
               <li>
-                <Link to="/guides" className="inline-block py-1.5 text-sm font-medium text-gold hover:underline">
+                <Link to="/guides" className="inline-block py-2 text-sm font-medium text-gold hover:underline">
                   {t('Semua panduan', 'All guides')}
                 </Link>
               </li>
@@ -75,7 +75,7 @@ export function SiteFooter() {
                 <li key={page.path}>
                   <Link
                     to={page.path}
-                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-2 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {page.title}
                   </Link>
@@ -88,7 +88,7 @@ export function SiteFooter() {
                     onClick={() =>
                       window.dispatchEvent(new Event(OPEN_PRIVACY_SETTINGS))
                     }
-                    className="inline-block py-1.5 text-sm text-ink-soft hover:text-ink hover:underline"
+                    className="inline-block py-2 text-sm text-ink-soft hover:text-ink hover:underline"
                   >
                     {t('Pengaturan privasi', 'Privacy settings')}
                   </button>
