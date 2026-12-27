@@ -5,8 +5,8 @@ signature image, place it on any page, then download or share a signed copy. The
 for scanning, filling, converting, arranging, compressing, and protecting PDFs. Documents are
 processed on the device and never sent to a server. The interface is available in Indonesian and English.
 
-**Live app:** https://ilyasistiqama.github.io/pdfkit-id/ (Indonesian) ·
-https://ilyasistiqama.github.io/pdfkit-id/en/ (English)
+**Live app:** https://uruspdf.ilyasistiqama.id/ (Indonesian) ·
+https://uruspdf.ilyasistiqama.id/en/ (English)
 
 ## Features
 
@@ -161,6 +161,8 @@ All optional; the site works without them.
 publishes `dist/`. For a project page it derives `BASE_PATH` from the repo name automatically; for a
 custom domain set the repository variables `BASE_PATH=/` and `VITE_SITE_URL=https://your-domain`.
 A second job, `vps`, deploys the same code to its own domain over rsync once the `VPS_SITE_URL` variable and the `VPS_*` secrets are set.
+From then on GitHub Pages only publishes redirects to that domain (`scripts/redirect-site.mjs`), including a `sw.js` that retires
+already installed copies of the app once they are closed.
 
 The workflow defaults `VITE_SITE_URL` to `https://ilyasistiqama.github.io/pdfkit-id`, so canonical
 URLs and the sitemap are generated without configuring repository variables.

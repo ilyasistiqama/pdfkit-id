@@ -95,17 +95,13 @@
 
 ### 1. Domain dan hosting
 
-- [ ] Pindah ke `uruspdf.ilyasistiqama.id` di VPS (diputuskan 27 Desember 2026). Langkah dan sisanya di
-      [panduan pasca deploy](panduan-pasca-deploy.md#deploy-ke-vps). Aplikasi yang sudah terpasang dan simpanan di
-      browser tidak ikut pindah alamat.
-- [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://uruspdf.ilyasistiqama.id` agar canonical, Open Graph,
-      `sitemap.xml`, dan `robots.txt` memakai URL final.
-- [ ] Bila pindah ke VPS: tambahkan header cache, kompresi Brotli, dan HTTP/2 atau HTTP/3 di reverse
-      proxy (nginx/Caddy). Tidak wajib selama masih di GitHub Pages.
+- [x] Pindah ke `https://uruspdf.ilyasistiqama.id` di VPS (27 Desember 2026). Setelan server dan pengalih alamat lama
+      dijelaskan di [panduan pasca deploy](panduan-pasca-deploy.md#deploy-ke-vps). Aplikasi yang sudah terpasang perlu
+      dipasang ulang dari alamat baru, dan simpanan di browser tidak ikut pindah.
 
 ### 2. Akun iklan
 
-- [ ] Tunda aktivasi iklan selama UrusPDF memakai `ilyasistiqama.github.io/pdfkit-id/`.
+- [ ] Tambahkan domain iklan ke CSP server sebelum mengaktifkan iklan.
 - [ ] Daftarkan `ilyasistiqama.id` ke AdSense, verifikasi dengan meta tag di situs profil, dan tunggu
       status **Ready**. Publikasikan `ads.txt` di `https://ilyasistiqama.id/ads.txt`.
 - [ ] Biarkan Auto ads mati. Setelah **Ready**, isi `VITE_ADSENSE_CLIENT`,

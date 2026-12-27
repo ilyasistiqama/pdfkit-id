@@ -1,16 +1,18 @@
 # Panduan Pasca Deploy UrusPDF
 
-Panduan untuk melanjutkan pengelolaan situs setelah deploy pertama ke GitHub Pages.
+Panduan untuk melanjutkan pengelolaan situs. Sejak 27 Desember 2026 situsnya di VPS, dan alamat GitHub Pages
+yang lama hanya mengalihkan ke sana.
 Diperbarui 27 Desember 2026.
 
 ## Alamat penting
 
 | Kebutuhan | Alamat |
 | --- | --- |
-| Situs publik | https://ilyasistiqama.github.io/pdfkit-id/ |
+| Situs publik | https://uruspdf.ilyasistiqama.id/ |
+| Alamat lama (hanya mengalihkan) | https://ilyasistiqama.github.io/pdfkit-id/ |
 | Repository | https://github.com/ilyasistiqama/pdfkit-id |
 | Status build dan deploy | https://github.com/ilyasistiqama/pdfkit-id/actions |
-| Sitemap | https://ilyasistiqama.github.io/pdfkit-id/sitemap.xml |
+| Sitemap | https://uruspdf.ilyasistiqama.id/sitemap.xml |
 | Email kontak | ilyasistiqama@gmail.com |
 
 Pada pengecekan 20 November 2026, beranda dan halaman gabung PDF dapat dibuka,
@@ -42,21 +44,22 @@ menjalankan build manual atau memasukkan folder `dist` ke commit.
 ## 2. Pastikan versi terbaru sudah tayang
 
 1. Buka tab **Actions** di repository.
-2. Pilih workflow **Deploy ke GitHub Pages** untuk commit yang baru dipush.
-3. Tunggu job **build** dan **deploy** berhasil, ditandai centang hijau.
+2. Pilih workflow **Deploy** untuk commit yang baru dipush.
+3. Tunggu job **build**, **vps**, dan **deploy** berhasil, ditandai centang hijau.
 4. Buka situs publik dan halaman **Tentang** atau **Privasi** dari footer.
 5. Pastikan email yang tampil adalah `ilyasistiqama@gmail.com`. Klik email untuk
    memeriksa alamat tujuan pada aplikasi email.
 
 Jika masih terlihat versi lama, coba **Ctrl+Shift+R** atau buka melalui jendela
-incognito. GitHub Pages dan service worker aplikasi dapat menyimpan versi lama.
+incognito. Service worker aplikasi dapat menyimpan versi lama.
 Jika Actions gagal, buka langkah berwarna merah dan baca pesan error pertama;
 push yang berhasil belum berarti deploy juga berhasil.
 
 Konfigurasi deploy sudah menyediakan:
 
-- `BASE_PATH`: otomatis mengikuti nama repository, saat ini `/pdfkit-id/`.
-- `VITE_SITE_URL`: nilai bawaan `https://ilyasistiqama.github.io/pdfkit-id`.
+- Job `vps`: `BASE_PATH=/` dan `VITE_SITE_URL` dari variabel repo `VPS_SITE_URL`.
+- Job `build` dan `deploy`: pengalih di `/pdfkit-id/`, mengikuti nama repository. Jangan mengganti nama repo:
+  alamat lama ikut mati.
 
 Tidak perlu mengisi ulang keduanya untuk alamat saat ini. Jika pernah membuat
 repository variable dengan nama yang sama, nilainya akan mengalahkan nilai
@@ -91,13 +94,16 @@ di komputer dan satu kali di HP sebelum membagikan situs secara luas.
 Contoh URL untuk tes refresh langsung:
 
 ```text
-https://ilyasistiqama.github.io/pdfkit-id/tools/merge-pdf/
-https://ilyasistiqama.github.io/pdfkit-id/faq/
+https://uruspdf.ilyasistiqama.id/tools/merge-pdf/
+https://uruspdf.ilyasistiqama.id/faq/
 ```
 
 Jika menemukan masalah, catat perangkat, browser, langkah pemicu, dan pesan error.
 
 ## 4. Daftarkan situs ke Google Search Console
+
+Properti `ilyasistiqama.id` sudah ada sejak 25 Desember 2026. Kalau jenisnya **Domain**, `uruspdf` sudah tercakup:
+langsung ke "Kirim sitemap". Langkah di bawah hanya untuk jenis lain.
 
 ### Tambahkan properti situs
 
@@ -107,14 +113,14 @@ Jika menemukan masalah, catat perangkat, browser, langkah pemicu, dan pesan erro
 4. Pilih **URL prefix / Awalan URL**, lalu masukkan:
 
    ```text
-   https://ilyasistiqama.github.io/pdfkit-id/
+   https://uruspdf.ilyasistiqama.id/
    ```
 
 5. Lanjutkan ke verifikasi dan pilih metode **HTML tag / Tag HTML**.
 6. Salin tag verifikasi yang diberikan Google.
 
 Metode URL prefix dapat diverifikasi melalui tag HTML. Properti Domain memakai
-verifikasi DNS; untuk alamat proyek GitHub Pages ini gunakan URL prefix.
+verifikasi DNS.
 Lihat [panduan verifikasi resmi Google](https://support.google.com/webmasters/answer/9008080).
 
 ### Pasang tag verifikasi
@@ -153,7 +159,7 @@ Sumber: [verifikasi dengan tag HTML](https://support.google.com/webmasters/answe
    Jika kolom meminta URL lengkap, gunakan:
 
    ```text
-   https://ilyasistiqama.github.io/pdfkit-id/sitemap.xml
+   https://uruspdf.ilyasistiqama.id/sitemap.xml
    ```
 
 4. Klik **Submit / Kirim**.
@@ -219,17 +225,16 @@ Setelan server yang wajib ada, karena setelan situs statis biasa merusak aplikas
 - CSP melarang skrip di dalam HTML dan koneksi ke alamat lain. Skrip kecil ditaruh di `public/`, bukan di `index.html`
   (dijaga `npm run test:pages`). AdSense dan analitik perlu ditambahkan ke CSP lebih dulu.
 
-Sesudah alamat baru terbukti jalan:
+Alamat baru hidup sejak 27 Desember 2026. Selama `VPS_SITE_URL` terisi, GitHub Pages hanya menerbitkan pengalih buatan
+`scripts/redirect-site.mjs`. `sw.js` di dalamnya menghapus simpanan aplikasi lama setelah semua tabnya ditutup, jadi
+dokumen yang sedang dikerjakan tidak hilang. Repo harus tetap publik supaya pengalih ini hidup: di paket GitHub Free,
+Pages hanya untuk repo publik.
 
-- [ ] Ubah job Pages supaya hanya menerbitkan halaman pengalih ke alamat baru, dengan `sw.js` yang menghapus dirinya
-      sendiri. Tanpa itu, aplikasi yang sudah terpasang terus membuka versi lama dari simpanannya.
-- [ ] Ganti tautan di README, portofolio, dan profil GitHub.
-- [ ] Daftarkan alamat baru ke Search Console.
+- [ ] Kirim sitemap alamat baru ke Search Console.
 
 ### Iklan di alamat github.io
 
-Selama UrusPDF masih di `https://ilyasistiqama.github.io/pdfkit-id/`, biarkan variabel
-AdSense kosong. `ilyasistiqama.github.io` dipakai bersama oleh beberapa proyek, dan
+Jangan memasang iklan di alamat lama. `ilyasistiqama.github.io` dipakai bersama oleh beberapa proyek, dan
 AdSense menerima pengajuan untuk alamat `ilyasistiqama.github.io` tanpa path `/pdfkit-id/`.
 `ads.txt` untuk alamat itu juga perlu tersedia di `https://ilyasistiqama.github.io/ads.txt`.
 [Format URL AdSense](https://support.google.com/adsense/answer/2784438) ·
@@ -237,7 +242,7 @@ AdSense menerima pengajuan untuk alamat `ilyasistiqama.github.io` tanpa path `/p
 
 ### AdSense untuk UrusPDF di subdomain
 
-`ilyasistiqama.id` sudah dipakai untuk situs profil dan tetap bebas iklan. Usulan alamat UrusPDF:
+`ilyasistiqama.id` sudah dipakai untuk situs profil dan tetap bebas iklan. Alamat UrusPDF:
 `uruspdf.ilyasistiqama.id`, dengan unit iklan manual. Pemilik memutuskan pindah ke VPS pada
 27 Desember 2026; caranya di bagian "Deploy ke VPS" di bawah.
 
@@ -253,8 +258,8 @@ Pembayaran baru dikirim setelah saldo mencapai Rp1.300.000.
 Saat iklan dikonfigurasi, pilihan "simpan tanda tangan di browser" otomatis mati
 (`canPersistSensitiveData` di `src/web/signatureStore.ts`), jadi pengguna menggambar ulang tiap kunjungan.
 
-1. Arahkan `uruspdf.ilyasistiqama.id` ke deployment UrusPDF. Di repo UrusPDF, set variabel GitHub
-   Actions `BASE_PATH=/` dan `VITE_SITE_URL=https://uruspdf.ilyasistiqama.id`, lalu deploy ulang.
+1. Tambahkan domain iklan ke CSP di Nginx VPS. Jangan mengisi variabel `BASE_PATH` atau `VITE_SITE_URL`:
+   keduanya sudah diatur job `vps`, dan mengisinya merusak pengalih alamat lama.
 2. Di **AdSense → Sites → New site**, daftarkan domain utama `ilyasistiqama.id`. Pilih verifikasi
    **meta tag** dan pasang tag dari AdSense di `<head>` halaman profil `ilyasistiqama.id`. Gunakan
    tag verifikasi saja di profil. Ajukan peninjauan dan tunggu status **Ready**.
