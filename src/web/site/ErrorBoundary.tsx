@@ -1,11 +1,9 @@
 import { Component, type ReactNode } from 'react'
+import { isLoadFailure } from '../../core/online'
+import { ROUTE_EVENT } from '../../router'
 import { ProblemPage } from './ProblemPage'
 
 const RELOADED_KEY = 'ttd-pdf:reloaded-for-update'
-
-/** Berkas alat gagal dimuat: sedang luring, atau situs sudah diperbarui dan berkas lama sudah dihapus. */
-const isLoadFailure = (error: Error) =>
-  /dynamically imported module|importing a module script|error loading dynamically|unable to preload/i.test(error.message)
 
 /** Muat ulang sekali saja supaya tidak berputar terus bila masalahnya lain. */
 function reloadOnce() {
@@ -24,6 +22,19 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
 
   static getDerivedStateFromError(error: unknown) {
     return { error: error instanceof Error ? error : new Error(String(error)) }
+  }
+
+  // Pindah halaman sudah memasang boundary baru; ini untuk tautan ke halaman yang sama.
+  retry = () => {
+    if (this.state.error) this.setState({ error: null })
+  }
+
+  componentDidMount() {
+    window.addEventListener(ROUTE_EVENT, this.retry)
+  }
+
+  componentWillUnmount() {
+    window.removeEventListener(ROUTE_EVENT, this.retry)
   }
 
   componentDidCatch(error: Error) {

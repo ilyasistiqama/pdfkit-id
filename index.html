@@ -17,7 +17,13 @@
       // Dijalankan sebelum halaman digambar supaya tema dan bahasa tidak berkedip.
       try {
         var theme = localStorage.getItem('ttd-pdf:theme')
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.dataset.theme = theme
+          // Bilah browser ikut tema pilihan, bukan tema perangkat.
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+            meta.content = theme === 'dark' ? '#11100e' : '#f5f2ec'
+          })
+        }
         if (location.pathname === '%BASE_URL%' && localStorage.getItem('ttd-pdf:lang') === 'en') location.replace('%BASE_URL%en/')
       } catch (error) {}
     </script>

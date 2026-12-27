@@ -13,7 +13,7 @@ import { LANG, langPrefix } from './i18n'
 import { BASE_PATH, href } from './site/site'
 import { adsConfigured, isAdvertisingPath } from './site/ads'
 
-const ROUTE_EVENT = 'app:route'
+export const ROUTE_EVENT = 'app:route'
 
 /** Path saat ini tanpa base dan awalan bahasa, selalu diawali "/" dan tanpa garis miring akhir. */
 function readPath(): string {
@@ -29,7 +29,12 @@ function readPath(): string {
 export function navigate(to: string, options: { replace?: boolean } = {}) {
   if (typeof window === 'undefined') return
   const url = href(to)
-  if (window.location.pathname === url) return
+  // Menekan tautan ke halaman yang sama membawa ke atas dan memulihkan halaman yang sedang galat.
+  if (window.location.pathname === url) {
+    window.dispatchEvent(new Event(ROUTE_EVENT))
+    window.scrollTo({ top: 0 })
+    return
+  }
   if (adsConfigured() && isAdvertisingPath(readPath()) !== isAdvertisingPath(to)) {
     if (options.replace) window.location.replace(url)
     else window.location.assign(url)

@@ -21,10 +21,18 @@ const defaults: BatchTemplate = {
   initials: false, initialsPosition: 'bottom-left', initialsWidth: 12,
 }
 
+/** Template yang disimpan sebelum 26 Desember 2026 memakai nama posisi berbahasa Indonesia. */
+const OLD_POSITIONS: Record<string, BatchPosition> = {
+  'kiri-bawah': 'bottom-left', 'kanan-bawah': 'bottom-right', tengah: 'bottom-center', 'kiri-atas': 'top-left', 'kanan-atas': 'top-right',
+}
+const currentPosition = (name: string | undefined) => OLD_POSITIONS[name ?? ''] ?? name
+
 function parseTemplate(value: unknown): BatchTemplate | null {
   if (!value || typeof value !== 'object') return null
   const item = value as Partial<BatchTemplate>
-  const { position, pageMode, width, caption, initials, initialsPosition, initialsWidth } = item
+  const { pageMode, width, caption, initials, initialsWidth } = item
+  const position = currentPosition(item.position)
+  const initialsPosition = currentPosition(item.initialsPosition)
   if (typeof position !== 'string' || !Object.hasOwn(batchPositions, position) || !pageMode || !['first', 'last', 'all'].includes(pageMode) ||
     typeof width !== 'number' || !Number.isInteger(width) || width < 8 || width > 60 || !caption || typeof caption.name !== 'string' ||
     typeof caption.role !== 'string' || typeof caption.date !== 'string' || typeof initials !== 'boolean' ||

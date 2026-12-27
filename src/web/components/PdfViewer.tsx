@@ -141,7 +141,7 @@ export function PdfViewer({
       <nav
         ref={railRef}
         aria-label={t('Halaman dokumen', 'Document pages')}
-        className="hidden w-[88px] shrink-0 overflow-y-auto border-r border-line/60 px-2 py-3 lg:block"
+        className="hidden w-[88px] shrink-0 overflow-y-auto border-r border-line/60 bg-surface/60 px-2 py-3 lg:block"
       >
         <div className="space-y-2">
           {Array.from({ length: doc.numPages }, (_, index) => (
@@ -158,7 +158,7 @@ export function PdfViewer({
 
       <div
         ref={scrollRef}
-        className="h-full min-h-0 flex-1 overflow-auto overscroll-contain"
+        className="desk h-full min-h-0 flex-1 overflow-auto overscroll-contain"
         onPointerDown={(event) => {
           if (!(event.target as HTMLElement).closest('[data-overlay]')) onSelect(null)
         }}
@@ -364,7 +364,8 @@ function PageView({
       ref={pageRef}
       data-page={index}
       className={cx(
-        'relative shrink-0 rounded-[3px] bg-white ring-1 ring-line/80 shadow-[0_18px_40px_-28px_rgb(0_0_0/0.45)]',
+        'relative shrink-0 rounded-[3px] bg-white ring-1 ring-line/80 shadow-[0_2px_4px_rgb(0_0_0/0.08),0_24px_44px_-22px_rgb(0_0_0/0.5)]',
+        index === 0 && 'animate-enter',
         armed && 'cursor-crosshair',
       )}
       onClick={(event) => {
@@ -583,7 +584,7 @@ function Overlay({
           src={signature?.dataUrl}
           alt={signature?.kind === 'stamp' ? t('Stempel', 'Stamp') : t('Tanda tangan', 'Signature')}
           draggable={false}
-          className="pointer-events-none block w-full"
+          className="animate-land pointer-events-none block w-full"
           style={{ opacity: placement.opacity ?? 1 }}
         />
       )}

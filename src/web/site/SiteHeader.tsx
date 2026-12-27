@@ -25,7 +25,11 @@ export function SiteHeader() {
           <nav aria-label={t('Navigasi utama', 'Main navigation')} className="ml-auto hidden items-center gap-1 md:flex">
             {NAV.map((item) => <HeaderLink key={item.to} {...item} />)}
           </nav>
-          <div className="ml-auto flex items-center gap-1 md:ml-2"><InstallButton /><QuickSettings /></div>
+          <div className="ml-auto flex items-center gap-1 md:ml-2">
+            {/* Di layar tablet tempatnya hanya cukup untuk menu. Ajakan memasang tetap ada di beranda. */}
+            <span className="md:max-lg:hidden"><InstallButton /></span>
+            <QuickSettings />
+          </div>
         </div>
       </header>
 
@@ -45,7 +49,7 @@ function HeaderLink({ to, label }: Item) {
   const active = useIsActive(to)
   return (
     <Link to={to} aria-current={active ? 'page' : undefined}
-      className={cx('rounded-full px-4 py-2 text-sm font-medium transition', active ? 'bg-ink text-on-ink' : 'text-ink-soft hover:bg-sunken')}>
+      className={cx('rounded-full px-4 py-2 text-sm font-medium whitespace-nowrap transition', active ? 'bg-ink text-on-ink' : 'text-ink-soft hover:bg-sunken')}>
       {label}
     </Link>
   )

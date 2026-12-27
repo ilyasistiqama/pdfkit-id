@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { plural, t } from '../../i18n'
 import { fillFormPdf, readFormFields, type FormField, type FormValue } from '../../core/pdfOps'
 import { downloadBlob, pdfBlob } from '../../core/download'
+import { explain } from '../../core/online'
 import { Link } from '../../router'
 import { trackDownload } from '../../site/analytics'
 import { confirmSignedPdfChange, SignedPdfNotice } from './SignedPdfNotice'
@@ -55,7 +56,7 @@ export function FillFormTool() {
       trackDownload('fill-pdf-form')
       setDone(t('PDF terisi sudah diunduh. Buka hasilnya untuk memeriksa isian.', 'Your filled-in PDF is downloaded. Open it to check your answers.'))
     } catch (error) {
-      setError(error instanceof Error && error.cause ? error.message : t('Gagal menyimpan isian. Coba lagi dengan berkas lain.', 'Your answers could not be saved. Try again with another file.'))
+      setError(explain(error, error instanceof Error && error.cause ? error.message : t('Gagal menyimpan isian. Coba lagi dengan berkas lain.', 'Your answers could not be saved. Try again with another file.')))
     } finally {
       setBusy(false)
     }

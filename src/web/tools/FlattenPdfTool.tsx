@@ -2,7 +2,7 @@ import { pagesText, plural, t } from '../../i18n'
 import { explain } from '../../core/online'
 import { useState } from 'react'
 import { downloadBlob, pdfBlob } from '../../core/download'
-import { countFlattenable, flattenPdf } from '../../core/flattenPdf'
+import { countFlattenable, FlattenError, flattenPdf } from '../../core/flattenPdf'
 import { baseName } from '../../core/pdfOps'
 import { trackDownload } from '../../site/analytics'
 import { useToolPdf } from './PdfToolPreview'
@@ -35,7 +35,7 @@ export default function FlattenPdfTool() {
         `${[fields && `${fields} form ${plural(fields, 'field')}`, notes && `${notes} ${plural(notes, 'note')}`].filter(Boolean).join(' and ')} merged into the page.`,
       ))
     } catch (cause) {
-      setError(explain(cause, cause instanceof Error && cause.message.startsWith('PDF') ? cause.message : t('PDF belum bisa diratakan. Coba berkas lain.', 'The PDF could not be flattened. Try another file.')))
+      setError(explain(cause, cause instanceof FlattenError ? cause.message : t('PDF belum bisa diratakan. Coba berkas lain.', 'The PDF could not be flattened. Try another file.')))
     } finally {
       setBusy(false)
     }

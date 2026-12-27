@@ -4,6 +4,7 @@ import { plural, t } from '../../i18n'
 import { Link } from '../../router'
 import { ARTICLES, ARTICLES_INDEX, searchTools, TOOL_GROUPS, TOOLS, type ToolGroup, type ToolMeta } from '../../site/routes'
 import { AdSlot } from './AdSlot'
+import { articleTool } from './ArticlePage'
 import { FAQ_ITEMS_EXPORT } from './InfoPages'
 import { InstallCard } from './InstallCard'
 import { ToolIcon } from './ToolIcon'
@@ -24,7 +25,7 @@ export function HomeExtras() {
     <>
       <InstallCard />
       <div className="mx-auto grid w-full max-w-6xl gap-12 px-5 pt-16 lg:grid-cols-2 lg:gap-16">
-        <section aria-labelledby="common-questions">
+        <section aria-labelledby="common-questions" className="reveal">
           <h2 id="common-questions" className="font-serif text-2xl tracking-tight">{t('Yang sering ditanyakan', 'Common questions')}</h2>
           <dl className="mt-4 divide-y divide-line border-y border-line">
             {FAQ_ITEMS_EXPORT.filter(({ q }) => HOME_QUESTIONS.some((start) => q.startsWith(start))).map(({ q, a }) => (
@@ -37,7 +38,7 @@ export function HomeExtras() {
           <MoreLink to="/faq">{t('Buka halaman Bantuan', 'Open the Help page')}</MoreLink>
         </section>
 
-        <section aria-labelledby="short-guides">
+        <section aria-labelledby="short-guides" className="reveal">
           <h2 id="short-guides" className="font-serif text-2xl tracking-tight">{t('Panduan singkat', 'Short guides')}</h2>
           <ul className="mt-4 divide-y divide-line border-y border-line">
             {ARTICLES.slice(0, 5).map((article) => (
@@ -58,10 +59,11 @@ export function HomeExtras() {
 
 function ToolCard({ tool }: { tool: ToolMeta }) {
   return (
-    <Link to={`/tools/${tool.slug}`} className="group flex h-full gap-3.5 rounded-2xl bg-surface p-4 ring-1 ring-line transition hover:ring-gold/60">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-gold-soft text-gold"><ToolIcon name={tool.icon} /></span>
+    <Link to={`/tools/${tool.slug}`} data-tone={tool.group}
+      className="group flex h-full gap-3.5 rounded-2xl bg-surface p-4 ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-18px_rgb(0_0_0/0.45)] hover:ring-tone/50 active:scale-[0.99]">
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-tone-soft text-tone transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110"><ToolIcon name={tool.icon} /></span>
       <span className="min-w-0">
-        <span className="block font-medium group-hover:text-gold">{tool.name}</span>
+        <span className="block font-medium group-hover:text-tone">{tool.name}</span>
         <span className="mt-0.5 block text-sm leading-snug text-muted">{tool.tagline}</span>
       </span>
     </Link>
@@ -110,7 +112,7 @@ export function ToolsIndex() {
         </section>
       ) : (
         (Object.keys(TOOL_GROUPS) as ToolGroup[]).map((group) => (
-          <section key={group} aria-labelledby={`grup-${group}`} className="mt-9 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6 lg:border-t lg:border-line lg:pt-7">
+          <section key={group} aria-labelledby={`grup-${group}`} className="reveal mt-9 lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-6 lg:border-t lg:border-line lg:pt-7">
             <h2 id={`grup-${group}`} className="font-serif text-xl leading-snug tracking-tight">{TOOL_GROUPS[group]}</h2>
             <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:mt-0">
               {TOOLS.filter((tool) => tool.group === group).map((tool) => <li key={tool.slug}><ToolCard tool={tool} /></li>)}
@@ -130,16 +132,25 @@ export function ArticlesIndex() {
       <h1 className="font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">{ARTICLES_INDEX.title}</h1>
       <p className="mt-3 leading-relaxed text-ink-soft">{ARTICLES_INDEX.description}</p>
 
-      <ul className="mt-6 divide-y divide-line border-y border-line">
-        {ARTICLES.map((article) => (
-          <li key={article.slug}>
-            <Link to={`/guides/${article.slug}`} className="group block py-5">
-              <h2 className="font-serif text-xl leading-snug tracking-tight group-hover:text-gold">{article.title}</h2>
-              <p className="mt-1.5 leading-relaxed text-ink-soft">{article.description}</p>
-              <p className="mt-1.5 text-sm text-muted">{article.readingMinutes}{t(' menit baca', ' min read')}</p>
-            </Link>
-          </li>
-        ))}
+      <ul className="mt-6 space-y-3">
+        {ARTICLES.map((article) => {
+          const tool = articleTool(article.slug)
+          return (
+            <li key={article.slug} data-tone={tool?.group ?? 'sign'} className="reveal">
+              <Link to={`/guides/${article.slug}`}
+                className="group flex gap-4 rounded-2xl bg-surface p-4 ring-1 ring-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_26px_-18px_rgb(0_0_0/0.45)] hover:ring-tone/50 sm:p-5">
+                <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-tone-soft text-tone transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110">
+                  <ToolIcon name={tool?.icon ?? 'pen'} className="size-6" />
+                </span>
+                <span className="min-w-0">
+                  <h2 className="font-serif text-xl leading-snug tracking-tight group-hover:text-tone">{article.title}</h2>
+                  <p className="mt-1.5 leading-relaxed text-ink-soft">{article.description}</p>
+                  <p className="mt-1.5 text-sm text-muted">{article.readingMinutes}{t(' menit baca', ' min read')}</p>
+                </span>
+              </Link>
+            </li>
+          )
+        })}
       </ul>
 
       <AdSlot slot="content" className="mt-8" />

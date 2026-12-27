@@ -145,8 +145,13 @@ export function ToolIntro({ tool }: { tool: ToolMeta }) {
       <Link to="/tools" className="-ml-1.5 inline-flex min-h-11 items-center gap-1 text-sm font-medium text-gold hover:underline">
         <ChevronLeft className="size-4.5" aria-hidden />{t(' Semua alat', ' All tools')}
       </Link>
-      <h1 className="mt-1 font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">{tool.name}</h1>
-      <p className="mt-1.5 text-[1.06rem] leading-relaxed text-ink-soft">{tool.tagline}</p>
+      <div data-tone={tool.group} className="mt-1 flex items-start gap-4">
+        <span className="mt-1 grid size-12 shrink-0 place-items-center rounded-2xl bg-tone-soft text-tone sm:size-14"><ToolIcon name={tool.icon} className="size-6 sm:size-7" /></span>
+        <div>
+          <h1 className="font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.6rem]">{tool.name}</h1>
+          <p className="mt-1 text-[1.06rem] leading-relaxed text-ink-soft">{tool.tagline}</p>
+        </div>
+      </div>
     </div>
   )
 }
@@ -158,7 +163,7 @@ export function ToolFooter({ tool }: { tool: ToolMeta }) {
     <div className="mx-auto w-full max-w-3xl px-5 pb-4">
       <PrivacyLine className="mt-5" />
 
-      <section aria-labelledby="how-to-use" className="mt-12 border-t border-line pt-8">
+      <section aria-labelledby="how-to-use" className="reveal mt-12 border-t border-line pt-8">
         <h2 id="how-to-use" className="font-serif text-2xl tracking-tight">{t('Cara pakai', 'How to use it')}</h2>
         <ol className="mt-4 space-y-3.5">
           {STEPS[tool.slug].map((step, index) => (
@@ -171,13 +176,13 @@ export function ToolFooter({ tool }: { tool: ToolMeta }) {
         <p className="mt-5 leading-relaxed text-ink-soft">{tool.description}</p>
       </section>
 
-      <section aria-labelledby="related-tools" className="mt-10">
+      <section aria-labelledby="related-tools" data-tone={tool.group} className="reveal mt-10">
         <h2 id="related-tools" className="font-serif text-2xl tracking-tight">{t('Mungkin Anda juga perlu', 'You may also need')}</h2>
         <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
           {related.map((item) => (
             <li key={item.slug}>
-              <Link to={`/tools/${item.slug}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 font-medium ring-1 ring-line transition hover:ring-gold/60">
-                <ToolIcon name={item.icon} className="size-5 shrink-0 text-gold" /> {item.name}
+              <Link to={`/tools/${item.slug}`} className="flex min-h-14 items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 font-medium ring-1 ring-line transition hover:ring-tone/50">
+                <ToolIcon name={item.icon} className="size-5 shrink-0 text-tone" /> {item.name}
               </Link>
             </li>
           ))}

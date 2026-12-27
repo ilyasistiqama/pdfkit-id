@@ -10,7 +10,8 @@ const year = new Date().getFullYear()
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-line bg-surface/50 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+    <footer className="relative mt-24 border-t border-line bg-surface/80 pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0">
+      <div aria-hidden className="wave absolute inset-x-0 -top-7 opacity-45" />
       <div className="mx-auto w-full max-w-6xl px-5 py-10">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>

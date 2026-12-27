@@ -1,5 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react'
-import { CircleCheck, Download, Share2, X } from 'lucide-react'
+import { Download, Share2, X } from 'lucide-react'
 import { t } from '../../i18n'
 import { canShareFile, downloadBlob, formatBytes, shareFile } from '../../core/download'
 import { onResultChange, readResult, rememberResult } from '../../core/lastResult'
@@ -16,9 +16,12 @@ export function ResultBar({ className }: { className?: string }) {
   const shareable = canShareFile(blob, name)
 
   return (
-    <section aria-label={t('Hasil terakhir', 'Latest result')} className={cx('z-30 animate-fade rounded-2xl bg-surface p-4 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] ring-1 ring-ok/40', className)}>
+    <section aria-label={t('Hasil terakhir', 'Latest result')} className={cx('z-30 animate-enter rounded-2xl bg-surface p-4 shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)] ring-1 ring-ok/40', className)}>
       <div className="flex items-start gap-3">
-        <CircleCheck className="mt-0.5 size-6 shrink-0 text-ok" strokeWidth={1.9} aria-hidden />
+        <svg viewBox="0 0 24 24" className="animate-tick mt-0.5 size-6 shrink-0" aria-hidden>
+          <circle cx="12" cy="12" r="11" className="fill-ok" />
+          <path d="M7 12.5l3.4 3.4L17 9" pathLength={1} className="fill-none stroke-surface" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
         <div className="min-w-0 flex-1">
           <p className="font-medium">{t('Selesai, sudah diunduh', 'Done, your file is downloaded')}</p>
           <p className="truncate text-sm text-muted">{name} · {formatBytes(blob.size)}</p>

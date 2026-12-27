@@ -29,6 +29,10 @@
   --on-ink: #f7f3ea;
   --ok: #2f6b4f;
   --loss: #a23b2e;
+  --sheet: #fffefb;
+  --sheet-back: #e4d9c4;
+  --desk: #e9e3d7;
+  --desk-line: #d9d0bf;
 }
 
 :root {
@@ -46,6 +50,60 @@
     --on-ink: #11100e;
     --ok: #7fbf9c;
     --loss: #e08b7d;
+    --sheet: #ece7dc;
+    --sheet-back: #4a4031;
+    --desk: #1b1a16;
+    --desk-line: #29261f;
+  }
+}
+
+/* Tiap kelompok alat punya warna sendiri supaya mudah dikenali. Dipasang lewat data-tone. */
+[data-tone] {
+  --tone: #2746a6;
+  --tone-soft: #e5eaf9;
+  @variant dark {
+    --tone: #a3b7ff;
+    --tone-soft: #1d2545;
+  }
+}
+[data-tone='scan'] {
+  --tone: #11687a;
+  --tone-soft: #d9eef1;
+  @variant dark {
+    --tone: #7fcfdd;
+    --tone-soft: #11303a;
+  }
+}
+[data-tone='convert'] {
+  --tone: #7b3f86;
+  --tone-soft: #f3e4f4;
+  @variant dark {
+    --tone: #dba9e2;
+    --tone-soft: #331d38;
+  }
+}
+[data-tone='pages'] {
+  --tone: #8a5200;
+  --tone-soft: #fbe8c8;
+  @variant dark {
+    --tone: #ecbd6b;
+    --tone-soft: #34260d;
+  }
+}
+[data-tone='size'] {
+  --tone: #2a6a4b;
+  --tone-soft: #dbeee2;
+  @variant dark {
+    --tone: #84c9a3;
+    --tone-soft: #143022;
+  }
+}
+[data-tone='protect'] {
+  --tone: #a5352a;
+  --tone-soft: #f9e2de;
+  @variant dark {
+    --tone: #f29d90;
+    --tone-soft: #3a1a16;
   }
 }
 
@@ -62,6 +120,8 @@
   --color-on-ink: var(--on-ink);
   --color-ok: var(--ok);
   --color-loss: var(--loss);
+  --color-tone: var(--tone);
+  --color-tone-soft: var(--tone-soft);
 
   /* Sedikit lebih besar dari bawaan supaya nyaman dibaca di HP. */
   --text-xs: 0.8125rem;
@@ -152,6 +212,210 @@
     0 6px,
     6px -6px,
     -6px 0;
+}
+
+/* Garis ukir halus seperti pada surat berharga. */
+@utility guilloche {
+  background-color: var(--gold);
+  mask: url('./assets/guilloche.svg') center / contain no-repeat;
+}
+
+@utility wave {
+  height: 1.5rem;
+  background-color: var(--gold);
+  mask: url('./assets/wave.svg') left center / auto 100% repeat-x;
+}
+
+/* Alas kerja di belakang halaman PDF. Ikut bergulir bersama dokumennya. */
+@utility desk {
+  background-color: var(--desk);
+  background-image: linear-gradient(var(--desk-line) 1px, transparent 1px), linear-gradient(90deg, var(--desk-line) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-attachment: local;
+}
+
+.scene-ink {
+  fill: none;
+  stroke: #2746a6;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.scene-sheet {
+  transform: rotate(-3deg);
+  transform-origin: 50% 60%;
+}
+.scene-sheet-back {
+  transform: rotate(5deg);
+  transform-origin: 50% 60%;
+}
+.scene-shadow {
+  filter: blur(10px);
+}
+.scene-chip {
+  filter: drop-shadow(0 10px 16px rgb(0 0 0 / 0.16));
+}
+.scene-stamp {
+  mix-blend-mode: multiply;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* Pena hanya terlihat saat menulis. */
+.scene-pen {
+  opacity: 0;
+}
+
+/* Semua gerak hiasan. Yang memilih gerak dikurangi mendapat tampilan diam yang sama lengkapnya. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .scene-loop {
+    animation: var(--loop) 9s linear 0.4s 3 both;
+  }
+  .scene-pen {
+    opacity: 1;
+  }
+  .scene-pen > .scene-loop {
+    animation-timing-function: ease;
+  }
+  /* Putaran latar hanya di layar lebar supaya baterai HP hemat. */
+  @media (width >= 64rem) {
+    .guilloche {
+      animation: turn 240s linear infinite;
+    }
+  }
+  .animate-enter {
+    animation: rise 0.38s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .animate-land {
+    animation: land 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+  .animate-attention {
+    animation: attention 0.9s ease-in-out 0.25s 2;
+  }
+  .animate-tick path {
+    stroke-dasharray: 1;
+    animation: tick 0.5s 0.12s ease-out both;
+  }
+  .busy-sheen {
+    position: relative;
+    overflow: hidden;
+  }
+  .busy-sheen::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.28) 50%, transparent 70%);
+    animation: sheen 1.4s linear infinite;
+  }
+  /* Muncul perlahan saat digulir masuk layar. Browser lama langsung menampilkannya. */
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes pen-show {
+  0%,
+  6% {
+    opacity: 0;
+    transform: translate(26px, -34px);
+  }
+  10%,
+  44% {
+    opacity: 1;
+    transform: none;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    transform: translate(26px, -34px);
+  }
+}
+
+@keyframes stamp-land {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  50% {
+    opacity: 0;
+    transform: scale(1.9);
+  }
+  52.5% {
+    opacity: 1;
+    transform: scale(0.94);
+  }
+  54%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes chip-in {
+  0% {
+    opacity: 1;
+  }
+  4%,
+  59% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  63%,
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes attention {
+  30% {
+    transform: rotate(-7deg) scale(1.05);
+  }
+  65% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes tick {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
 }
 
 /* iOS memperbesar layar sendiri saat kolom bertulisan di bawah 16px disentuh. */

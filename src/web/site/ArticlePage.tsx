@@ -90,7 +90,7 @@ const BODIES: Record<string, ArticleBody> = {
         callout: t('Izin cetak, salin, dan ubah dipatuhi aplikasi PDF pada umumnya, tetapi bukan pengaman mutlak. Untuk data yang tidak boleh dilihat penerima, gunakan sensor.', 'Most PDF apps respect print, copy, and edit permissions, but they are not absolute protection. For information the recipient must not see, use redaction.'),
       },
     ],
-    cta: { label: t('Buka Kunci PDF', 'Unlock PDF'), to: '/tools/lock-pdf' },
+    cta: { label: t('Buka alat Kunci PDF', 'Open Lock PDF'), to: '/tools/lock-pdf' },
   },
   'convert-pdf-to-word': {
     intro:
@@ -415,6 +415,12 @@ const BODIES: Record<string, ArticleBody> = {
     closing:
       t('Selesaikan penyuntingan dan periksa posisi tanda tangan pada PDF akhir sebelum membagikannya.', "Finish editing and check the signature's position in the final PDF before you share it."),
   },
+}
+
+/** Alat utama sebuah panduan, untuk ikon dan warnanya di daftar. */
+export const articleTool = (slug: ArticleMeta['slug']) => {
+  const first = BODIES[slug].blocks.flatMap((block) => ('tools' in block && block.tools) || [])[0]
+  return TOOLS.find((tool) => tool.slug === first)
 }
 
 const toolNames = new Map(TOOLS.map((tool) => [tool.slug, tool.name]))

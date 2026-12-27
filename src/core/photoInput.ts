@@ -29,6 +29,9 @@ export function detectPhotoType(bytes: Uint8Array) {
   return null
 }
 
+/** Foto terbuka, tetapi tidak ada tulisan yang terbaca. */
+export class NoTextError extends Error {}
+
 export function unknownPhotoError() {
   return new Error(t(`Format gambar tidak dikenali. Gunakan ${PHOTO_HINT}.`, `Image format not recognized. Use ${PHOTO_HINT}.`))
 }

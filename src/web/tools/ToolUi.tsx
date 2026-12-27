@@ -1,6 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Loader2, X } from 'lucide-react'
-import { t } from '../../i18n'
+import { plural, t } from '../../i18n'
 import { formatBytes } from '../../core/download'
 import { PickContent, pickAreaClass, useDropArea } from '../components/PickArea'
 import { btnPrimary, cx } from '../ui'
@@ -71,7 +71,7 @@ export function FileList({
       {files.map((file, index) => (
         <li
           key={`${file.name}-${index}`}
-          className="flex items-center gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line/70"
+          className="animate-enter flex items-center gap-2 rounded-xl bg-surface px-3 py-2 ring-1 ring-line/70"
         >
           <span className="grid size-6 shrink-0 place-items-center rounded-md bg-sunken text-xs font-semibold text-muted tabular-nums">
             {index + 1}
@@ -134,7 +134,7 @@ export function ActionButton({
       type="button"
       onClick={onClick}
       disabled={busy || disabled}
-      className={cx(btnPrimary, 'w-full')}
+      className={cx(btnPrimary, 'w-full', busy && 'busy-sheen')}
     >
       {busy && <Loader2 className="size-5 animate-spin" />}
       {busy ? (busyLabel ?? t('Memproses…', 'Processing…')) : children}
@@ -173,7 +173,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 export const inputClass =
   'h-12 w-full rounded-xl bg-surface px-3.5 text-base outline-none ring-1 ring-line focus:ring-2 focus:ring-gold/60'
 
-export function Progress({ value, total, unit = 'halaman' }: { value: number; total: number; unit?: string }) {
+export function Progress({ value, total, unit = t('halaman', plural(total, 'page')) }: { value: number; total: number; unit?: string }) {
   if (!total) return null
   const percent = Math.round((value / total) * 100)
   return (

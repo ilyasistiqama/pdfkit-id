@@ -299,7 +299,7 @@ export function Workspace(props: Props) {
               </button>
             </div>
 
-            <button type="button" onClick={props.onExport} disabled={!canDownload} className={cx(btnPrimary, 'ml-2 max-lg:hidden')}>
+            <button type="button" onClick={props.onExport} disabled={!canDownload} className={cx(btnPrimary, 'ml-2 max-lg:hidden', props.exporting && 'busy-sheen')}>
               {downloadContent}
             </button>
           </div>

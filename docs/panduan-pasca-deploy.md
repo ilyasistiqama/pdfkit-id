@@ -1,7 +1,7 @@
-# Panduan Pasca Deploy PDFKit ID
+# Panduan Pasca Deploy UrusPDF
 
 Panduan untuk melanjutkan pengelolaan situs setelah deploy pertama ke GitHub Pages.
-Diperbarui 20 November 2026.
+Diperbarui 27 Desember 2026.
 
 ## Alamat penting
 
@@ -206,41 +206,54 @@ Sumber: [menghubungkan situs ke AdSense](https://support.google.com/adsense/answ
 
 ### Iklan di alamat github.io
 
-Selama PDFKit masih di `https://ilyasistiqama.github.io/pdfkit-id/`, biarkan variabel
+Selama UrusPDF masih di `https://ilyasistiqama.github.io/pdfkit-id/`, biarkan variabel
 AdSense kosong. `ilyasistiqama.github.io` dipakai bersama oleh beberapa proyek, dan
 AdSense menerima pengajuan untuk alamat `ilyasistiqama.github.io` tanpa path `/pdfkit-id/`.
 `ads.txt` untuk alamat itu juga perlu tersedia di `https://ilyasistiqama.github.io/ads.txt`.
 [Format URL AdSense](https://support.google.com/adsense/answer/2784438) ·
 [Panduan crawling ads.txt](https://support.google.com/adsense/answer/7679060)
 
-### AdSense untuk PDFKit di subdomain
+### AdSense untuk UrusPDF di subdomain
 
-Setelah domain tersedia, gunakan `ilyasistiqama.id` untuk situs profil bebas iklan dan
-`pdfkit.ilyasistiqama.id` untuk PDFKit dengan unit iklan manual.
+`ilyasistiqama.id` sudah dipakai untuk situs profil dan tetap bebas iklan. Usulan alamat UrusPDF:
+`uruspdf.ilyasistiqama.id`, dengan unit iklan manual. Nama itu belum dibuat di DNS (dicek
+27 Desember 2026) dan menunggu keputusan pemilik.
 
-1. Arahkan `pdfkit.ilyasistiqama.id` ke deployment PDFKit. Di repo PDFKit, set variabel GitHub
-   Actions `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.ilyasistiqama.id`, lalu deploy ulang.
+Sebaiknya disajikan dari VPS. GitHub Pages masih mengizinkan sebagian monetisasi, tetapi tidak
+ditujukan untuk hosting usaha, dan aturannya tidak menyebut AdSense secara khusus.
+[Batas GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)
+
+Jangan pernah menekan iklan di situs sendiri atau meminta orang lain menekannya. Google bisa menahan
+pendapatan atau menutup akun. [Klik tidak valid](https://support.google.com/adsense/answer/16737)
+Pembayaran baru dikirim setelah saldo mencapai Rp1.300.000.
+[Batas pembayaran](https://support.google.com/adsense/answer/1709871)
+
+Saat iklan dikonfigurasi, pilihan "simpan tanda tangan di browser" otomatis mati
+(`canPersistSensitiveData` di `src/web/signatureStore.ts`), jadi pengguna menggambar ulang tiap kunjungan.
+
+1. Arahkan `uruspdf.ilyasistiqama.id` ke deployment UrusPDF. Di repo UrusPDF, set variabel GitHub
+   Actions `BASE_PATH=/` dan `VITE_SITE_URL=https://uruspdf.ilyasistiqama.id`, lalu deploy ulang.
 2. Di **AdSense → Sites → New site**, daftarkan domain utama `ilyasistiqama.id`. Pilih verifikasi
    **meta tag** dan pasang tag dari AdSense di `<head>` halaman profil `ilyasistiqama.id`. Gunakan
    tag verifikasi saja di profil. Ajukan peninjauan dan tunggu status **Ready**.
    [Aturan situs dan subdomain](https://support.google.com/adsense/answer/12170421) ·
    [Panduan verifikasi dan peninjauan](https://support.google.com/adsense/answer/12169212)
-3. Publikasikan baris `ads.txt` dari AdSense di `https://ilyasistiqama.id/ads.txt`. Build PDFKit
-   dapat menghasilkan file yang sama di `https://pdfkit.ilyasistiqama.id/ads.txt`. Crawler
+3. Publikasikan baris `ads.txt` dari AdSense di `https://ilyasistiqama.id/ads.txt`. Build UrusPDF
+   dapat menghasilkan file yang sama di `https://uruspdf.ilyasistiqama.id/ads.txt`. Crawler
    AdSense mulai dari domain utama, jadi pastikan file di `ilyasistiqama.id` dapat diakses publik.
    [Panduan crawling ads.txt](https://support.google.com/adsense/answer/7679060)
-4. Biarkan **Auto ads** mati. Pasang CMP TCF yang tersertifikasi Google dan mendukung pemasangan skrip mandiri, lalu isi `VITE_ADSENSE_CMP_SCRIPT` dengan URL HTTPS dari penyedia. Setelah situs **Ready**, isi ID publisher dan unit hanya di repo PDFKit. ID saja tidak mengaktifkan iklan. Unit hanya dicoba pada katalog dan panduan setelah persetujuan pengunjung dan sinyal CMP. [Persyaratan CMP Google](https://support.google.com/adsense/answer/13554116)
+4. Biarkan **Auto ads** mati. Pasang CMP TCF yang tersertifikasi Google dan mendukung pemasangan skrip mandiri, lalu isi `VITE_ADSENSE_CMP_SCRIPT` dengan URL HTTPS dari penyedia. Setelah situs **Ready**, isi ID publisher dan unit hanya di repo UrusPDF. ID saja tidak mengaktifkan iklan. Unit hanya dicoba pada katalog dan panduan setelah persetujuan pengunjung dan sinyal CMP. [Persyaratan CMP Google](https://support.google.com/adsense/answer/13554116)
 5. Verifikasi permintaan jaringan pada kunjungan baru, penolakan, persetujuan, dan pencabutan. Uji juga pembukaan alat dari panduan dan pastikan dokumen dibuka pada halaman baru tanpa skrip iklan.
 
 ### Privasi dan penyimpanan browser
 
-Gambar tanda tangan, preset workflow, dan template bisa dipakai dalam tab berjalan. Untuk mengizinkan penyimpanan antarsesi pada origin HTTPS khusus, set `BASE_PATH=/` dan `VITE_SIGNATURE_STORAGE_ORIGIN` dengan origin tanpa path, misalnya `https://pdfkit.ilyasistiqama.id`. Jangan set variabel ini untuk host yang juga dipakai proyek lain. Penyimpanan gambar tetap harus dipilih pengguna dan penyimpanan data sensitif dibatasi ke tab jika iklan dikonfigurasi. Salinan lama bisa ditinjau dan dihapus lewat halaman Privasi.
+Gambar tanda tangan, preset workflow, dan template bisa dipakai dalam tab berjalan. Untuk mengizinkan penyimpanan antarsesi pada origin HTTPS khusus, set `BASE_PATH=/` dan `VITE_SIGNATURE_STORAGE_ORIGIN` dengan origin tanpa path, misalnya `https://uruspdf.ilyasistiqama.id`. Jangan set variabel ini untuk host yang juga dipakai proyek lain. Penyimpanan gambar tetap harus dipilih pengguna dan penyimpanan data sensitif dibatasi ke tab jika iklan dikonfigurasi. Salinan lama bisa ditinjau dan dihapus lewat halaman Privasi.
 
 Analitik dan iklan punya pilihan terpisah. Uji pengiriman dan pencabutan analitik dengan penyedia pilihan sebelum produksi. Saat izin analitik dicabut, frame terisolasi ditutup tanpa memuat ulang alat.
 
 ### Status pendaftaran PSE
 
-Konfirmasikan klasifikasi PDFKit kepada Komdigi berdasarkan bentuk pengelola, layanan publik, dan data yang diproses. Jika klasifikasinya mewajibkan pendaftaran, siapkan data pengelola dan ikuti prosedur OSS sebelum tahap operasional yang relevan. [Kriteria PSE Lingkup Privat](https://pse.komdigi.go.id/panduan/kriteria-pendaftaran-pse-lingkup-privat)
+Konfirmasikan klasifikasi UrusPDF kepada Komdigi berdasarkan bentuk pengelola, layanan publik, dan data yang diproses. Jika klasifikasinya mewajibkan pendaftaran, siapkan data pengelola dan ikuti prosedur OSS sebelum tahap operasional yang relevan. [Kriteria PSE Lingkup Privat](https://pse.komdigi.go.id/panduan/kriteria-pendaftaran-pse-lingkup-privat)
 
 ### Konfigurasi AdSense
 

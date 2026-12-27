@@ -40,7 +40,7 @@ export function ProblemPage({ kind, detail }: { kind: ProblemKind; detail?: Reac
   const missing = kind === 'not-found'
   return (
     <div className="mx-auto w-full max-w-xl px-5 pt-14 pb-4 text-center sm:pt-20">
-      <span className="mx-auto grid size-18 place-items-center rounded-3xl bg-gold-soft text-gold"><Icon className="size-8" strokeWidth={1.6} aria-hidden /></span>
+      <span className="mx-auto grid size-18 place-items-center animate-attention rounded-3xl bg-gold-soft text-gold"><Icon className="size-8" strokeWidth={1.6} aria-hidden /></span>
       <h1 className="mt-6 font-serif text-[2rem] leading-tight tracking-tight sm:text-[2.4rem]">{title}</h1>
       <p className="mt-3 text-[1.06rem] leading-relaxed text-ink-soft">{body}</p>
 
@@ -61,9 +61,9 @@ export function ProblemPage({ kind, detail }: { kind: ProblemKind; detail?: Reac
           </h2>
           <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
             {FEATURED_TOOLS.filter(({ slug }) => slug !== 'lock-pdf').slice(0, 6).map((tool) => (
-              <li key={tool.slug}>
-                <Link to={`/tools/${tool.slug}`} className="flex min-h-13 items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 font-medium ring-1 ring-line transition hover:ring-gold/60">
-                  <ToolIcon name={tool.icon} className="size-5 shrink-0 text-gold" /> {tool.name}
+              <li key={tool.slug} data-tone={tool.group}>
+                <Link to={`/tools/${tool.slug}`} className="flex min-h-13 items-center gap-3 rounded-2xl bg-surface px-4 py-2.5 font-medium ring-1 ring-line transition hover:ring-tone/50">
+                  <ToolIcon name={tool.icon} className="size-5 shrink-0 text-tone" /> {tool.name}
                 </Link>
               </li>
             ))}

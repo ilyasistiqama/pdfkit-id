@@ -41,6 +41,26 @@
   hanya beranda yang terbuka saat luring. Urutannya dijaga plugin `prerenderPages` di `vite.config.ts`.
 - Mesin OCR dan qpdf tetap diunduh saat pertama dipakai; tanpa internet, alatnya menjelaskan hal itu.
 
+### Latar, warna, dan gerak
+
+- Latar garis ukir (`src/assets/guilloche.svg`, `wave.svg`) dipasang lewat utilitas `guilloche`, `wave`, dan `desk`
+  di `src/index.css`. Warnanya mengikuti tema karena berkasnya hanya dipakai sebagai topeng.
+- Adegan di beranda (`src/web/components/HeroScene.tsx`): pena menulis, stempel jatuh, lalu "Siap dikirim".
+  Berputar tiga kali lalu berhenti dalam keadaan lengkap. Nama dan nomor suratnya karangan.
+- Tiap kelompok alat punya warna sendiri lewat `data-tone`.
+- Semua gerak hiasan berada di dalam `prefers-reduced-motion: no-preference`. Gerak baru taruh di sana juga;
+  tampilan tanpa gerak harus tetap lengkap.
+
+### Hasil audit (27 Desember 2026)
+
+- PDF ke Word versi Inggris gagal total bila ada satu halaman scan tanpa tulisan, karena kasusnya dikenali dari
+  kalimat Indonesia. Kini memakai kelas galat (`NoTextError`, `FlattenError`). Jangan mencocokkan teks yang diterjemahkan.
+- Mesin yang gagal dimuat tidak lagi menyalahkan berkas pengguna, dan perangkat yang tidak sanggup dibedakan
+  dari internet yang putus (`engineError` di `src/core/online.ts`; galat aslinya ada di `cause`).
+- Beranda yang rusak kini pulih lewat tombol "Ke beranda".
+- Stempel dan template Tanda Tangan Massal yang tersimpan dengan nama lama tetap terbaca.
+- Sisa teks yang salah bahasa, tombol panduan mengunci PDF, menu di layar tablet, dan warna bilah browser dibetulkan.
+
 ## Penambahan fitur (24 Desember 2026)
 
 - **Layar tanda tangan** punya tiga panel: tanda tangan (dengan paraf semua halaman), teks & centang,
@@ -75,21 +95,22 @@
 
 ### 1. Domain dan hosting
 
-- [ ] Setelah `ilyasistiqama.id` tersedia, gunakan domain utama untuk profil dan arahkan `pdfkit.ilyasistiqama.id`
-      ke deployment PDFKit.
-- [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://pdfkit.ilyasistiqama.id` agar canonical, Open Graph,
+- [ ] `ilyasistiqama.id` sudah dipakai untuk profil. Putuskan alamat UrusPDF (usulan `uruspdf.ilyasistiqama.id`),
+      lalu arahkan ke deployment-nya. Alamat github.io lama perlu dialihkan; aplikasi yang sudah terpasang
+      dan simpanan di browser tidak ikut pindah.
+- [ ] Set `BASE_PATH=/` dan `VITE_SITE_URL=https://uruspdf.ilyasistiqama.id` agar canonical, Open Graph,
       `sitemap.xml`, dan `robots.txt` memakai URL final.
 - [ ] Bila pindah ke VPS: tambahkan header cache, kompresi Brotli, dan HTTP/2 atau HTTP/3 di reverse
       proxy (nginx/Caddy). Tidak wajib selama masih di GitHub Pages.
 
 ### 2. Akun iklan
 
-- [ ] Tunda aktivasi iklan selama PDFKit memakai `ilyasistiqama.github.io/pdfkit-id/`.
+- [ ] Tunda aktivasi iklan selama UrusPDF memakai `ilyasistiqama.github.io/pdfkit-id/`.
 - [ ] Daftarkan `ilyasistiqama.id` ke AdSense, verifikasi dengan meta tag di situs profil, dan tunggu
       status **Ready**. Publikasikan `ads.txt` di `https://ilyasistiqama.id/ads.txt`.
 - [ ] Biarkan Auto ads mati. Setelah **Ready**, isi `VITE_ADSENSE_CLIENT`,
-      `VITE_ADSENSE_SLOT_CONTENT`, dan `VITE_ADSENSE_CMP_SCRIPT` hanya di repo PDFKit. Ikuti
-      [panduan AdSense untuk PDFKit di subdomain](panduan-pasca-deploy.md#adsense-untuk-pdfkit-di-subdomain).
+      `VITE_ADSENSE_SLOT_CONTENT`, dan `VITE_ADSENSE_CMP_SCRIPT` hanya di repo UrusPDF. Ikuti
+      [panduan AdSense untuk UrusPDF di subdomain](panduan-pasca-deploy.md#adsense-untuk-uruspdf-di-subdomain).
 - [ ] Uji pilihan dan pencabutan izin. Pastikan permintaan iklan menunggu sinyal CMP dan alat terbuka
       tanpa skrip iklan.
 - [ ] Siapkan jaringan iklan cadangan (mis. Ezoic/Mediavine sesuai syarat trafik) agar suspend
@@ -107,7 +128,7 @@
 ### 4. Kepatuhan privasi lanjutan
 
 - [ ] Verifikasi CMP bersertifikat Google dan uji sinyal TCF sebelum penayangan.
-- [ ] Konfirmasi status PSE Lingkup Privat PDFKit ke Komdigi. Lanjutkan melalui OSS jika diwajibkan.
+- [ ] Konfirmasi status PSE Lingkup Privat UrusPDF ke Komdigi. Lanjutkan melalui OSS jika diwajibkan.
 - [ ] Tinjau ulang kebijakan privasi setelah venue iklan dan analytics final dipilih.
 
 ### 5. Pengujian perangkat nyata

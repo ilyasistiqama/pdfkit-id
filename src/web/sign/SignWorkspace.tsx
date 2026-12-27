@@ -6,6 +6,7 @@ import { clamp, cornerRect, type SignRect } from '../../core/geometry'
 import { newId } from '../../core/id'
 import { downloadBlob, pdfBlob } from '../../core/download'
 import { rememberResult } from '../../core/lastResult'
+import { explain } from '../../core/online'
 import { markAspect, placementAspect, textMark } from '../../core/marks'
 import type { Mark, Placement, Signature } from '../../core/types'
 import { FileDrop } from '../components/FileDrop'
@@ -33,7 +34,7 @@ const readError = (error: unknown) => {
     return t('PDF ini dikunci kata sandi. Buka kuncinya dulu, lalu coba lagi.', 'This PDF is locked with a password. Unlock it first, then try again.')
   }
   if (message === RESTRICTED) return message
-  return t('PDF tidak bisa dibuka. Pastikan berkasnya utuh.', 'This PDF could not be opened. Make sure the file is complete.')
+  return explain(error, t('PDF tidak bisa dibuka. Pastikan berkasnya utuh.', 'This PDF could not be opened. Make sure the file is complete.'))
 }
 
 type PageSize = { w: number; h: number }
@@ -41,7 +42,7 @@ type PageSize = { w: number; h: number }
 interface Props {
   /** true saat dokumen terbuka: sembunyikan header/footer situs agar fokus ke lembar kerja. */
   onImmersiveChange?: (immersive: boolean) => void
-  /** panel yang terbuka pertama kali; selain `ttd` dipakai halaman alat tersendiri */
+  /** panel yang terbuka pertama kali; selain `signature` dipakai halaman alat tersendiri */
   mode?: PanelTab
 }
 

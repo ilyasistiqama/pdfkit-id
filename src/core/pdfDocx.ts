@@ -7,6 +7,7 @@ import { OPS, Util, type PDFDocumentProxy, type PDFPageProxy } from 'pdfjs-dist'
 import { t } from '../i18n'
 import { canvasPng, renderPdfCanvas } from './pdfCanvas'
 import type { OcrLanguage } from './photoOcr'
+import { NoTextError } from './photoInput'
 import { CELL_GAP, readRuns } from './pdfText'
 import { wordSegments, type Rule, type WordBlock, type WordRow, type WordRun, type WordTextBlock } from './pdfWordLayout'
 
@@ -343,7 +344,7 @@ export async function pdfToWord(
         try {
           const layout = await read?.(url).catch((error: unknown) => {
             signal.throwIfAborted()
-            if (error instanceof Error && /Teks belum terbaca/.test(error.message)) return null
+            if (error instanceof NoTextError) return null
             throw error
           })
           sections[index] = [await photoWordSection(layout

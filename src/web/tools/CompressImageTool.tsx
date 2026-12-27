@@ -154,7 +154,7 @@ export default function CompressImageTool() {
       </fieldset>
 
       {invalidTarget && <Status tone="info">{t('Masukkan ukuran minimal 2 KB.', 'Enter at least 2 KB.')}</Status>}
-      {busy && <Progress value={progress.done} total={progress.total} unit={t('foto', '{<:photo|photos}')} />}
+      {busy && <Progress value={progress.done} total={progress.total} unit={t('foto', plural(progress.total, 'photo'))} />}
       <ActionButton busy={busy} disabled={!files.length || invalidTarget} onClick={() => void run()} busyLabel={t('Mengompres…', 'Compressing…')}>
         {t('Kompres ', 'Compress ')}{files.length > 1 ? t(`${files.length} foto`, `${files.length} ${plural(files.length, 'photo')}`) : t('foto', 'photo')}{t(' ke ', ' to ')}{format.toUpperCase()}
       </ActionButton>

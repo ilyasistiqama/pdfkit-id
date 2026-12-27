@@ -2,6 +2,9 @@ import { PDFDocument, PDFName, PDFArray, PDFDict } from 'pdf-lib'
 import { t } from '../i18n'
 import { INPUT, OUTPUT, runQpdf } from './qpdf'
 
+/** Berkasnya yang bermasalah; pesannya layak ditampilkan apa adanya. */
+export class FlattenError extends Error {}
+
 const SUBTYPE = PDFName.of('Subtype')
 const LINK = PDFName.of('Link')
 const POPUP = PDFName.of('Popup')
@@ -27,6 +30,6 @@ export async function countFlattenable(bytes: Uint8Array) {
 /** Satukan isian dan anotasi dengan halaman. Teks tetap teks dan tautan tetap aktif. */
 export async function flattenPdf(bytes: Uint8Array): Promise<Uint8Array> {
   const result = await runQpdf(bytes, [INPUT, OUTPUT, '--generate-appearances', '--flatten-annotations=screen'])
-  if (!result) throw new Error(t('PDF belum bisa diratakan. Berkas mungkin terkunci atau rusak.', 'This PDF could not be flattened. It may be locked or damaged.'))
+  if (!result) throw new FlattenError(t('PDF belum bisa diratakan. Berkas mungkin terkunci atau rusak.', 'This PDF could not be flattened. It may be locked or damaged.'))
   return result
 }

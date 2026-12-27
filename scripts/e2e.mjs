@@ -479,6 +479,7 @@ print(f"{(min(xs)+max(xs))/2/W:.3f} {(min(ys)+max(ys))/2/H:.3f}" if xs else "non
     await send('Page.navigate', { url: new URL('tools/rotate-pdf/', BASE_URL).href })
     await sleep(1500)
     check((await evaluate('document.body.innerText')).includes('Putar PDF'), 'halaman alat tetap terbuka')
+    for (let i = 0; i < 80 && !(await evaluate(`Boolean(document.querySelector('input[type=file]'))`)); i++) await sleep(150)
     const offlineInput = await send('Runtime.evaluate', { expression: `document.querySelector('input[type=file]')` })
     await send('DOM.setFileInputFiles', { files: [PDF_PATH], objectId: offlineInput.result.objectId })
     const countPdf = () => fs.readdirSync(DOWNLOADS).filter((name) => name.endsWith('.pdf')).length

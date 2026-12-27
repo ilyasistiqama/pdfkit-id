@@ -190,7 +190,7 @@ export default function ScanTool() {
       try {
         add(await scanFromFile(file))
       } catch (cause) {
-        failures.push(`${file.name}: ${cause instanceof Error ? cause.message : t('foto gagal dibaca.', '{<:photo|photos} could not be read.')}`)
+        failures.push(`${file.name}: ${cause instanceof Error ? cause.message : t('foto gagal dibaca.', 'the photo could not be read.')}`)
       }
     }
     setReading('')

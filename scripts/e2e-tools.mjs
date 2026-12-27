@@ -614,6 +614,7 @@ try {
   console.log('\nSusun Halaman PDF')
   await go('/tools/organize-pdf/')
   await upload([PDF_A])
+  for (let i = 0; i < 80 && !(await evaluate(`Boolean(document.querySelector('[data-page="2"]'))`)); i++) await sleep(150)
   await evaluate(`(() => {
     window.testDrag = new DataTransfer()
     document.querySelector('[data-page="1"]').dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: window.testDrag }))

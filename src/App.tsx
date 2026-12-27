@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ComponentType, type LazyExoticComponent } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType, type LazyExoticComponent } from 'react'
 import { RouterProvider, usePath } from './router'
 import { ARTICLES_INDEX, matchRoute, HOME_SEO, STATIC_PAGES, TOOLS, TOOLS_INDEX, toolTitle, type Match, type ToolSlug } from './site/routes'
 import { SITE_NAME } from './site/site'
 import { useOnline } from './core/online'
 import { LOCALE, t } from './i18n'
+import { Backdrop } from './web/site/Backdrop'
 import { ErrorBoundary } from './web/site/ErrorBoundary'
 import { OfflineNotice } from './web/site/OfflineNotice'
 import { ProblemPage } from './web/site/ProblemPage'
@@ -282,12 +283,18 @@ function Routes() {
   }, [path])
 
   const home = match.kind === 'home'
+  // Halaman pertama langsung tampil; gerak masuk hanya saat berpindah halaman.
+  const firstPath = useRef(path)
+  const moved = useRef(false)
+  if (path !== firstPath.current) moved.current = true
   return (
     <>
+      {!immersive && <Backdrop home={home} />}
       {!immersive && <SiteHeader />}
       {!immersive && <OfflineNotice />}
       <main className={immersive ? '' : 'min-h-[60vh]'}>
         <ErrorBoundary key={path}>
+          <div className={moved.current ? 'animate-enter' : undefined}>
           {home ? (
             <>
               <SignWorkspace onImmersiveChange={setImmersive} />
@@ -298,6 +305,7 @@ function Routes() {
           ) : (
             <PageChrome match={match} />
           )}
+          </div>
         </ErrorBoundary>
       </main>
       {!immersive && <SiteFooter />}

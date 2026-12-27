@@ -244,7 +244,7 @@ export function WatermarkTool() {
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label={t('Warna', 'Color')}>
               <div className="grid grid-cols-3 gap-1 rounded-xl bg-sunken p-1">
-                {(['gray', 'red', 'blue'] as const).map((value) => (
+                {([['gray', t('Abu', 'Gray')], ['red', t('Merah', 'Red')], ['blue', t('Biru', 'Blue')]] as const).map(([value, label]) => (
                   <button
                     key={value}
                     type="button"
@@ -252,11 +252,11 @@ export function WatermarkTool() {
                     aria-pressed={color === value}
                     className={
                       color === value
-                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium capitalize text-ink ring-1 ring-line'
-                        : 'rounded-lg min-h-10 text-sm capitalize text-muted'
+                        ? 'rounded-lg bg-surface min-h-10 text-sm font-medium text-ink ring-1 ring-line'
+                        : 'rounded-lg min-h-10 text-sm text-muted'
                     }
                   >
-                    {value}
+                    {label}
                   </button>
                 ))}
               </div>

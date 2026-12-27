@@ -143,6 +143,18 @@ try {
   await click(`main a[href="${ROOT}/"]`)
   check(await heading('Tanda tangani PDF'), 'tombol beranda memulihkan aplikasi')
 
+  // Beranda sendiri yang rusak: alamatnya sama, jadi tombol beranda harus tetap memulihkan.
+  await open('/tools/')
+  await evaluate(`(() => {
+    window.realFind = Array.prototype.find
+    Array.prototype.find = function (...args) { if (this[0]?.tagline) throw new Error('galat buatan'); return window.realFind.apply(this, args) }
+    history.pushState(null, '', '${ROOT}/'); dispatchEvent(new PopStateEvent('popstate'))
+  })()`)
+  const homeBroken = await heading('Ada yang tidak beres')
+  await evaluate('Array.prototype.find = window.realFind')
+  await click(`main a[href="${ROOT}/"]`)
+  check(homeBroken && await heading('Tanda tangani PDF'), 'beranda yang rusak pulih lewat tombol beranda')
+
   await evaluate('navigator.serviceWorker?.getRegistrations().then((all) => Promise.all(all.map((one) => one.unregister())))')
   await send('Network.setBypassServiceWorker', { bypass: true })
   await send('Network.setCacheDisabled', { cacheDisabled: true })

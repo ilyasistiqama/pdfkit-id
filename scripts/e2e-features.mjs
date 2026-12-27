@@ -3,7 +3,7 @@
  * Uji fitur teks/centang/paraf/stempel, bagikan, kunci PDF, nomor halaman, potong
  * margin, ratakan, PDF ke Word/teks, dan scan dokumen di headless Chrome.
  *
- *   npm run build && node scripts/e2e-fitur.mjs
+ *   npm run build && node scripts/e2e-features.mjs
  *
  * E2E_ONLY=Word,Scan menjalankan bagian tertentu saja; bagian "Tulis" dan "Buka Kunci"
  * memerlukan bagian "Kunci".
@@ -29,6 +29,7 @@ const PLAIN = path.join(WORK, 'surat.pdf')
 const FORM = path.join(WORK, 'form.pdf')
 const LETTER = path.join(WORK, 'kop.pdf')
 const SCAN = path.join(WORK, 'scan.pdf')
+const SCAN_BLANK = path.join(WORK, 'scan-kosong.pdf')
 const SIGNATURE = path.join(WORK, 'paraf.png')
 const TABLE_PHOTO = path.join(WORK, 'meja.jpg')
 const CAMERA = path.join(WORK, 'kamera.mjpeg')
@@ -162,6 +163,8 @@ try {
   fs.writeFileSync(SIGNATURE, await capture(maker))
   await show(maker, '<body style="margin:0;background:#fff;font:44px/1.7 Arial;padding:120px;width:960px"><b>SURAT KETERANGAN</b><br>Nama lengkap Budi Santoso<br>Alamat Jalan Melati Bandung</body>', 1200, 1697)
   const scanImage = await capture(maker)
+  await show(maker, '<body style="margin:0;background:linear-gradient(#e8e4da,#c9c2b2)"></body>', 1200, 1697)
+  const blankImage = await capture(maker)
   maker.ws.close()
   const closed = new Promise((resolve) => chrome.once('exit', resolve))
   chrome.kill()
@@ -170,6 +173,9 @@ try {
   const scan = await PDFDocument.create()
   scan.addPage([595, 842]).drawImage(await scan.embedPng(scanImage), { x: 0, y: 0, width: 595, height: 842 })
   fs.writeFileSync(SCAN, await scan.save())
+  // Halaman kedua hanya gambar tanpa tulisan.
+  scan.addPage([595, 842]).drawImage(await scan.embedPng(blankImage), { x: 0, y: 0, width: 595, height: 842 })
+  fs.writeFileSync(SCAN_BLANK, await scan.save())
   const plain = await PDFDocument.create()
   const font = await plain.embedFont(StandardFonts.Helvetica)
   for (let index = 0; index < 3; index++) plain.addPage([595, 842]).drawText(`Isi halaman ${index + 1}`, { x: 200, y: 500, size: 18, font })
@@ -285,7 +291,7 @@ try {
     await until(`document.querySelector('[aria-label="Kata sandi PDF"]')`)
     await type('[aria-label="Kata sandi PDF"]', 'salah')
     await click('Buka kunci dan unduh')
-    await until(`document.body.innerText.toLowerCase().includes('sandi salah') || document.body.innerText.toLowerCase().includes('tidak cocok')`, 6000)
+    await until(`document.body.innerText.toLowerCase().includes('sandi salah') || document.body.innerText.toLowerCase().includes('tidak cocok')`)
     check(fs.readdirSync(DOWNLOADS).length === 0 && /salah|tidak cocok/i.test(await body()), 'kata sandi salah ditolak')
     await type('[aria-label="Kata sandi PDF"]', 'Rahasia-Kopi 7')
     await click('Buka kunci dan unduh')
@@ -429,6 +435,26 @@ try {
     await click('Ubah ke Word')
     const scanWord = await download('.docx', 60000)
     check(/Budi Santoso/.test(plainXml(wordXml(scanWord))), 'halaman scan menjadi teks Word')
+  })
+  await section('PDF to Word (Inggris)', async () => {
+    await go('/en/tools/pdf-to-word/')
+    await upload([SCAN_BLANK])
+    await click('Convert to Word')
+    const xml = wordXml(await download('.docx', 60000))
+    check(/Budi Santoso/.test(plainXml(xml)) && /<w:drawing>/.test(xml), 'halaman tanpa tulisan menjadi gambar, halaman lain tetap teks')
+  })
+  await section('Simpanan lama', async () => {
+    await go('/tools/batch-sign/')
+    const pixel = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+    await evaluate(`(() => {
+      localStorage.setItem('ttd-pdf:signatures', ${JSON.stringify(JSON.stringify({ version: 2, enabled: true, signatures: [{ id: 'lama', kind: 'stempel', dataUrl: pixel, aspect: 1 }] }))})
+      localStorage.setItem('ttd-pdf:batch-sign-templates', ${JSON.stringify(JSON.stringify([{ name: 'Template lama', settings: { position: 'kanan-bawah', pageMode: 'last', width: 26, caption: { name: '', role: '', date: '' }, initials: false, initialsPosition: 'kiri-bawah', initialsWidth: 12 } }]))})
+    })()`)
+    await go('/tools/batch-sign/')
+    await upload([PLAIN])
+    check(await until(`document.body.innerText.includes('Template lama') || [...document.querySelectorAll('option')].some((o) => o.textContent.includes('Template lama'))`, 5000), 'template lama tetap ada')
+    check(await evaluate(`!document.querySelector('main img[src^="data:image/png"]')`), 'stempel lama tidak dianggap tanda tangan')
+    await evaluate(`localStorage.removeItem('ttd-pdf:signatures'); localStorage.removeItem('ttd-pdf:batch-sign-templates')`)
   })
   await section('Scan Dokumen', async () => {
     await go('/tools/scan-document/')

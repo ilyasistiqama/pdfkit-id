@@ -17,7 +17,7 @@ export const OUTPUT = '/output.pdf'
  * Hasil `null` berarti berkas gagal dibuka atau diproses.
  */
 export async function runQpdf(bytes: Uint8Array, args: string[]): Promise<Uint8Array | null> {
-  const qpdf = await (createModule as unknown as Factory)({ locateFile: () => wasmUrl, noInitialRun: true }).catch(() => { throw engineError() })
+  const qpdf = await (createModule as unknown as Factory)({ locateFile: () => wasmUrl, noInitialRun: true }).catch((error: unknown) => { throw engineError(error) })
   qpdf.FS.writeFile(INPUT, bytes)
   const code = qpdf.callMain(args)
   // Kode 3 berarti selesai dengan peringatan; hasilnya tetap bisa dipakai.

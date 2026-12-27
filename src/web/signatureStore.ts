@@ -54,7 +54,8 @@ export function loadSignatures() {
         const { id, dataUrl, aspect } = item as Partial<Signature>
         return typeof id === 'string' && typeof dataUrl === 'string' && dataUrl.startsWith('data:image/png;base64,') &&
           typeof aspect === 'number' && Number.isFinite(aspect) && aspect > 0
-      }))
+      // Sebelum 26 Desember 2026 jenis stempel tersimpan dalam bahasa Indonesia.
+      }).map((item) => ((item.kind as string) === 'stempel' ? { ...item, kind: 'stamp' as const } : item)))
     }
   } catch {
     needsReview = hasBrowserCopy(SIGNATURE_STORAGE_KEY)

@@ -4,6 +4,7 @@ import workerUrl from 'tesseract.js/dist/worker.min.js?url'
 import { t } from '../i18n'
 import { engineError } from './online'
 import { preparePhotoCanvas } from './photoCanvas'
+import { NoTextError } from './photoInput'
 import { coversPhotoLine, findColorLogos, findPhotoGraphics } from './photoGraphics'
 import { findColorOverlay, fixOcrText, identifyRules, isNoiseRow, unrotatePoint, identifyUnderlines, layoutRows, readOcrRow, reconcileRows, restoreFieldColons, type PhotoLayout } from './photoLayout'
 
@@ -61,11 +62,11 @@ export async function withOcrWorker<T>(
         langPath: `${import.meta.env.BASE_URL}ocr`,
         workerBlobURL: false,
         cacheMethod: 'none',
-        errorHandler: (error) => reject(worker ? error : engineError()),
+        errorHandler: (error) => reject(worker ? error : engineError(error)),
         logger: ({ status, progress }) => {
           if (!signal.aborted && status === 'recognizing text') onProgress(progress)
         },
-      }).catch(() => { throw engineError() }).then(async (initialized) => {
+      }).catch((error) => { throw engineError(error) }).then(async (initialized) => {
         if (signal.aborted) {
           await initialized.terminate()
           return
@@ -156,7 +157,7 @@ export async function recognizePhotoInWorker(worker: Worker, url: string, rotati
         if (text.trim()) lines.push({ text: text.trim() })
       }
     }
-    if (!lines.length) throw new Error(t('Teks belum terbaca. Coba foto yang lebih tajam, terang, dan tegak.', 'No text could be read. Try a sharper, brighter, and straighter photo.'))
+    if (!lines.length) throw new NoTextError(t('Teks belum terbaca. Coba foto yang lebih tajam, terang, dan tegak.', 'No text could be read. Try a sharper, brighter, and straighter photo.'))
     if (pixels) {
       restoreFieldColons(pixels, lines)
       identifyUnderlines(pixels, lines)
