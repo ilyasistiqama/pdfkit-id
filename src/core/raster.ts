@@ -78,8 +78,8 @@ export async function imagesToPdfBlob(
     page.drawImage(embedded, { x: 0, y: 0, width, height })
   }
   if (title) doc.setTitle(title)
-  doc.setProducer('Tanda Tangan PDF')
-  doc.setCreator('Tanda Tangan PDF')
+  doc.setProducer('UrusPDF')
+  doc.setCreator('UrusPDF')
   doc.setModificationDate(new Date())
   return doc.save()
 }

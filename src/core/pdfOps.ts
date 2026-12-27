@@ -27,7 +27,7 @@ import { canvasPng } from './pdfCanvas'
 
 export type NamedBytes = { name: string; bytes: Uint8Array }
 
-const PRODUCER = 'Tanda Tangan PDF'
+const PRODUCER = 'UrusPDF'
 const readBytes = async (file: File) => new Uint8Array(await file.arrayBuffer())
 const annotationKeys = {
   annots: PDFName.of('Annots'), destination: PDFName.of('Dest'), action: PDFName.of('A'),

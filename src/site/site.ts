@@ -1,6 +1,6 @@
 /** Identitas situs dan helper URL. Semua rute memakai path absolut tanpa base. */
 
-export const SITE_NAME = 'Tanda Tangan PDF'
+export const SITE_NAME = 'UrusPDF'
 export const SITE_TAGLINE = 'Tanda tangani PDF langsung di halamannya'
 
 /** Diisi saat build (mis. https://ttdpdf.id). Kosong = canonical dimatikan. */

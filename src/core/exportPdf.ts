@@ -3,7 +3,7 @@ import { rectToPoints, toPageBox, visibleBox, visualSize, type DrawBox } from '.
 import { BASELINE, LINE_HEIGHT, markAspect, markColors, markLines, symbolShapes, textMarkPng } from './marks'
 import type { Mark, Placement, Signature, SymbolKind } from './types'
 
-const PRODUCER = 'Tanda Tangan PDF'
+const PRODUCER = 'UrusPDF'
 
 function base64ToBytes(dataUrl: string) {
   const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1)

@@ -1,4 +1,4 @@
-# Tanda Tangan PDF
+# UrusPDF
 
 A browser-only PDF toolkit. Sign a document by drawing with mouse or finger, or import an existing
 signature image, place it on any page, then download or share a signed copy. There are also 26 tools
@@ -143,7 +143,7 @@ All optional; the site works without them.
 | `VITE_SITE_URL` | Absolute site URL; enables canonical, OG URLs, and `sitemap.xml` |
 | `VITE_ADSENSE_CLIENT` | Public publisher ID; generates `ads.txt` |
 | `VITE_ADSENSE_CMP_SCRIPT` | HTTPS script URL for the certified TCF CMP |
-| `VITE_SIGNATURE_STORAGE_ORIGIN` | Exact HTTPS origin dedicated to PDFKit for optional browser storage |
+| `VITE_SIGNATURE_STORAGE_ORIGIN` | Exact HTTPS origin dedicated to UrusPDF for optional browser storage |
 | `VITE_ADSENSE_SLOT_CONTENT` / `_SIDEBAR` / `_ANCHOR` | Ad unit ids per placement |
 | `VITE_ANALYTICS_SCRIPT` | GA4/Plausible/Umami script URL (loaded only after consent) |
 | `VITE_ANALYTICS_DOMAIN` | Measurement id or domain for the analytics provider |

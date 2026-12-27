@@ -33,7 +33,7 @@ export function UL({ children }: { children: ReactNode }) {
 export function AboutPage() {
   return (
     <Page
-      title="Tentang Tanda Tangan PDF"
+      title={`Tentang ${SITE_NAME}`}
       lede="Menandatangani surat seharusnya tidak perlu menyerahkan dokumen pribadi ke server orang lain."
     >
       <P>

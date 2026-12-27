@@ -194,7 +194,7 @@ export const FEATURED_TOOLS = ([
 ] satisfies ToolSlug[]).map((slug) => TOOLS.find((tool) => tool.slug === slug)!)
 
 export const HOME_SEO = {
-  title: 'Tanda Tangan PDF Online Gratis, Tanpa Akun',
+  title: 'Tanda Tangan PDF Online Gratis, Tanpa Akun — UrusPDF',
   description:
     'Tanda tangani PDF dari HP atau komputer: tanda tangan, paraf, teks, centang, dan stempel. Gratis, tanpa akun, dan dokumen tetap di perangkat Anda.',
 }
@@ -300,7 +300,7 @@ export const STATIC_PAGES = {
     path: '/tentang',
     title: 'Tentang',
     description:
-      'Kenali Tanda Tangan PDF: alat gratis untuk menandatangani dan mengolah dokumen langsung di perangkat Anda.',
+      'Kenali UrusPDF: alat gratis untuk menandatangani dan mengolah dokumen langsung di perangkat Anda.',
   },
   privasi: {
     path: '/privasi',
@@ -312,7 +312,7 @@ export const STATIC_PAGES = {
     path: '/syarat',
     title: 'Syarat dan Ketentuan',
     description:
-      'Ketentuan memakai Tanda Tangan PDF, status tanda tangan yang dihasilkan, dan tanggung jawab pengguna.',
+      'Ketentuan memakai UrusPDF, status tanda tangan yang dihasilkan, dan tanggung jawab pengguna.',
   },
   faq: {
     path: '/faq',

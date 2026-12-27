@@ -83,8 +83,8 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg', 'favicon.png', 'apple-touch-icon.png', 'og.png'],
       manifest: {
-        name: 'Tanda Tangan PDF',
-        short_name: 'Tanda Tangan',
+        name: 'UrusPDF',
+        short_name: 'UrusPDF',
         description:
           'Tanda tangani, isi, scan, dan olah PDF. Gratis, tanpa akun, dan dokumen tetap di perangkat Anda.',
         lang: 'id',

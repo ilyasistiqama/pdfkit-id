@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link, useIsActive, usePath } from '../../router'
 import { FEATURED_TOOLS } from '../../site/routes'
+import { SITE_NAME } from '../../site/site'
 import { cx } from '../ui'
 
 const NAV = [
@@ -19,9 +20,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line/70 bg-bg/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center gap-3 px-5 py-3">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="Tanda Tangan PDF, beranda">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label={`${SITE_NAME}, beranda`}>
           <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="size-8 rounded-lg" />
-          <span className="font-serif text-[1.05rem] tracking-tight">Tanda Tangan PDF</span>
+          <span className="font-serif text-[1.05rem] tracking-tight">{SITE_NAME}</span>
         </Link>
 
         <nav aria-label="Navigasi utama" className="ml-auto hidden items-center gap-1 md:flex">
